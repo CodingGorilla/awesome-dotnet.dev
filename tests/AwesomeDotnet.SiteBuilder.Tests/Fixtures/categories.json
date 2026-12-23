@@ -1,0 +1,23 @@
+[
+  {
+    "id": "gui",
+    "name": "GUI",
+    "parentId": null,
+    "order": 0,
+    "description": null
+  },
+  {
+    "id": "gui-framework",
+    "name": "GUI - Framework",
+    "parentId": "gui",
+    "order": 1,
+    "description": null
+  },
+  {
+    "id": "mathematics",
+    "name": "Mathematics",
+    "parentId": null,
+    "order": 2,
+    "description": null
+  }
+]

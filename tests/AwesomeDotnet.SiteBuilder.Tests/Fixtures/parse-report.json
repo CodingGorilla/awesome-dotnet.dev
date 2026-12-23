@@ -1,0 +1,26 @@
+{
+  "upstreamCommit": "dfff3b828881f991142d7b0eb7e574fcc51d7f71",
+  "parsedAt": "2026-12-23T19:17:18Z",
+  "categoryCount": 2,
+  "subcategoryCount": 1,
+  "rawEntryCount": 3,
+  "importedEntryCount": 3,
+  "mergedDuplicateCount": 0,
+  "excludedCount": 0,
+  "otherLists": [
+    {
+      "name": "Awesome .NET Core",
+      "url": "https://github.com/thangchung/awesome-dotnet-core",
+      "description": "Another list.",
+      "sourceLine": 10
+    }
+  ],
+  "resources": [
+    {
+      "name": "Discover .NET",
+      "url": "https://discoverdot.net",
+      "description": "Community resources.",
+      "sourceLine": 12
+    }
+  ]
+}

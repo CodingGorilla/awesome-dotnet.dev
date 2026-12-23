@@ -19,6 +19,9 @@ project.lock.json
 *.pfx
 appsettings.*.local.json
 
+## Site build output
+dist/
+
 ## OS / editor
 .DS_Store
 Thumbs.db

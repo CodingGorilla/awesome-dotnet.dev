@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AwesomeDotnet.Crawler/AwesomeDotnet.Crawler.csproj" />
+    <Project Path="src/AwesomeDotnet.SiteBuilder/AwesomeDotnet.SiteBuilder.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AwesomeDotnet.Crawler.Tests/AwesomeDotnet.Crawler.Tests.csproj" />
+    <Project Path="tests/AwesomeDotnet.SiteBuilder.Tests/AwesomeDotnet.SiteBuilder.Tests.csproj" />
   </Folder>
 </Solution>
