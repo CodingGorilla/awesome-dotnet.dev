@@ -334,6 +334,13 @@ main {
 }
 
 
+.entry h2,
+.entry h2 a,
+.description,
+.meta {
+  overflow-wrap: anywhere;
+}
+
 .entry h2 a {
   text-decoration: none;
 }
@@ -381,7 +388,8 @@ main {
 
 .prose {
   padding: 1.5rem;
-  margin: 1rem 0 2rem;
+  margin: 1rem auto 2rem;
+  overflow-wrap: anywhere;
 }
 
 .prose h2 {
