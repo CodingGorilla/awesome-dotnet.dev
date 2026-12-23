@@ -3,9 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Public data · Awesome .NET</title>
   <meta name="description" content="Public catalog JSON, search index, and generated README for Awesome .NET.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -15,11 +17,14 @@
       <strong>Awesome .NET</strong>
       <span>Searchable catalog of libraries, tools, and frameworks</span>
     </a>
-    <nav class="site-nav" aria-label="Primary">
-      <a href="/">Catalog</a>
-      <a href="/about/">About</a>
-      <a href="/files/" aria-current="page">Data</a>
-    </nav>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/about/">About</a>
+        <a href="/files/" aria-current="page">Data</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark</button>
+    </div>
   </header>
 
   <main id="content" class="prose">

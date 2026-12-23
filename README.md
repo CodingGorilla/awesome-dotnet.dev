@@ -84,7 +84,7 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 
 ## Build and run the site locally
 
-The site is plain HTML, CSS, and JavaScript. A small .NET site builder copies the static files, publishes the catalog JSON, writes `data/search-index.json`, and generates a README in the original awesome-dotnet Markdown format.
+The site is plain HTML, CSS, and JavaScript. A small .NET site builder copies the static files, publishes the catalog JSON, writes `data/search-index.json`, and generates a README in the original awesome-dotnet Markdown format. The catalog, About, and Data pages follow the visitor's system color scheme by default, and a header toggle switches between light and dark. The choice is stored in `localStorage`.
 
 From the repository root:
 
