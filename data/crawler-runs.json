@@ -1,0 +1,24 @@
+[
+  {
+    "runId": "20261223T191718Z",
+    "startedAt": "2026-12-23T19:17:18Z",
+    "finishedAt": "2026-12-23T19:22:44Z",
+    "upstreamCommit": "dfff3b828881f991142d7b0eb7e574fcc51d7f71",
+    "trigger": "local",
+    "referenceDate": "2026-12-23",
+    "activityCutoff": "2025-12-23",
+    "windowDays": 365,
+    "counts": {
+      "entriesImported": 656,
+      "entriesExcluded": 2,
+      "categories": 113,
+      "active": 553,
+      "noLongerMaintained": 75,
+      "unknown": 28,
+      "archived": 19,
+      "parseProblems": 0,
+      "parseRecoveries": 3,
+      "validationProblems": 4
+    }
+  }
+]

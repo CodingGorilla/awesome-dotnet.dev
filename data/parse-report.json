@@ -1,0 +1,389 @@
+{
+  "upstreamCommit": "dfff3b828881f991142d7b0eb7e574fcc51d7f71",
+  "parsedAt": "2026-12-23T19:17:18Z",
+  "categoryCount": 113,
+  "subcategoryCount": 3,
+  "rawEntryCount": 670,
+  "importedEntryCount": 656,
+  "mergedDuplicateCount": 12,
+  "excludedCount": 2,
+  "problems": [],
+  "recoveries": [
+    {
+      "line": 839,
+      "kind": "malformed-url",
+      "message": "Fixed malformed URL \u0027https:/github.com/dotnetcore/FreeSql\u0027 to \u0027https://github.com/dotnetcore/FreeSql\u0027.",
+      "raw": "* [FreeSql](https:/github.com/dotnetcore/FreeSql) - a convenient ORM in dotnet, supports MySql, SqlServer, PostgreSQL, Oracle, Sqlite, Firebird, \u8FBE\u68A6, \u4EBA\u5927\u91D1\u4ED3, \u795E\u821F\u901A\u7528, \u7FF0\u9AD8 and Access. -  **NOTE**: This is not affiliated with Microsoft or .NET"
+    },
+    {
+      "line": 967,
+      "kind": "malformed-link",
+      "message": "Recovered markdown link missing \u0027(\u0027 for \u0027ServiceStack.Text\u0027.",
+      "raw": "* [ServiceStack.Text]https://github.com/ServiceStack/ServiceStack/tree/main/ServiceStack.Text) - JSON, JSV and CSV Text Serializers used in servicestack.net"
+    },
+    {
+      "line": 1092,
+      "kind": "nested-brackets",
+      "message": "Parsed entry name with nested brackets: \u0027ASP.NET [Core]\u0027.",
+      "raw": "* [ASP.NET [Core]](https://dotnet.microsoft.com/apps/aspnet) - ASP.NET is a free web framework for building great web sites and applications"
+    }
+  ],
+  "notes": [
+    {
+      "line": 505,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027NetTopologySuite\u0027.",
+      "raw": " * [NetTopologySuite](https://github.com/NetTopologySuite/NetTopologySuite/)  A .NET GIS solution that is fast and reliable for the .NET platform"
+    },
+    {
+      "line": 506,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027OsmSharp\u0027.",
+      "raw": " * [OsmSharp](https://www.osmsharp.com/) - C# library to work with OpenStreetMap (OSM) data. Provides reading, writing and route-planning for OSM data."
+    },
+    {
+      "line": 507,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027GeoJSON.NET\u0027.",
+      "raw": " * [GeoJSON.NET](https://github.com/GeoJSON-Net/GeoJSON.Net) - .Net library for GeoJSON types \u0026 corresponding Json.Net (de)serializers"
+    },
+    {
+      "line": 508,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027CoordinateSharp\u0027.",
+      "raw": " * [CoordinateSharp](https://github.com/Tronald/CoordinateSharp) - Easily parse or convert coordinate formats and calculate location based solar/lunar information."
+    },
+    {
+      "line": 509,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027DEM Net Elevation API\u0027.",
+      "raw": " * [DEM Net Elevation API](https://github.com/dem-net/dem.net) - .Net library for Digital Elevation Models, allows 3D terrain generation in glTF / STL format."
+    },
+    {
+      "line": 643,
+      "kind": "continued-description",
+      "message": "Appended continuation line to \u0027Pyrolite\u0027.",
+      "raw": "the Python world. It uses the Pyro protocol to call methods on remote objects."
+    },
+    {
+      "line": 726,
+      "kind": "continued-description",
+      "message": "Appended continuation line to \u0027TagLib#\u0027.",
+      "raw": "metadata in media files, including video, audio, and photo formats"
+    },
+    {
+      "line": 811,
+      "kind": "continued-description",
+      "message": "Appended continuation line to \u0027EPPlus\u0027.",
+      "raw": "**[Source Available]** **[Free Tier]**"
+    },
+    {
+      "line": 957,
+      "kind": "section-label",
+      "message": "Non-entry label inside a category; kept as a note.",
+      "raw": "**Embedded Search Libraries** - like lucene, but easier to use.  "
+    },
+    {
+      "line": 958,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027Lunr-Core\u0027.",
+      "raw": "  * [Lunr-Core](https://github.com/bleroy/lunr-core) - Lunr-core is a small, full text search library for use in small applications. It\u0027s a .NET port of LUNR.js. "
+    },
+    {
+      "line": 959,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027hOOt\u0027.",
+      "raw": "  * [hOOt](https://github.com/mgholam/hOOt) - Smallest full text search engine (lucene replacement). built from scratch using inverted Roaring bitmap index, highly compact storage, operating in database and document modes "
+    },
+    {
+      "line": 960,
+      "kind": "indented-entry",
+      "message": "Imported indented entry \u0027ZoneTree.FullTextSearch\u0027.",
+      "raw": "  * [ZoneTree.FullTextSearch](https://github.com/koculu/ZoneTree.FullTextSearch) - efficient full-text search library. extends ZoneTree. It is fast, embedded search engine suitable for applications that require high performance and do not rely on external databases. "
+    },
+    {
+      "line": 209,
+      "kind": "github-org-url",
+      "message": "\u0027IdentityModel\u0027 links to a GitHub organization or user page (https://github.com/IdentityModel); the crawler will try to resolve a repository.",
+      "raw": "https://github.com/IdentityModel"
+    },
+    {
+      "line": 305,
+      "kind": "github-org-url",
+      "message": "\u0027StyleCop\u0027 links to a GitHub organization or user page (https://github.com/StyleCop); the crawler will try to resolve a repository.",
+      "raw": "https://github.com/StyleCop"
+    },
+    {
+      "line": 522,
+      "kind": "github-org-url",
+      "message": "\u0027Oxyplot\u0027 links to a GitHub organization or user page (https://github.com/oxyplot/); the crawler will try to resolve a repository.",
+      "raw": "https://github.com/oxyplot/"
+    },
+    {
+      "line": 545,
+      "kind": "github-org-url",
+      "message": "\u0027UNO Platform\u0027 links to a GitHub organization or user page (https://github.com/unoplatform); the crawler will try to resolve a repository.",
+      "raw": "https://github.com/unoplatform"
+    },
+    {
+      "line": 782,
+      "kind": "github-org-url",
+      "message": "\u0027Community Toolkit\u0027 links to a GitHub organization or user page (https://github.com/CommunityToolkit); the crawler will try to resolve a repository.",
+      "raw": "https://github.com/CommunityToolkit"
+    },
+    {
+      "line": 840,
+      "kind": "github-org-url",
+      "message": "\u0027NHibernate\u0027 links to a GitHub organization or user page (https://github.com/nhibernate); the crawler will try to resolve a repository.",
+      "raw": "https://github.com/nhibernate"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "C# Style Guide",
+      "url": "https://stackoverflow.com/questions/4678178/style-guide-for-c",
+      "sourceLine": 995,
+      "reason": "Excluded by owner: style-guide / coding-conventions reference, not a project."
+    },
+    {
+      "name": "C# Coding Conventions",
+      "url": "https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/inside-a-program/coding-conventions",
+      "sourceLine": 996,
+      "reason": "Excluded by owner: style-guide / coding-conventions reference, not a project."
+    }
+  ],
+  "merged": [
+    {
+      "name": "Orleans",
+      "projectId": "orleans",
+      "sourceLines": [
+        164,
+        425
+      ],
+      "categoryIds": [
+        "application-frameworks",
+        "distributed-computing"
+      ]
+    },
+    {
+      "name": "Runtime",
+      "projectId": "runtime",
+      "sourceLines": [
+        165,
+        286
+      ],
+      "categoryIds": [
+        "application-frameworks",
+        "clr"
+      ]
+    },
+    {
+      "name": "Spring.Net",
+      "projectId": "spring-net",
+      "sourceLines": [
+        171,
+        649
+      ],
+      "categoryIds": [
+        "application-frameworks",
+        "ioc"
+      ]
+    },
+    {
+      "name": "Foundatio",
+      "projectId": "foundatio",
+      "sourceLines": [
+        257,
+        364,
+        679,
+        734,
+        906
+      ],
+      "categoryIds": [
+        "caching",
+        "cloud-storage",
+        "logging",
+        "metrics",
+        "queue"
+      ]
+    },
+    {
+      "name": "MyGet",
+      "projectId": "myget",
+      "sourceLines": [
+        350,
+        857
+      ],
+      "categoryIds": [
+        "continuous-integration",
+        "package-management"
+      ]
+    },
+    {
+      "name": "F# Formatting",
+      "projectId": "fsharp-formatting",
+      "sourceLines": [
+        438,
+        698
+      ],
+      "categoryIds": [
+        "documentation",
+        "markdown-processors"
+      ]
+    },
+    {
+      "name": "Exceptionless",
+      "projectId": "exceptionless",
+      "sourceLines": [
+        475,
+        680
+      ],
+      "categoryIds": [
+        "exceptions",
+        "logging"
+      ]
+    },
+    {
+      "name": "F# Data",
+      "projectId": "fsharp-data",
+      "sourceLines": [
+        693,
+        970
+      ],
+      "categoryIds": [
+        "machine-learning-and-data-science",
+        "serialization"
+      ]
+    },
+    {
+      "name": "Hangfire",
+      "projectId": "hangfire",
+      "sourceLines": [
+        897,
+        933
+      ],
+      "categoryIds": [
+        "queue",
+        "scheduling"
+      ]
+    }
+  ],
+  "otherLists": [
+    {
+      "name": "List of Automated Testing Tools and Frameworks for .NET",
+      "url": "https://github.com/dariusz-wozniak/List-of-Testing-Tools-and-Frameworks-for-.NET",
+      "description": "List of Automated Testing (TDD/BDD/ATDD/SBE) Tools and Frameworks for .NET",
+      "sourceLine": 1144
+    },
+    {
+      "name": ".NET-libraries-that-make-your-life-easier",
+      "url": "https://github.com/tallesl/net-libraries-that-make-your-life-easier",
+      "description": "Open Source .NET libraries that make your life easier",
+      "sourceLine": 1145
+    },
+    {
+      "name": "awesome-LINQ",
+      "url": "https://github.com/aloisdg/awesome-linq",
+      "description": "A curated collection of awesome LINQ libraries, tools, and more.",
+      "sourceLine": 1146
+    },
+    {
+      "name": "awesome-analyzers",
+      "url": "https://github.com/Cybermaxs/awesome-analyzers",
+      "description": "A curated list of .NET Compiler Platform (\u0022Roslyn\u0022) diagnostic analyzers and code fixes.",
+      "sourceLine": 1147
+    },
+    {
+      "name": "Awesome .NET Core",
+      "url": "https://github.com/thangchung/awesome-dotnet-core",
+      "description": "A collection of awesome .NET core libraries, tools, frameworks and software",
+      "sourceLine": 1148
+    },
+    {
+      "name": "ASP.NET Core Library and Framework Support",
+      "url": "https://github.com/jpsingleton/ANCLAFS",
+      "description": "A list of what .NET libraries and frameworks are currently supported by ASP.NET Core and .NET Core).",
+      "sourceLine": 1149
+    },
+    {
+      "name": "Awesome .NET Performance",
+      "url": "https://github.com/adamsitnik/awesome-dot-net-performance",
+      "description": "A curated list of awesome .NET Performance books, courses, trainings, conference talks, blogs and most inspiring open source contributors.",
+      "sourceLine": 1150
+    },
+    {
+      "name": "awesome-ddd",
+      "url": "https://github.com/heynickc/awesome-ddd",
+      "description": "A curated list of Domain-Driven Design (DDD), Command Query Responsibility Segregation (CQRS), Event Sourcing, and Event Storming resources",
+      "sourceLine": 1151
+    },
+    {
+      "name": "Awesome Unity",
+      "url": "https://github.com/RyanNielson/awesome-unity",
+      "description": "A categorized community-driven collection of high-quality awesome Unity assets, projects, and resources.",
+      "sourceLine": 1152
+    },
+    {
+      "name": "Awesome Xamarin",
+      "url": "https://github.com/XamSome/awesome-xamarin",
+      "description": "A collection of interesting libraries/tools for Xamarin mobile projects.",
+      "sourceLine": 1153
+    },
+    {
+      "name": "Awesome Roslyn",
+      "url": "https://github.com/ironcev/awesome-roslyn",
+      "description": "A curated list of awesome Roslyn books, tutorials, open source projects, analyzers, code fixes, and refactorings.",
+      "sourceLine": 1154
+    },
+    {
+      "name": ".NET Open Source Developer Projects",
+      "url": "https://github.com/Microsoft/dotnet/blob/master/dotnet-developer-projects.md",
+      "description": "This community maintained list showcases .NET open source projects that are useful for any aspect of the development process.",
+      "sourceLine": 1155
+    },
+    {
+      "name": "Awesome Microservices .NET Core",
+      "url": "https://github.com/mjebrahimi/Awesome-Microservices-NetCore",
+      "description": "A collection of awesome training series, articles, videos, books, courses, sample projects, and tools for Microservices in .NET Core.",
+      "sourceLine": 1156
+    },
+    {
+      "name": "dotnet-console-games",
+      "url": "https://github.com/dotnet/dotnet-console-games",
+      "description": "Game examples implemented in .NET console applications.",
+      "sourceLine": 1157
+    },
+    {
+      "name": "extra-awesome-dotnet",
+      "url": "https://github.com/ara3d/extra-awesome-dotnet",
+      "description": "Sorted lists of awesome .NET repositories, with counts of stars, issues, and forks!",
+      "sourceLine": 1158
+    }
+  ],
+  "resources": [
+    {
+      "name": "Discover .NET",
+      "url": "https://discoverdot.net",
+      "description": "Awesome .NET open source and community resources.",
+      "sourceLine": 1162
+    },
+    {
+      "name": "NuGet Trends",
+      "url": "https://nugettrends.com",
+      "description": "Check out NuGet packages adoption and what\u0027s trending on NuGet.",
+      "sourceLine": 1163
+    },
+    {
+      "name": "Weekly C# Digest",
+      "url": "https://csharpdigest.net/",
+      "description": "Weekly email newsletter with manually curated top 5 links from the .NET community.",
+      "sourceLine": 1164
+    },
+    {
+      "name": "ASP.NET Core Developer Roadmap",
+      "url": "https://roadmap.sh/aspnet-core",
+      "description": "A complete guide to become a ASP.NET Developer.",
+      "sourceLine": 1165
+    }
+  ]
+}

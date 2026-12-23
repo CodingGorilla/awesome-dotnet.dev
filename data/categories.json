@@ -1,0 +1,814 @@
+[
+  {
+    "id": "algorithms-and-data-structures",
+    "name": "Algorithms and Data structures",
+    "parentId": null,
+    "order": 0,
+    "description": null
+  },
+  {
+    "id": "api",
+    "name": "API",
+    "parentId": null,
+    "order": 1,
+    "description": null
+  },
+  {
+    "id": "application-frameworks",
+    "name": "Application Frameworks",
+    "parentId": null,
+    "order": 2,
+    "description": null
+  },
+  {
+    "id": "application-templates",
+    "name": "Application Templates",
+    "parentId": null,
+    "order": 3,
+    "description": null
+  },
+  {
+    "id": "artificial-intelligence",
+    "name": "Artificial Intelligence",
+    "parentId": null,
+    "order": 4,
+    "description": null
+  },
+  {
+    "id": "assembly-manipulation",
+    "name": "Assembly Manipulation",
+    "parentId": null,
+    "order": 5,
+    "description": null
+  },
+  {
+    "id": "assets",
+    "name": "Assets",
+    "parentId": null,
+    "order": 6,
+    "description": null
+  },
+  {
+    "id": "authentication-and-authorization",
+    "name": "Authentication and Authorization",
+    "parentId": null,
+    "order": 7,
+    "description": null
+  },
+  {
+    "id": "background-processing",
+    "name": "Background Processing",
+    "parentId": null,
+    "order": 8,
+    "description": null
+  },
+  {
+    "id": "blazor",
+    "name": "Blazor",
+    "parentId": null,
+    "order": 9,
+    "description": null
+  },
+  {
+    "id": "blockchain",
+    "name": "Blockchain",
+    "parentId": null,
+    "order": 10,
+    "description": null
+  },
+  {
+    "id": "build-automation",
+    "name": "Build Automation",
+    "parentId": null,
+    "order": 11,
+    "description": null
+  },
+  {
+    "id": "business-intelligence",
+    "name": "Business Intelligence",
+    "parentId": null,
+    "order": 12,
+    "description": null
+  },
+  {
+    "id": "caching",
+    "name": "Caching",
+    "parentId": null,
+    "order": 13,
+    "description": null
+  },
+  {
+    "id": "calendar",
+    "name": "Calendar",
+    "parentId": null,
+    "order": 14,
+    "description": null
+  },
+  {
+    "id": "chat",
+    "name": "Chat",
+    "parentId": null,
+    "order": 15,
+    "description": null
+  },
+  {
+    "id": "cli",
+    "name": "CLI",
+    "parentId": null,
+    "order": 16,
+    "description": null
+  },
+  {
+    "id": "clr",
+    "name": "CLR",
+    "parentId": null,
+    "order": 17,
+    "description": null
+  },
+  {
+    "id": "cms",
+    "name": "CMS",
+    "parentId": null,
+    "order": 18,
+    "description": null
+  },
+  {
+    "id": "code-analysis-and-metrics",
+    "name": "Code Analysis and Metrics",
+    "parentId": null,
+    "order": 19,
+    "description": null
+  },
+  {
+    "id": "code-snippets",
+    "name": "Code Snippets",
+    "parentId": null,
+    "order": 20,
+    "description": null
+  },
+  {
+    "id": "compilers-transpilers-and-languages",
+    "name": "Compilers, Transpilers and Languages",
+    "parentId": null,
+    "order": 21,
+    "description": null
+  },
+  {
+    "id": "compression",
+    "name": "Compression",
+    "parentId": null,
+    "order": 22,
+    "description": null
+  },
+  {
+    "id": "configuration",
+    "name": "Configuration",
+    "parentId": null,
+    "order": 23,
+    "description": null
+  },
+  {
+    "id": "continuous-integration",
+    "name": "Continuous Integration",
+    "parentId": null,
+    "order": 24,
+    "description": null
+  },
+  {
+    "id": "cryptography",
+    "name": "Cryptography",
+    "parentId": null,
+    "order": 25,
+    "description": null
+  },
+  {
+    "id": "cloud-storage",
+    "name": "Cloud Storage",
+    "parentId": null,
+    "order": 26,
+    "description": null
+  },
+  {
+    "id": "database",
+    "name": "Database",
+    "parentId": null,
+    "order": 27,
+    "description": null
+  },
+  {
+    "id": "database-drivers",
+    "name": "Database Drivers",
+    "parentId": null,
+    "order": 28,
+    "description": null
+  },
+  {
+    "id": "datetime",
+    "name": "Datetime",
+    "parentId": null,
+    "order": 29,
+    "description": null
+  },
+  {
+    "id": "decompilation",
+    "name": "Decompilation",
+    "parentId": null,
+    "order": 30,
+    "description": null
+  },
+  {
+    "id": "deployment",
+    "name": "Deployment",
+    "parentId": null,
+    "order": 31,
+    "description": null
+  },
+  {
+    "id": "directx",
+    "name": "DirectX",
+    "parentId": null,
+    "order": 32,
+    "description": null
+  },
+  {
+    "id": "desktop",
+    "name": "Desktop",
+    "parentId": null,
+    "order": 33,
+    "description": null
+  },
+  {
+    "id": "distributed-computing",
+    "name": "Distributed Computing",
+    "parentId": null,
+    "order": 34,
+    "description": null
+  },
+  {
+    "id": "dlr",
+    "name": "DLR",
+    "parentId": null,
+    "order": 35,
+    "description": null
+  },
+  {
+    "id": "documentation",
+    "name": "Documentation",
+    "parentId": null,
+    "order": 36,
+    "description": null
+  },
+  {
+    "id": "e-commerce-and-payments",
+    "name": "E-Commerce and Payments",
+    "parentId": null,
+    "order": 37,
+    "description": null
+  },
+  {
+    "id": "emulators",
+    "name": "Emulators",
+    "parentId": null,
+    "order": 38,
+    "description": null
+  },
+  {
+    "id": "environment-management",
+    "name": "Environment Management",
+    "parentId": null,
+    "order": 39,
+    "description": null
+  },
+  {
+    "id": "etl",
+    "name": "ETL",
+    "parentId": null,
+    "order": 40,
+    "description": null
+  },
+  {
+    "id": "event-aggregator-and-messenger",
+    "name": "Event aggregator and messenger",
+    "parentId": null,
+    "order": 41,
+    "description": null
+  },
+  {
+    "id": "exceptions",
+    "name": "Exceptions",
+    "parentId": null,
+    "order": 42,
+    "description": null
+  },
+  {
+    "id": "extensions",
+    "name": "Extensions",
+    "parentId": null,
+    "order": 43,
+    "description": null
+  },
+  {
+    "id": "feature-management",
+    "name": "Feature management",
+    "parentId": null,
+    "order": 44,
+    "description": null
+  },
+  {
+    "id": "functional-programming",
+    "name": "Functional programming",
+    "parentId": null,
+    "order": 45,
+    "description": null
+  },
+  {
+    "id": "game",
+    "name": "Game",
+    "parentId": null,
+    "order": 46,
+    "description": null
+  },
+  {
+    "id": "gis",
+    "name": "GIS",
+    "parentId": null,
+    "order": 47,
+    "description": null
+  },
+  {
+    "id": "git-tools",
+    "name": "Git Tools",
+    "parentId": null,
+    "order": 48,
+    "description": null
+  },
+  {
+    "id": "graphics",
+    "name": "Graphics",
+    "parentId": null,
+    "order": 49,
+    "description": null
+  },
+  {
+    "id": "graphql",
+    "name": "GraphQL",
+    "parentId": null,
+    "order": 50,
+    "description": null
+  },
+  {
+    "id": "gui",
+    "name": "GUI",
+    "parentId": null,
+    "order": 51,
+    "description": null
+  },
+  {
+    "id": "gui-framework",
+    "name": "GUI - Framework",
+    "parentId": "gui",
+    "order": 52,
+    "description": null
+  },
+  {
+    "id": "gui-themed-control-toolkits",
+    "name": "GUI - Themed Control Toolkits",
+    "parentId": "gui",
+    "order": 53,
+    "description": null
+  },
+  {
+    "id": "gui-other",
+    "name": "GUI - other",
+    "parentId": "gui",
+    "order": 54,
+    "description": null
+  },
+  {
+    "id": "html-and-css",
+    "name": "HTML and CSS",
+    "parentId": null,
+    "order": 55,
+    "description": null
+  },
+  {
+    "id": "http",
+    "name": "HTTP",
+    "parentId": null,
+    "order": 56,
+    "description": null
+  },
+  {
+    "id": "ide",
+    "name": "IDE",
+    "parentId": null,
+    "order": 57,
+    "description": null
+  },
+  {
+    "id": "image-processing",
+    "name": "Image Processing",
+    "parentId": null,
+    "order": 58,
+    "description": null
+  },
+  {
+    "id": "install-tools",
+    "name": "Install tools",
+    "parentId": null,
+    "order": 59,
+    "description": null
+  },
+  {
+    "id": "interactive-programming",
+    "name": "Interactive programming",
+    "parentId": null,
+    "order": 60,
+    "description": null
+  },
+  {
+    "id": "internationalization",
+    "name": "Internationalization",
+    "parentId": null,
+    "order": 61,
+    "description": null
+  },
+  {
+    "id": "interoperability",
+    "name": "Interoperability",
+    "parentId": null,
+    "order": 62,
+    "description": null
+  },
+  {
+    "id": "ioc",
+    "name": "IoC",
+    "parentId": null,
+    "order": 63,
+    "description": null
+  },
+  {
+    "id": "javascript-engines",
+    "name": "JavaScript Engines",
+    "parentId": null,
+    "order": 64,
+    "description": null
+  },
+  {
+    "id": "logging",
+    "name": "Logging",
+    "parentId": null,
+    "order": 65,
+    "description": null
+  },
+  {
+    "id": "machine-learning-and-data-science",
+    "name": "Machine Learning and Data Science",
+    "parentId": null,
+    "order": 66,
+    "description": null
+  },
+  {
+    "id": "markdown-processors",
+    "name": "Markdown Processors",
+    "parentId": null,
+    "order": 67,
+    "description": null
+  },
+  {
+    "id": "mail",
+    "name": "Mail",
+    "parentId": null,
+    "order": 68,
+    "description": null
+  },
+  {
+    "id": "mathematics",
+    "name": "Mathematics",
+    "parentId": null,
+    "order": 69,
+    "description": null
+  },
+  {
+    "id": "media",
+    "name": "Media",
+    "parentId": null,
+    "order": 70,
+    "description": null
+  },
+  {
+    "id": "metrics",
+    "name": "Metrics",
+    "parentId": null,
+    "order": 71,
+    "description": null
+  },
+  {
+    "id": "micro-framework",
+    "name": "Micro Framework",
+    "parentId": null,
+    "order": 72,
+    "description": null
+  },
+  {
+    "id": "minification",
+    "name": "Minification",
+    "parentId": null,
+    "order": 73,
+    "description": null
+  },
+  {
+    "id": "misc",
+    "name": "Misc",
+    "parentId": null,
+    "order": 74,
+    "description": null
+  },
+  {
+    "id": "mqtt",
+    "name": "MQTT",
+    "parentId": null,
+    "order": 75,
+    "description": null
+  },
+  {
+    "id": "mvvm",
+    "name": "MVVM",
+    "parentId": null,
+    "order": 76,
+    "description": null
+  },
+  {
+    "id": "networking",
+    "name": "Networking",
+    "parentId": null,
+    "order": 77,
+    "description": null
+  },
+  {
+    "id": "object-to-object-mapping",
+    "name": "Object to object mapping",
+    "parentId": null,
+    "order": 78,
+    "description": null
+  },
+  {
+    "id": "office",
+    "name": "Office",
+    "parentId": null,
+    "order": 79,
+    "description": null
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI",
+    "parentId": null,
+    "order": 80,
+    "description": null
+  },
+  {
+    "id": "orm",
+    "name": "ORM",
+    "parentId": null,
+    "order": 81,
+    "description": null
+  },
+  {
+    "id": "package-management",
+    "name": "Package Management",
+    "parentId": null,
+    "order": 82,
+    "description": null
+  },
+  {
+    "id": "pdf",
+    "name": "PDF",
+    "parentId": null,
+    "order": 83,
+    "description": null
+  },
+  {
+    "id": "profiler",
+    "name": "Profiler",
+    "parentId": null,
+    "order": 84,
+    "description": null
+  },
+  {
+    "id": "protocols",
+    "name": "Protocols",
+    "parentId": null,
+    "order": 85,
+    "description": null
+  },
+  {
+    "id": "push-notifications",
+    "name": "Push Notifications",
+    "parentId": null,
+    "order": 86,
+    "description": null
+  },
+  {
+    "id": "query-builders",
+    "name": "Query Builders",
+    "parentId": null,
+    "order": 87,
+    "description": null
+  },
+  {
+    "id": "queue",
+    "name": "Queue",
+    "parentId": null,
+    "order": 88,
+    "description": null
+  },
+  {
+    "id": "rpc",
+    "name": "RPC",
+    "parentId": null,
+    "order": 89,
+    "description": null
+  },
+  {
+    "id": "reactive-programming",
+    "name": "Reactive Programming",
+    "parentId": null,
+    "order": 90,
+    "description": null
+  },
+  {
+    "id": "real-time-communications",
+    "name": "Real-time Communications",
+    "parentId": null,
+    "order": 91,
+    "description": null
+  },
+  {
+    "id": "regular-expression",
+    "name": "Regular Expression",
+    "parentId": null,
+    "order": 92,
+    "description": null
+  },
+  {
+    "id": "scheduling",
+    "name": "Scheduling",
+    "parentId": null,
+    "order": 93,
+    "description": null
+  },
+  {
+    "id": "sdk-and-api-clients",
+    "name": "SDK and API Clients",
+    "parentId": null,
+    "order": 94,
+    "description": null
+  },
+  {
+    "id": "search",
+    "name": "Search",
+    "parentId": null,
+    "order": 95,
+    "description": null
+  },
+  {
+    "id": "serialization",
+    "name": "Serialization",
+    "parentId": null,
+    "order": 96,
+    "description": null
+  },
+  {
+    "id": "sms-and-phone-calls",
+    "name": "SMS and Phone calls",
+    "parentId": null,
+    "order": 97,
+    "description": null
+  },
+  {
+    "id": "state-machines",
+    "name": "State machines",
+    "parentId": null,
+    "order": 98,
+    "description": null
+  },
+  {
+    "id": "static-site-generators",
+    "name": "Static Site Generators",
+    "parentId": null,
+    "order": 99,
+    "description": null
+  },
+  {
+    "id": "strong-naming",
+    "name": "Strong Naming",
+    "parentId": null,
+    "order": 100,
+    "description": null
+  },
+  {
+    "id": "style-guide",
+    "name": "Style Guide",
+    "parentId": null,
+    "order": 101,
+    "description": null
+  },
+  {
+    "id": "template-engine",
+    "name": "Template Engine",
+    "parentId": null,
+    "order": 102,
+    "description": null
+  },
+  {
+    "id": "testing",
+    "name": "Testing",
+    "parentId": null,
+    "order": 103,
+    "description": null
+  },
+  {
+    "id": "tools",
+    "name": "Tools",
+    "parentId": null,
+    "order": 104,
+    "description": null
+  },
+  {
+    "id": "trading",
+    "name": "Trading",
+    "parentId": null,
+    "order": 105,
+    "description": null
+  },
+  {
+    "id": "ui-automation",
+    "name": "UI Automation",
+    "parentId": null,
+    "order": 106,
+    "description": null
+  },
+  {
+    "id": "visual-studio-plugins",
+    "name": "Visual Studio Plugins",
+    "parentId": null,
+    "order": 107,
+    "description": null
+  },
+  {
+    "id": "web-browsers",
+    "name": "Web Browsers",
+    "parentId": null,
+    "order": 108,
+    "description": null
+  },
+  {
+    "id": "web-frameworks",
+    "name": "Web Frameworks",
+    "parentId": null,
+    "order": 109,
+    "description": null
+  },
+  {
+    "id": "web-servers",
+    "name": "Web Servers",
+    "parentId": null,
+    "order": 110,
+    "description": null
+  },
+  {
+    "id": "websocket",
+    "name": "WebSocket",
+    "parentId": null,
+    "order": 111,
+    "description": null
+  },
+  {
+    "id": "windows-services",
+    "name": "Windows Services",
+    "parentId": null,
+    "order": 112,
+    "description": null
+  },
+  {
+    "id": "wpf",
+    "name": "WPF",
+    "parentId": null,
+    "order": 113,
+    "description": null
+  },
+  {
+    "id": "parser-library",
+    "name": "Parser Library",
+    "parentId": null,
+    "order": 114,
+    "description": null
+  },
+  {
+    "id": "source-generator",
+    "name": "Source Generator",
+    "parentId": null,
+    "order": 115,
+    "description": null
+  }
+]

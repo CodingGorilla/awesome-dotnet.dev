@@ -1,0 +1,52 @@
+name: Crawler
+
+on:
+  workflow_dispatch:
+    inputs:
+      reference_date:
+        description: Maintenance window end date (YYYY-MM-DD). Defaults to the run date (UTC).
+        required: false
+        type: string
+      window_days:
+        description: Activity window in days. An entry is "No longer maintained" only when every usable activity date is older than this.
+        required: false
+        default: "365"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Run crawler
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CRAWLER_TRIGGER: github-actions
+        run: |
+          args=(--trigger github-actions --window-days "${{ inputs.window_days }}")
+          if [ -n "${{ inputs.reference_date }}" ]; then
+            args+=(--reference-date "${{ inputs.reference_date }}")
+          fi
+          dotnet run --project src/AwesomeDotnet.Crawler --configuration Release -- "${args[@]}"
+
+      - name: Commit changed data files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No data file changes to commit."
+          else
+            git commit -m "Update crawler catalog data"
+            git push
+          fi

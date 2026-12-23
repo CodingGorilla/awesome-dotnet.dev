@@ -1,0 +1,27 @@
+## .NET
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+artifacts/
+TestResults/
+*.nupkg
+project.lock.json
+
+## Secrets and local env
+.env
+.env.*
+*.pfx
+appsettings.*.local.json
+
+## OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
