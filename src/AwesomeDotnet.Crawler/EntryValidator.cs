@@ -642,7 +642,9 @@ public sealed partial class EntryValidator
             return page;
         }
 
-        var target = redirect.Groups[1].Value;
+        var target = redirect.Groups[1].Success
+            ? redirect.Groups[1].Value
+            : redirect.Groups[2].Value;
         if (Uri.TryCreate(page.FinalUrl, UriKind.Absolute, out var bas) &&
             Uri.TryCreate(bas, target, out var combined) &&
             (combined.Scheme == Uri.UriSchemeHttp || combined.Scheme == Uri.UriSchemeHttps))
@@ -1293,7 +1295,7 @@ public sealed partial class EntryValidator
     [GeneratedRegex(@"github|source|repository|repo", RegexOptions.IgnoreCase)]
     private static partial Regex SourceHint();
 
-    [GeneratedRegex(@"\b\d{4}-\d{2}-\d{2}(?:[T ][0-9:.+-Z]+)?\b")]
+    [GeneratedRegex(@"\b\d{4}-\d{2}-\d{2}(?:[T ][0-9:.+Z-]+)?\b")]
     private static partial Regex IsoDate();
 
     [GeneratedRegex(@"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\s*,?\s*\d{4}\b", RegexOptions.IgnoreCase)]
