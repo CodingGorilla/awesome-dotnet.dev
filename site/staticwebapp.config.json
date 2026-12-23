@@ -1,0 +1,27 @@
+{
+  "mimeTypes": {
+    ".json": "application/json",
+    ".md": "text/markdown; charset=utf-8"
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin"
+  },
+  "responseOverrides": {
+    "404": {
+      "rewrite": "/index.html",
+      "statusCode": 404
+    }
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": [
+      "/data/*",
+      "/css/*",
+      "/js/*",
+      "/about/*",
+      "/files/*",
+      "/*.{css,js,json,md,txt,png,jpg,svg,ico,webp}"
+    ]
+  }
+}

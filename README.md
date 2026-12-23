@@ -2,7 +2,10 @@
 
 Self-maintained, searchable mirror of the unmaintained [awesome-dotnet](https://github.com/quozd/awesome-dotnet) list.
 
-This repository currently contains the crawler: a .NET console app that imports the original list, validates every entry, writes JSON catalog files, and exits. It is started by hand only. It is not scheduled.
+This repository contains:
+
+- A crawler that imports the original list, validates every entry, writes JSON catalog files, and exits. It is started by hand only. It is not scheduled.
+- A static site that reads those committed JSON files, with client-side search and filters. The site builder does not run the crawler and does not contact GitHub.
 
 Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fokin and contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This project is not affiliated with or endorsed by the original maintainers. The catalog data in `data/` is also released under CC0.
 
@@ -56,6 +59,8 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 | `data/parse-report.json` | Parse recoveries, unparsed lines, exclusions, merged duplicate listings, and the upstream "Other Lists" and "Resources" sections (those links are not imported as projects). |
 | `data/validation-report.json` | Validation problems and how each non-GitHub entry was resolved. |
 | `data/source-overrides.json` | Optional hand-verified source mappings for entries the crawler cannot discover on its own, such as a site that blocks bots. Each override names a GitHub repo or a release-notes URL and records why it was chosen. |
+| `dist/data/search-index.json` | Generated at site build time. Indexes name, description, categories, tags, and repo owner. |
+| `dist/README.md` | Generated awesome-dotnet Markdown list from the catalog, Other Lists, and Resources. |
 
 ### Import rules
 
@@ -77,13 +82,31 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 - Other websites: check that the link works, then look for a linked GitHub repository (including links in the page scripts), a repo whose homepage matches the project site, a NuGet package publish date, or a changelog/release-notes date. If the listed URL is missing, the site origin is tried once. `data/source-overrides.json` covers a few entries that still cannot be discovered automatically.
 - Archived repositories stay listed and keep a separate archived flag. Archive state alone does not change the maintenance tag.
 
+## Build and run the site locally
+
+The site is plain HTML, CSS, and JavaScript. A small .NET site builder copies the static files, publishes the catalog JSON, writes `data/search-index.json`, and generates a README in the original awesome-dotnet Markdown format.
+
+From the repository root:
+
+```bash
+dotnet run --project src/AwesomeDotnet.SiteBuilder
+python3 -m http.server --directory dist 8080
+```
+
+Then open `http://localhost:8080/`. The About page is at `/about/`, and the public data files are listed at `/files/`.
+
+The builder reads `data/*.json` as they are. Do not re-run the crawler just to preview the site.
+
+Azure Static Web Apps can host the `dist/` output. `site/staticwebapp.config.json` is copied into that output. Deployment is not configured in this repository.
+
 ## Tests
 
 ```bash
 dotnet test
+node --test tests/site/*.test.mjs
 ```
 
-Parser, maintenance-rule, URL, merge, and re-run tests use fixtures and do not need network access.
+Parser, maintenance-rule, URL, merge, and re-run tests use fixtures and do not need network access. Site builder tests generate the search index and README from JSON fixtures and from the committed catalog. Client tests cover search, category and tag filters, archived/dead visibility, and safe URL checks.
 
 ## Credit
 

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Awesome .NET catalog</title>
+  <meta name="description" content="A searchable catalog of .NET libraries, tools, and frameworks, based on the awesome-dotnet list.">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#results">Skip to results</a>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <strong>Awesome .NET</strong>
+      <span>Searchable catalog of libraries, tools, and frameworks</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/" aria-current="page">Catalog</a>
+      <a href="/about/">About</a>
+      <a href="/files/">Data</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Find a .NET library</h1>
+      <p class="lede">Search names, descriptions, categories, tags, and repository owners. Results update as you type.</p>
+      <div class="search-row">
+        <label class="visually-hidden" for="search">Search the catalog</label>
+        <input id="search" type="search" placeholder="Search by name, description, category, tag, or owner" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="toolbar">
+        <label for="sort">Sort
+          <select id="sort">
+            <option value="name">Name</option>
+            <option value="recent">Recently added</option>
+          </select>
+        </label>
+        <label class="toggle"><input id="hide-archived" type="checkbox"> Hide archived</label>
+        <label class="toggle"><input id="hide-dead" type="checkbox" checked> Hide dead</label>
+        <span id="result-count">Loading…</span>
+      </div>
+    </section>
+
+    <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+
+    <div class="layout">
+      <aside class="panel" id="filters">
+        <div class="filter-block">
+          <h2>Categories</h2>
+          <div class="chip-list" id="category-list"></div>
+        </div>
+        <div class="filter-block">
+          <h2>License and commercial tags</h2>
+          <div class="tag-list" id="tag-list"></div>
+        </div>
+      </aside>
+
+      <section class="panel" aria-live="polite">
+        <div class="results-header">
+          <h2>Projects</h2>
+        </div>
+        <p id="load-status">Loading the catalog…</p>
+        <div id="active-filters" class="active-filters" hidden></div>
+        <div id="results"></div>
+        <p id="empty-state" class="empty" hidden>No projects match the current search and filters.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
