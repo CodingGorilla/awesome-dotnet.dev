@@ -1,0 +1,17 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "SUBMISSIONS_STORAGE_CONNECTION_STRING": "",
+    "SUBMISSIONS_CONTAINER_NAME": "submissions",
+    "SUBMISSIONS_LOCAL_DIRECTORY": ".local/submissions",
+    "GITHUB_TOKEN": "",
+    "SUBMISSION_MAX_OPEN": "3",
+    "SUBMISSION_MAX_PER_MONTH": "10",
+    "SUBMISSION_MIN_ACCOUNT_AGE_DAYS": "30",
+    "SUBMISSION_CHECK_BUDGET_SECONDS": "32",
+    "CATALOG_PROJECTS_PATH": "",
+    "CATALOG_CATEGORIES_PATH": ""
+  }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Submit a project · Awesome .NET</title>
+  <meta name="description" content="Submit a new .NET project for the Awesome .NET catalog.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <strong>Awesome .NET</strong>
+      <span>Searchable catalog of libraries, tools, and frameworks</span>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/submit/" aria-current="page">Submit</a>
+        <a href="/submissions/">My submissions</a>
+        <a href="/about/">About</a>
+        <a href="/files/">Data</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <main id="content" class="prose">
+    <h1>Submit a project</h1>
+    <p>Sign in with GitHub to suggest a new project. Provide a project URL, a NuGet URL, or both. Automatic checks run after the submission is stored. A hard failure is rejected immediately. A submission that passes stays pending until review is added.</p>
+    <p id="auth-status" class="meta">Checking sign-in…</p>
+    <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/submit/" hidden>Sign in with GitHub</a></p>
+
+    <form id="submit-form" class="stack-form" hidden>
+      <label>
+        Project URL
+        <input id="project-url" name="projectUrl" type="url" maxlength="2048" placeholder="https://github.com/owner/repo" autocomplete="off">
+      </label>
+      <label>
+        NuGet URL
+        <input id="nuget-url" name="nugetUrl" type="url" maxlength="2048" placeholder="https://www.nuget.org/packages/Package.Id" autocomplete="off">
+      </label>
+      <p class="hint">At least one URL is required. URLs must use https. GitHub-only checks run only for GitHub project URLs.</p>
+      <label>
+        Proposed category
+        <select id="category" name="proposedCategoryId" required></select>
+      </label>
+      <label>
+        Short description
+        <textarea id="description" name="description" maxlength="280" rows="3" required></textarea>
+      </label>
+      <p class="hint"><span id="description-count">0</span>/280</p>
+      <label>
+        Rationale
+        <textarea id="rationale" name="rationale" maxlength="1000" rows="5" required></textarea>
+      </label>
+      <p class="hint"><span id="rationale-count">0</span>/1000</p>
+      <button type="submit">Submit project</button>
+    </form>
+
+    <div id="form-result" class="result-box" hidden></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+  </footer>
+
+  <script type="module" src="/js/submit.js"></script>
+</body>
+</html>

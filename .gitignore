@@ -18,9 +18,12 @@ project.lock.json
 .env.*
 *.pfx
 appsettings.*.local.json
+local.settings.json
+.local/
 
 ## Site build output
 dist/
+api-publish/
 
 ## OS / editor
 .DS_Store

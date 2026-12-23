@@ -114,7 +114,8 @@ a {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -521,6 +522,72 @@ main {
   display: block;
   color: var(--muted);
   font-weight: 400;
+}
+
+.stack-form {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.2rem;
+}
+
+.stack-form label {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.stack-form input,
+.stack-form select,
+.stack-form textarea {
+  font: inherit;
+  font-weight: 400;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  background: var(--input-bg);
+}
+
+.stack-form button,
+.submission-card button {
+  justify-self: start;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.hint,
+.meta {
+  color: var(--muted);
+}
+
+.hint {
+  margin: -0.4rem 0 0;
+  font-size: 0.92rem;
+}
+
+.result-box,
+.submission-card {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--input-bg);
+}
+
+.submission-list {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.submission-card h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
 }
 
 .site-footer {

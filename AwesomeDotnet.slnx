@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/AwesomeDotnet.Crawler/AwesomeDotnet.Crawler.csproj" />
     <Project Path="src/AwesomeDotnet.SiteBuilder/AwesomeDotnet.SiteBuilder.csproj" />
+    <Project Path="src/AwesomeDotnet.Api/AwesomeDotnet.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AwesomeDotnet.Crawler.Tests/AwesomeDotnet.Crawler.Tests.csproj" />
