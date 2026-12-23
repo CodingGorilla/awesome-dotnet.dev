@@ -1,4 +1,7 @@
 {
+  "platform": {
+    "apiRuntime": "dotnet-isolated:10.0"
+  },
   "mimeTypes": {
     ".json": "application/json",
     ".md": "text/markdown; charset=utf-8"
@@ -7,7 +10,25 @@
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin"
   },
+  "routes": [
+    {
+      "route": "/submit*",
+      "allowedRoles": [ "authenticated" ]
+    },
+    {
+      "route": "/submissions*",
+      "allowedRoles": [ "authenticated" ]
+    },
+    {
+      "route": "/api/submissions*",
+      "allowedRoles": [ "authenticated" ]
+    }
+  ],
   "responseOverrides": {
+    "401": {
+      "redirect": "/.auth/login/github?post_login_redirect_uri=.referrer",
+      "statusCode": 302
+    },
     "404": {
       "rewrite": "/index.html",
       "statusCode": 404
@@ -21,6 +42,9 @@
       "/js/*",
       "/about/*",
       "/files/*",
+      "/submit/*",
+      "/submissions/*",
+      "/api/*",
       "/*.{css,js,json,md,txt,png,jpg,svg,ico,webp}"
     ]
   }

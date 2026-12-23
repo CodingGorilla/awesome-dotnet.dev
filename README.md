@@ -6,6 +6,7 @@ This repository contains:
 
 - A crawler that imports the original list, validates every entry, writes JSON catalog files, and exits. It is started by hand only. It is not scheduled.
 - A static site that reads those committed JSON files, with client-side search and filters. The site builder does not run the crawler and does not contact GitHub.
+- A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions stay pending; this phase does not review or publish them.
 
 Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fokin and contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This project is not affiliated with or endorsed by the original maintainers. The catalog data in `data/` is also released under CC0.
 
@@ -13,6 +14,7 @@ Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fok
 
 - .NET 10 SDK
 - A GitHub token in `GITHUB_TOKEN` (recommended). Authenticated GitHub API calls have a much higher rate limit. The crawler still runs without a token, but GitHub may throttle it.
+- Azure Functions Core Tools, if you want to run the submissions API locally.
 
 ## Run the crawler locally
 
@@ -97,7 +99,84 @@ Then open `http://localhost:8080/`. The About page is at `/about/`, and the publ
 
 The builder reads `data/*.json` as they are. Do not re-run the crawler just to preview the site.
 
-Azure Static Web Apps can host the `dist/` output. `site/staticwebapp.config.json` is copied into that output. Deployment is not configured in this repository.
+Azure Static Web Apps hosts the `dist/` output and the managed API. `site/staticwebapp.config.json` is copied into that output.
+
+## Submissions
+
+Phase 2 accepts **new project submissions only**. There is no update form, problem report, AI review, human review UI, or publishing step.
+
+The form asks for:
+
+- a project URL, a NuGet URL, or both
+- a proposed category from the existing catalog
+- a short description
+- a rationale
+
+URLs must be `https`. Field limits: URL 2048 characters, description 280, rationale 1000. Non-GitHub project URLs are allowed. GitHub-only checks run only when the project URL is a GitHub repository.
+
+After the API stores a submission as `received`, a POST-triggered HTTP function runs the deterministic checks and saves the result. Each check is recorded as pass, warn, or fail with a reason. Any hard fail sets the state to `rejected_auto` and the submitter sees the reasons. Warnings are stored and do not reject. If every check finishes without a hard fail, the state becomes `pending` until a later review phase. If the checks cannot finish within the Static Web Apps API time limit, or an upstream call fails transiently, the submission stays `received` so it can be checked later.
+
+The submitter can open **My submissions** to see only their own records.
+
+### Spam limits
+
+These defaults apply per GitHub account. Override them with application settings.
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `SUBMISSION_MAX_OPEN` | `3` | Maximum submissions in `received` or `pending` |
+| `SUBMISSION_MAX_PER_MONTH` | `10` | Maximum submissions created in the last 30 days |
+| `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | `30` | Minimum GitHub account age |
+| `SUBMISSION_CHECK_BUDGET_SECONDS` | `32` | Time budget for checks inside the 45-second API limit |
+
+### Deterministic checks
+
+- Each supplied URL resolves over https, follows redirects, and returns 2xx.
+- The project is not already listed or pending. Matching uses the normalized GitHub repo (`github:owner/repo`) and the final URL after redirects. NuGet package ids are matched the same way.
+- Duplicate check against the committed catalog JSON in `data/projects.json`.
+- For GitHub project URLs: the repository exists and is public, is not archived, has a detected license, and has a README.
+- For a NuGet URL: the package exists on nuget.org.
+
+### Azure settings Mark must add
+
+Do not commit these values. Add them as Static Web Apps application settings:
+
+| Setting | Required | Notes |
+| --- | --- | --- |
+| `SUBMISSIONS_STORAGE_CONNECTION_STRING` | Yes | Connection string for storage account `awesomedotnetstorage`. The API reads and writes private blobs; it does not create the production container. |
+| `SUBMISSIONS_CONTAINER_NAME` | No | Defaults to `submissions`. The private container must already exist. |
+| `GITHUB_TOKEN` | Recommended | Raises GitHub API rate limits for account-age, repository, license, and README checks. |
+| `SUBMISSION_MAX_OPEN` | No | Default `3`. |
+| `SUBMISSION_MAX_PER_MONTH` | No | Default `10`. |
+| `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | No | Default `30`. |
+| `SUBMISSION_CHECK_BUDGET_SECONDS` | No | Default `32`. |
+
+The storage account and private `submissions` container are assumed to exist already. This repository does not create or change Azure resources.
+
+### Run submissions locally
+
+1. Copy `src/AwesomeDotnet.Api/local.settings.json.example` to `src/AwesomeDotnet.Api/local.settings.json`. Do not commit that file.
+2. For a no-Azure local store, leave `SUBMISSIONS_STORAGE_CONNECTION_STRING` empty and keep `SUBMISSIONS_LOCAL_DIRECTORY` at `.local/submissions`. To use Azurite instead, set the connection string to `UseDevelopmentStorage=true`.
+3. Optionally set `GITHUB_TOKEN` in the local settings file or the environment.
+4. Install [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local) and, if you want GitHub sign-in locally, the [Static Web Apps CLI](https://azure.github.io/static-web-apps-cli/).
+
+Build the site, then start the API:
+
+```bash
+dotnet run --project src/AwesomeDotnet.SiteBuilder
+cd src/AwesomeDotnet.Api
+func start
+```
+
+In another terminal, serve the site or start the SWA emulator:
+
+```bash
+npx @azure/static-web-apps-cli start dist --api-location src/AwesomeDotnet.Api
+```
+
+Open `/submit/` and `/submissions/`. With the SWA CLI, use `/.auth/login/github`. Without the emulator, the API accepts a development-only `x-local-github-login` header when `AZURE_FUNCTIONS_ENVIRONMENT` is `Development`. The submit page can send that header if you set `localStorage["awesome-dotnet-local-login"]` to a real GitHub login, because the account-age check still calls GitHub.
+
+`python3 -m http.server --directory dist 8080` still previews the catalog, but it does not run the submissions API.
 
 ## Tests
 

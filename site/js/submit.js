@@ -1,0 +1,114 @@
+import { apiFetch, getSignedInUser } from "./auth.js";
+
+const form = document.querySelector("#submit-form");
+const authStatus = document.querySelector("#auth-status");
+const signIn = document.querySelector("#sign-in");
+const category = document.querySelector("#category");
+const description = document.querySelector("#description");
+const rationale = document.querySelector("#rationale");
+const result = document.querySelector("#form-result");
+
+function setCount(field, target) {
+  target.textContent = String(field.value.length);
+}
+
+function showResult(message, reasons = []) {
+  result.hidden = false;
+  result.replaceChildren();
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+  result.appendChild(paragraph);
+  if (reasons.length) {
+    const list = document.createElement("ul");
+    for (const reason of reasons) {
+      const item = document.createElement("li");
+      item.textContent = reason;
+      list.appendChild(item);
+    }
+    result.appendChild(list);
+  }
+}
+
+async function loadCategories() {
+  const response = await fetch("/data/categories.json");
+  const categories = await response.json();
+  category.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Choose a category";
+  category.appendChild(placeholder);
+  for (const item of categories) {
+    const option = document.createElement("option");
+    option.value = item.id;
+    option.textContent = item.parentId ? `${item.name}` : item.name;
+    category.appendChild(option);
+  }
+}
+
+async function init() {
+  const user = await getSignedInUser();
+  const localLogin = window.localStorage.getItem("awesome-dotnet-local-login");
+  if (!user && !localLogin) {
+    authStatus.textContent = "Sign in with GitHub to submit a project.";
+    signIn.hidden = false;
+    return;
+  }
+
+  authStatus.textContent = user
+    ? `Signed in as ${user.login}.`
+    : `Local development login: ${localLogin}.`;
+  form.hidden = false;
+  await loadCategories();
+}
+
+description.addEventListener("input", () => setCount(description, document.querySelector("#description-count")));
+rationale.addEventListener("input", () => setCount(rationale, document.querySelector("#rationale-count")));
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  result.hidden = true;
+
+  const projectUrl = document.querySelector("#project-url").value.trim();
+  const nugetUrl = document.querySelector("#nuget-url").value.trim();
+  if (!projectUrl && !nugetUrl) {
+    showResult("Provide a project URL, a NuGet URL, or both.");
+    return;
+  }
+
+  const response = await apiFetch("/api/submissions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      projectUrl: projectUrl || null,
+      nugetUrl: nugetUrl || null,
+      proposedCategoryId: category.value,
+      description: description.value,
+      rationale: rationale.value
+    })
+  });
+
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    showResult(payload.error ?? "The submission could not be stored.", payload.reasons ?? []);
+    return;
+  }
+
+  if (payload.state === "rejected_auto") {
+    showResult("The submission was rejected by automatic checks.", payload.rejectionReasons ?? []);
+    return;
+  }
+
+  if (payload.state === "received") {
+    showResult("The submission was stored. Automatic checks did not finish yet and can be retried from My submissions.");
+    return;
+  }
+
+  showResult("The submission passed automatic checks and is pending review.");
+  form.reset();
+  setCount(description, document.querySelector("#description-count"));
+  setCount(rationale, document.querySelector("#rationale-count"));
+});
+
+init().catch((error) => {
+  authStatus.textContent = error.message;
+});
