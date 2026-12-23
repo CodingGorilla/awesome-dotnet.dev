@@ -1,0 +1,12 @@
+[
+  {
+    "projectId": "materialdesigninxamltoolkit",
+    "githubRepo": "MaterialDesignInXAML/MaterialDesignInXamlToolkit",
+    "reason": "The project site returns HTTP 403. Several GitHub repos share this exact name; the official source is the MaterialDesignInXAML organization repo, confirmed by the matching project name, description, and the MaterialDesignThemes package named in that repo."
+  },
+  {
+    "projectId": "visual-studio-community",
+    "releaseNotesUrl": "https://learn.microsoft.com/en-us/visualstudio/releases/2022/release-notes",
+    "reason": "Visual Studio Community is closed source. The official Visual Studio 2022 release notes list dated releases."
+  }
+]

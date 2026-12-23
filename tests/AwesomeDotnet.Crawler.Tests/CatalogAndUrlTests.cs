@@ -144,5 +144,23 @@ public class CatalogAndUrlTests
         Assert.False(NameMatcher.Matches("NHibernate", "NHibernate-Search"));
         Assert.True(NameMatcher.ScoreRepo("BouncyCastle", "bcgit", "bc-csharp") >
                     NameMatcher.ScoreRepo("BouncyCastle", "bcgit", "bc-kotlin"));
+        Assert.True(UrlNormalizer.HomepageMatches("https://code.visualstudio.com", "https://code.visualstudio.com/"));
+        Assert.False(UrlNormalizer.HomepageMatches("https://example.com", "https://code.visualstudio.com/"));
+    }
+
+    [Fact]
+    public void Parses_ordinal_and_abbreviated_release_dates()
+    {
+        var ordinal = EntryValidator.ExtractNewestDate("On October 18th, 2025 the playground was updated.", changelogContextOnly: false);
+        Assert.Equal(new DateTimeOffset(2025, 10, 18, 0, 0, 0, TimeSpan.Zero), ordinal);
+
+        var abbreviated = EntryValidator.ExtractNewestDate("Cloudsmith changelog Dec 18 2026", changelogContextOnly: false);
+        Assert.Equal(new DateTimeOffset(2026, 12, 18, 0, 0, 0, TimeSpan.Zero), abbreviated);
+
+        var released = EntryValidator.ExtractReleaseDate("The latest Tabs Studio v5.7.2 was released on July 1, 2026.");
+        Assert.Equal(new DateTimeOffset(2026, 7, 1, 0, 0, 0, TimeSpan.Zero), released);
+
+        var htmlDate = EntryValidator.ExtractNewestDate("Released December 14<sup>th</sup>, 2026", changelogContextOnly: false);
+        Assert.Equal(new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero), htmlDate);
     }
 }

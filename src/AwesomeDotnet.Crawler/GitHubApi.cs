@@ -160,6 +160,7 @@ public sealed class GitHubApi
                     nameWithOwner
                     isArchived
                     url
+                    homepageUrl
                     licenseInfo { spdxId }
                     defaultBranchRef {
                       target {
@@ -247,6 +248,7 @@ public sealed class GitHubApi
         var fullName = root.TryGetProperty("full_name", out var fullEl) ? fullEl.GetString() : $"{owner}/{repo}";
         var archived = root.TryGetProperty("archived", out var archEl) && archEl.GetBoolean();
         var htmlUrl = root.TryGetProperty("html_url", out var urlEl) ? urlEl.GetString() : null;
+        var homepage = root.TryGetProperty("homepage", out var homepageEl) ? homepageEl.GetString() : null;
         string? license = null;
         if (root.TryGetProperty("license", out var licEl) && licEl.ValueKind == JsonValueKind.Object &&
             licEl.TryGetProperty("spdx_id", out var spdx))
@@ -299,6 +301,7 @@ public sealed class GitHubApi
             QuerySucceeded = true,
             Archived = archived,
             HtmlUrl = htmlUrl,
+            HomepageUrl = homepage,
             License = license,
             LastCommitAt = lastCommit,
             LastIssueOrPrActivityAt = MaintenanceEvaluator.Max(lastIssue, lastPr)
@@ -392,6 +395,7 @@ public sealed class GitHubApi
             QuerySucceeded = true,
             Archived = repoEl.TryGetProperty("isArchived", out var arch) && arch.GetBoolean(),
             HtmlUrl = repoEl.TryGetProperty("url", out var urlEl) ? urlEl.GetString() : null,
+            HomepageUrl = repoEl.TryGetProperty("homepageUrl", out var homeEl) ? homeEl.GetString() : null,
             License = license,
             LastCommitAt = lastCommit,
             LastIssueOrPrActivityAt = MaintenanceEvaluator.Max(lastIssue, lastPr)
@@ -430,6 +434,7 @@ public sealed class GitHubRepoSnapshot
     public bool QuerySucceeded { get; set; }
     public bool Archived { get; set; }
     public string? HtmlUrl { get; set; }
+    public string? HomepageUrl { get; set; }
     public string? License { get; set; }
     public DateTimeOffset? LastCommitAt { get; set; }
     public DateTimeOffset? LastIssueOrPrActivityAt { get; set; }

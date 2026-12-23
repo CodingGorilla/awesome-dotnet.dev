@@ -12,19 +12,22 @@ public sealed partial class EntryValidator
     private readonly DateOnly _cutoff;
     private readonly DateTimeOffset _checkedAt;
     private readonly Dictionary<string, GitHubRepoSnapshot> _gitHubCache;
+    private readonly Dictionary<string, SourceOverride> _overrides;
 
     public EntryValidator(
         HttpFetcher http,
         GitHubApi gitHub,
         DateOnly cutoff,
         DateTimeOffset checkedAt,
-        Dictionary<string, GitHubRepoSnapshot> gitHubCache)
+        Dictionary<string, GitHubRepoSnapshot> gitHubCache,
+        IEnumerable<SourceOverride>? overrides = null)
     {
         _http = http;
         _gitHub = gitHub;
         _cutoff = cutoff;
         _checkedAt = checkedAt;
         _gitHubCache = gitHubCache;
+        _overrides = (overrides ?? []).ToDictionary(o => o.ProjectId, StringComparer.OrdinalIgnoreCase);
     }
 
     public async Task ValidateAsync(ProjectRecord project, ValidationReport report, CancellationToken cancellationToken)
@@ -122,6 +125,10 @@ public sealed partial class EntryValidator
         }
 
         await ApplyGitHubRepoAsync(project, target.Owner, target.Repo!, "github-repo", cancellationToken);
+        if (project.Maintenance == MaintenanceStatus.Unknown)
+        {
+            await TryNuGetByProjectNameAsync(project, cancellationToken);
+        }
     }
 
     private async Task ValidateGitHubIoAsync(ProjectRecord project, ValidationReport report, CancellationToken cancellationToken)
@@ -445,10 +452,62 @@ public sealed partial class EntryValidator
         CancellationToken cancellationToken,
         FetchResult? pageAlreadyFetched = null)
     {
+        if (_overrides.TryGetValue(project.Id, out var sourceOverride))
+        {
+            if (!string.IsNullOrWhiteSpace(sourceOverride.GitHubRepo))
+            {
+                var parts = sourceOverride.GitHubRepo.Split('/');
+                if (parts.Length == 2)
+                {
+                    var snapshot = await GetGitHubSnapshotAsync(parts[0], parts[1], cancellationToken);
+                    if (snapshot.Found)
+                    {
+                        project.Health.ResolvedRepo = snapshot.NormalizedRepo;
+                        project.Health.Notes = sourceOverride.Reason ?? $"Used source override {snapshot.Owner}/{snapshot.Repo}.";
+                        ApplyGitHubSnapshot(project, snapshot, "source-override");
+                        return;
+                    }
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(sourceOverride.ReleaseNotesUrl))
+            {
+                var notes = await _http.GetAsync(sourceOverride.ReleaseNotesUrl, cancellationToken);
+                var releaseDate = notes.Success ? ExtractNewestDate(notes.Body, changelogContextOnly: false) : null;
+                if (releaseDate is not null)
+                {
+                    project.Health.HttpStatus = notes.StatusCode;
+                    project.Health.ResolvedUrl = notes.FinalUrl;
+                    project.Health.SignalUsed = "source-override-release-notes";
+                    project.Health.SignalDate = MaintenanceEvaluator.Format(releaseDate);
+                    project.Health.LastReleaseAt = project.Health.SignalDate;
+                    project.Health.Notes = sourceOverride.Reason;
+                    project.Maintenance = MaintenanceEvaluator.EvaluateSingleSignal(releaseDate, _cutoff, true);
+                    return;
+                }
+            }
+        }
+
         var page = pageAlreadyFetched ?? await FetchPageAsync(project.Url, cancellationToken);
         project.Health.HttpStatus = page.StatusCode;
         project.Health.ResolvedUrl = page.FinalUrl;
         var blocked = page.StatusCode is 401 or 403 or 405 or 429;
+        if (!page.Success && !blocked && page.StatusCode is 404 or 410 &&
+            Uri.TryCreate(project.Url, UriKind.Absolute, out var listed))
+        {
+            var listedStatus = page.StatusCode;
+            var origin = $"{listed.Scheme}://{listed.Authority}/";
+            var home = await FetchPageAsync(origin, cancellationToken);
+            if (home.Success)
+            {
+                page = home;
+                project.Health.HttpStatus = home.StatusCode;
+                project.Health.ResolvedUrl = home.FinalUrl;
+                project.Health.Notes = $"Listed URL returned HTTP {listedStatus}; continued from {origin}.";
+            }
+        }
+
+        blocked = page.StatusCode is 401 or 403 or 405 or 429;
         if (!page.Success && !blocked)
         {
             project.Health.ConsecutiveFailures++;
@@ -468,7 +527,12 @@ public sealed partial class EntryValidator
         }
 
         var githubRepos = page.Success ? ExtractGitHubRepos(page.Body, project.Name) : [];
-        var chosen = await ChooseExistingRepoAsync(githubRepos, project.Name, cancellationToken);
+        if (page.Success)
+        {
+            githubRepos.AddRange(await ExtractGitHubReposFromScriptsAsync(page.FinalUrl, page.Body, project.Name, cancellationToken));
+        }
+
+        var chosen = await ChooseExistingRepoAsync(githubRepos, project.Name, cancellationToken, projectUrl: project.Url);
         if (chosen is not null)
         {
             project.Health.ResolvedRepo = chosen.NormalizedRepo;
@@ -479,7 +543,7 @@ public sealed partial class EntryValidator
         }
 
         var nugetId = (page.Success ? ExtractNuGetPackage(page.Body) : null)
-                      ?? await SearchNuGetAsync(project.Name, cancellationToken);
+                      ?? await SearchNuGetAsync(project.Name, project.Url, cancellationToken);
         if (nugetId is not null)
         {
             var published = await LatestNuGetPublishAsync(nugetId, cancellationToken);
@@ -497,6 +561,7 @@ public sealed partial class EntryValidator
         if (page.Success)
         {
             var changelogDate = await FindChangelogDateAsync(page.FinalUrl, page.Body, cancellationToken);
+            changelogDate = MaintenanceEvaluator.Max(changelogDate, ExtractReleaseDate(page.Body));
             if (changelogDate is not null)
             {
                 project.Health.SignalUsed = "changelog";
@@ -515,6 +580,52 @@ public sealed partial class EntryValidator
         }
 
         MarkUnknown(project, "website", "Link works, but no GitHub repo, NuGet publish date, or changelog date was found.");
+    }
+
+    private async Task TryNuGetByProjectNameAsync(ProjectRecord project, CancellationToken cancellationToken)
+    {
+        var nugetId = await SearchNuGetAsync(project.Name, project.Url, cancellationToken);
+        if (nugetId is null)
+        {
+            return;
+        }
+
+        var published = await LatestNuGetPublishAsync(nugetId, cancellationToken);
+        if (published is null)
+        {
+            return;
+        }
+
+        project.Health.SignalUsed = "nuget-publish";
+        project.Health.SignalDate = MaintenanceEvaluator.Format(published);
+        project.Health.LastReleaseAt = project.Health.SignalDate;
+        project.Health.Notes = $"GitHub repository was unavailable; used NuGet package '{nugetId}' publish date.";
+        project.Maintenance = MaintenanceEvaluator.EvaluateSingleSignal(published, _cutoff, true);
+    }
+
+    private async Task<List<string>> ExtractGitHubReposFromScriptsAsync(
+        string pageUrl,
+        string html,
+        string projectName,
+        CancellationToken cancellationToken)
+    {
+        var repos = new List<string>();
+        var scripts = ScriptSrc().Matches(html)
+            .Select(m => m.Groups[1].Value)
+            .Select(src => Uri.TryCreate(pageUrl, UriKind.Absolute, out var bas) && Uri.TryCreate(bas, src, out var combined) ? combined.ToString() : null)
+            .Where(src => src is not null)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(2);
+        foreach (var script in scripts)
+        {
+            var fetch = await _http.GetAsync(script!, cancellationToken);
+            if (fetch.Success)
+            {
+                repos.AddRange(ExtractGitHubRepos(fetch.Body, projectName));
+            }
+        }
+
+        return repos;
     }
 
     private async Task<FetchResult> FetchPageAsync(string url, CancellationToken cancellationToken)
@@ -547,7 +658,8 @@ public sealed partial class EntryValidator
         IEnumerable<string> candidates,
         string projectName,
         CancellationToken cancellationToken,
-        int minimumScore = 50)
+        int minimumScore = 50,
+        string? projectUrl = null)
     {
         var ranked = new List<(GitHubRepoSnapshot Snapshot, int Score)>();
         foreach (var candidate in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -565,6 +677,11 @@ public sealed partial class EntryValidator
             }
 
             var score = NameMatcher.ScoreRepo(projectName, snapshot.Owner, snapshot.Repo);
+            if (projectUrl is not null && UrlNormalizer.HomepageMatches(snapshot.HomepageUrl, projectUrl))
+            {
+                score = Math.Max(score, 100);
+            }
+
             if (snapshot.Repo.EndsWith(".github.io", StringComparison.OrdinalIgnoreCase))
             {
                 score -= 40;
@@ -725,7 +842,7 @@ public sealed partial class EntryValidator
         return null;
     }
 
-    private async Task<string?> SearchNuGetAsync(string projectName, CancellationToken cancellationToken)
+    private async Task<string?> SearchNuGetAsync(string projectName, string projectUrl, CancellationToken cancellationToken)
     {
         var query = Uri.EscapeDataString(projectName);
         var fetch = await _http.GetAsync($"https://azuresearch-usnc.nuget.org/query?q={query}&take=5", cancellationToken);
@@ -740,7 +857,6 @@ public sealed partial class EntryValidator
             return null;
         }
 
-        var wanted = UrlNormalizer.NormalizeName(projectName);
         foreach (var item in data.EnumerateArray())
         {
             var id = item.TryGetProperty("id", out var idEl) ? idEl.GetString() : null;
@@ -750,6 +866,16 @@ public sealed partial class EntryValidator
             }
 
             if (NameMatcher.MatchesPackage(projectName, id))
+            {
+                return id;
+            }
+
+            var packageProjectUrl = item.TryGetProperty("projectUrl", out var projectEl) ? projectEl.GetString() : null;
+            var description = item.TryGetProperty("description", out var descEl) ? descEl.GetString() ?? "" : "";
+            var title = item.TryGetProperty("title", out var titleEl) ? titleEl.GetString() ?? "" : "";
+            if (UrlNormalizer.HomepageMatches(packageProjectUrl, projectUrl) &&
+                (description.Contains(projectName, StringComparison.OrdinalIgnoreCase) ||
+                 title.Contains(projectName, StringComparison.OrdinalIgnoreCase)))
             {
                 return id;
             }
@@ -837,6 +963,7 @@ public sealed partial class EntryValidator
             .ToList();
 
         DateTimeOffset? newest = ExtractNewestDate(html, changelogContextOnly: true);
+        newest = MaintenanceEvaluator.Max(newest, ExtractReleaseDate(html));
         foreach (var link in links)
         {
             var fetch = await _http.GetAsync(link, cancellationToken);
@@ -849,6 +976,17 @@ public sealed partial class EntryValidator
         }
 
         return newest;
+    }
+
+    internal static DateTimeOffset? ExtractReleaseDate(string text)
+    {
+        var match = ReleaseSentence().Match(text);
+        if (!match.Success)
+        {
+            return null;
+        }
+
+        return ExtractNewestDate(match.Value, changelogContextOnly: false);
     }
 
     private static DateTimeOffset? LatestRssDate(string xml)
@@ -1013,19 +1151,17 @@ public sealed partial class EntryValidator
         var sample = text;
         if (changelogContextOnly)
         {
-            var idx = text.IndexOf("changelog", StringComparison.OrdinalIgnoreCase);
-            if (idx < 0)
-            {
-                idx = text.IndexOf("release notes", StringComparison.OrdinalIgnoreCase);
-            }
-
+            var idx = IndexOfAny(text, "changelog", "release notes", "release history", "what's new", "whats new");
             if (idx < 0)
             {
                 return null;
             }
 
-            sample = text.Substring(Math.Max(0, idx - 200), Math.Min(4000, text.Length - Math.Max(0, idx - 200)));
+            sample = text.Substring(Math.Max(0, idx - 200), Math.Min(8000, text.Length - Math.Max(0, idx - 200)));
         }
+
+        sample = HtmlTag().Replace(sample, " ");
+        sample = OrdinalSuffix().Replace(sample, "$1");
 
         DateTimeOffset? newest = null;
         foreach (Match match in IsoDate().Matches(sample))
@@ -1046,7 +1182,31 @@ public sealed partial class EntryValidator
             }
         }
 
+        foreach (Match match in ShortDate().Matches(sample))
+        {
+            if (DateTimeOffset.TryParse(match.Value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var parsed) &&
+                parsed.Year is >= 1990 and <= 2100)
+            {
+                newest = MaintenanceEvaluator.Max(newest, parsed);
+            }
+        }
+
         return newest;
+    }
+
+    private static int IndexOfAny(string text, params string[] needles)
+    {
+        var best = -1;
+        foreach (var needle in needles)
+        {
+            var idx = text.IndexOf(needle, StringComparison.OrdinalIgnoreCase);
+            if (idx >= 0 && (best < 0 || idx < best))
+            {
+                best = idx;
+            }
+        }
+
+        return best;
     }
 
     private static bool TryParseRssDate(string? value, out DateTimeOffset parsed)
@@ -1115,8 +1275,20 @@ public sealed partial class EntryValidator
     [GeneratedRegex(@"href\s*=\s*[""']([^""']+)[""']", RegexOptions.IgnoreCase)]
     private static partial Regex HrefUrl();
 
-    [GeneratedRegex(@"changelog|release[- ]notes|releases|history", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"changelog|release[- ]notes|releases|history|whats-new|what's new|release-history", RegexOptions.IgnoreCase)]
     private static partial Regex ChangelogHint();
+
+    [GeneratedRegex(@"<script[^>]+src=[""']([^""']+)[""']", RegexOptions.IgnoreCase)]
+    private static partial Regex ScriptSrc();
+
+    [GeneratedRegex(@"released on\s+[^.<]{0,40}", RegexOptions.IgnoreCase)]
+    private static partial Regex ReleaseSentence();
+
+    [GeneratedRegex(@"(\d)\s*(st|nd|rd|th)\b", RegexOptions.IgnoreCase)]
+    private static partial Regex OrdinalSuffix();
+
+    [GeneratedRegex(@"<[^>]+>")]
+    private static partial Regex HtmlTag();
 
     [GeneratedRegex(@"github|source|repository|repo", RegexOptions.IgnoreCase)]
     private static partial Regex SourceHint();
@@ -1124,6 +1296,9 @@ public sealed partial class EntryValidator
     [GeneratedRegex(@"\b\d{4}-\d{2}-\d{2}(?:[T ][0-9:.+-Z]+)?\b")]
     private static partial Regex IsoDate();
 
-    [GeneratedRegex(@"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}\b", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2}\s*,?\s*\d{4}\b", RegexOptions.IgnoreCase)]
     private static partial Regex LongDate();
+
+    [GeneratedRegex(@"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2},?\s+\d{4}\b", RegexOptions.IgnoreCase)]
+    private static partial Regex ShortDate();
 }

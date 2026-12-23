@@ -59,7 +59,8 @@ public sealed class CrawlerRunner
             using var http = new HttpFetcher(_options.HttpDelayMs);
             var gitHub = new GitHubApi(http, _options.GitHubToken);
             var cache = await PrefetchGitHubAsync(projects, gitHub, cancellationToken);
-            var validator = new EntryValidator(http, gitHub, cutoff, DateTimeOffset.UtcNow, cache);
+            var overrides = SourceOverride.Load(ResolveDataDirectory());
+            var validator = new EntryValidator(http, gitHub, cutoff, DateTimeOffset.UtcNow, cache, overrides);
 
             var index = 0;
             foreach (var project in projects)

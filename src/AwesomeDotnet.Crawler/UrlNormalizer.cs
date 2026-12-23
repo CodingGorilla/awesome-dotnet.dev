@@ -142,6 +142,22 @@ public static partial class UrlNormalizer
                + (string.IsNullOrEmpty(uri.Query) ? "" : uri.Query.ToLowerInvariant());
     }
 
+    public static bool HomepageMatches(string? homepage, string projectUrl)
+    {
+        if (string.IsNullOrWhiteSpace(homepage) ||
+            !Uri.TryCreate(FixUrl(homepage), UriKind.Absolute, out var home) ||
+            !Uri.TryCreate(FixUrl(projectUrl), UriKind.Absolute, out var project))
+        {
+            return false;
+        }
+
+        static string Host(Uri uri) => uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase)
+            ? uri.Host[4..]
+            : uri.Host;
+
+        return string.Equals(Host(home), Host(project), StringComparison.OrdinalIgnoreCase);
+    }
+
     public static string HostKind(string url)
     {
         if (TryParseGitHub(url) is not null)

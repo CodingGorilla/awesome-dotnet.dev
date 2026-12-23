@@ -55,6 +55,7 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 | `data/status-history.json` | Status changes between runs (`maintenance`, listing `status`, and `repoArchived`). The first run writes no history rows, because there is no previous run to compare against. |
 | `data/parse-report.json` | Parse recoveries, unparsed lines, exclusions, merged duplicate listings, and the upstream "Other Lists" and "Resources" sections (those links are not imported as projects). |
 | `data/validation-report.json` | Validation problems and how each non-GitHub entry was resolved. |
+| `data/source-overrides.json` | Optional hand-verified source mappings for entries the crawler cannot discover on its own, such as a site that blocks bots. Each override names a GitHub repo or a release-notes URL and records why it was chosen. |
 
 ### Import rules
 
@@ -73,7 +74,7 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 - GitLab and Bitbucket: last commit date, plus issue/merge-request or pull-request activity when available.
 - Visual Studio Marketplace: use a linked source repository when present, otherwise the listing's last-updated date.
 - SourceForge: the newer of the latest file release or code commit.
-- Other websites: check that the link works, then look for a linked GitHub repository, a NuGet package publish date, or a changelog/release-notes date.
+- Other websites: check that the link works, then look for a linked GitHub repository (including links in the page scripts), a repo whose homepage matches the project site, a NuGet package publish date, or a changelog/release-notes date. If the listed URL is missing, the site origin is tried once. `data/source-overrides.json` covers a few entries that still cannot be discovered automatically.
 - Archived repositories stay listed and keep a separate archived flag. Archive state alone does not change the maintenance tag.
 
 ## Tests

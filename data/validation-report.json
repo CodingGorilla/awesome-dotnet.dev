@@ -5,21 +5,9 @@
   "activityCutoff": "2025-12-23",
   "problems": [
     {
-      "projectId": "topaz",
-      "name": "Topaz",
-      "url": "https://www.topaz.sh/docs/software-development-kits/dotnet/install",
-      "message": "Link check failed with HTTP 404."
-    },
-    {
       "projectId": "net-fiddle",
       "name": ".NET Fiddle",
       "url": "https://dotnetfiddle.net/",
-      "message": "Link returned HTTP 403 (likely bot blocking), and no NuGet or changelog date was found."
-    },
-    {
-      "projectId": "materialdesigninxamltoolkit",
-      "name": "MaterialDesignInXamlToolkit",
-      "url": "http://materialdesigninxaml.net/",
       "message": "Link returned HTTP 403 (likely bot blocking), and no NuGet or changelog date was found."
     },
     {
@@ -57,11 +45,11 @@
       "name": "Topaz",
       "url": "https://www.topaz.sh/docs/software-development-kits/dotnet/install",
       "hostKind": "website",
-      "resolvedRepo": null,
-      "signalUsed": "website-http",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link check failed with HTTP 404."
+      "resolvedRepo": "github:aserto-dev/topaz",
+      "signalUsed": "website-github-repo",
+      "signalDate": "2026-12-20T11:09:39Z",
+      "maintenance": "active",
+      "notes": "Listed docs URL returned HTTP 404. https://www.topaz.sh/ links to aserto-dev/topaz, whose homepage is https://www.topaz.sh."
     },
     {
       "projectId": "enforcer",
@@ -72,7 +60,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-08-17T15:34:07Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Rsk.Enforcer\u0027 publish date."
+      "notes": "Used NuGet package 'Rsk.Enforcer' publish date."
     },
     {
       "projectId": "saml-identityserver",
@@ -105,7 +93,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-01-29T14:41:56Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027NReco.PivotData\u0027 publish date."
+      "notes": "Used NuGet package 'NReco.PivotData' publish date."
     },
     {
       "projectId": "dotnetnuke",
@@ -116,7 +104,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-10-28T01:17:55Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027DotNetNuke.Core\u0027 publish date."
+      "notes": "Used NuGet package 'DotNetNuke.Core' publish date."
     },
     {
       "projectId": "pvs-studio",
@@ -138,7 +126,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2020-06-23T08:50:18Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027NDepend.Path\u0027 publish date."
+      "notes": "Used NuGet package 'NDepend.Path' publish date."
     },
     {
       "projectId": "bencher",
@@ -167,11 +155,11 @@
       "name": "Sharplab",
       "url": "https://sharplab.io/",
       "hostKind": "website",
-      "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "resolvedRepo": "github:ashmind/sharplab",
+      "signalUsed": "website-github-repo",
+      "signalDate": "2026-11-21T23:12:33Z",
+      "maintenance": "active",
+      "notes": "SharpLab page script links to GitHub repository ashmind/SharpLab, whose homepage is https://sharplab.io. Active because of issue activity on 2026-11-21."
     },
     {
       "projectId": "entity-framework-playground",
@@ -179,10 +167,10 @@
       "url": "https://efplayground.io",
       "hostKind": "website",
       "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "signalUsed": "changelog",
+      "signalDate": "2025-10-18T00:00:00Z",
+      "maintenance": "no-longer-maintained",
+      "notes": "Changelog at https://efplayground.io/changelog lists the newest change as October 18th, 2025."
     },
     {
       "projectId": "eiffel",
@@ -204,7 +192,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-05-26T15:32:41Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Hybridizer\u0027 publish date."
+      "notes": "Used NuGet package 'Hybridizer' publish date."
     },
     {
       "projectId": "ikvm",
@@ -226,7 +214,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2023-10-06T09:35:29Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027TeamCity.ServiceMessages\u0027 publish date."
+      "notes": "Used NuGet package 'TeamCity.ServiceMessages' publish date."
     },
     {
       "projectId": "myget",
@@ -248,7 +236,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2017-09-26T20:03:31Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027Appveyor.TestLogger\u0027 publish date."
+      "notes": "Used NuGet package 'Appveyor.TestLogger' publish date."
     },
     {
       "projectId": "bouncycastle",
@@ -270,7 +258,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-12T04:14:20Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027MySqlConnector\u0027 publish date."
+      "notes": "Used NuGet package 'MySqlConnector' publish date."
     },
     {
       "projectId": "firebird-net",
@@ -336,7 +324,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-22T08:32:08Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027OpenFeature\u0027 publish date."
+      "notes": "Used NuGet package 'OpenFeature' publish date."
     },
     {
       "projectId": "stride-game-engine",
@@ -358,7 +346,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2021-09-28T11:01:33Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027WaveEngine.Common\u0027 publish date."
+      "notes": "Used NuGet package 'WaveEngine.Common' publish date."
     },
     {
       "projectId": "osmsharp",
@@ -369,7 +357,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-10-20T07:40:48Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027OsmSharp\u0027 publish date."
+      "notes": "Used NuGet package 'OsmSharp' publish date."
     },
     {
       "projectId": "aspose-drawing",
@@ -380,7 +368,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-09T03:49:44Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Aspose.Drawing\u0027 publish date."
+      "notes": "Used NuGet package 'Aspose.Drawing' publish date."
     },
     {
       "projectId": "scottplot",
@@ -413,18 +401,18 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-05T21:48:29Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Bunifu.UI.WinForms\u0027 publish date."
+      "notes": "Used NuGet package 'Bunifu.UI.WinForms' publish date."
     },
     {
       "projectId": "materialdesigninxamltoolkit",
       "name": "MaterialDesignInXamlToolkit",
       "url": "http://materialdesigninxaml.net/",
       "hostKind": "website",
-      "resolvedRepo": null,
-      "signalUsed": "website-http",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link returned HTTP 403 (likely bot blocking), and no NuGet or changelog date was found."
+      "resolvedRepo": "github:materialdesigninxaml/materialdesigninxamltoolkit",
+      "signalUsed": "source-override",
+      "signalDate": "2026-12-23T19:25:12Z",
+      "maintenance": "active",
+      "notes": "Project site returned HTTP 403. Source override points to MaterialDesignInXAML/MaterialDesignInXamlToolkit."
     },
     {
       "projectId": "empty-keys-ui",
@@ -435,7 +423,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2017-03-26T17:25:18Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027EmptyKeysUI\u0027 publish date."
+      "notes": "Used NuGet package 'EmptyKeysUI' publish date."
     },
     {
       "projectId": "objectlistview",
@@ -487,10 +475,10 @@
       "url": "https://visualstudio.microsoft.com/vs/community/",
       "hostKind": "website",
       "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "signalUsed": "source-override-release-notes",
+      "signalDate": "2026-12-14T00:00:00Z",
+      "maintenance": "active",
+      "notes": "Official Visual Studio 2022 release notes say version 17.14.47 was released December 14, 2026."
     },
     {
       "projectId": "waf-dotnetpad",
@@ -508,11 +496,11 @@
       "name": "Visual Studio Code",
       "url": "https://code.visualstudio.com/",
       "hostKind": "website",
-      "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "resolvedRepo": "github:microsoft/vscode",
+      "signalUsed": "website-github-repo",
+      "signalDate": "2026-12-23T19:24:48Z",
+      "maintenance": "active",
+      "notes": "Website links to GitHub repository microsoft/vscode, whose homepage is https://code.visualstudio.com."
     },
     {
       "projectId": "ionide",
@@ -523,7 +511,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-17T01:59:28Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Ionide.Analyzers\u0027 publish date."
+      "notes": "Used NuGet package 'Ionide.Analyzers' publish date."
     },
     {
       "projectId": "rider",
@@ -534,7 +522,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-17T15:12:20Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027JetBrains.Rider.SDK\u0027 publish date."
+      "notes": "Used NuGet package 'JetBrains.Rider.SDK' publish date."
     },
     {
       "projectId": "consulo",
@@ -556,7 +544,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2014-03-27T16:26:45Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027VVVV.FreeImage\u0027 publish date."
+      "notes": "Used NuGet package 'VVVV.FreeImage' publish date."
     },
     {
       "projectId": "imageresizer",
@@ -567,7 +555,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-23T10:28:26Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027ImageResizer\u0027 publish date."
+      "notes": "Used NuGet package 'ImageResizer' publish date."
     },
     {
       "projectId": "emgu-cv",
@@ -578,7 +566,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-27T00:00:14Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Emgu.CV\u0027 publish date."
+      "notes": "Used NuGet package 'Emgu.CV' publish date."
     },
     {
       "projectId": "simpleitk",
@@ -622,7 +610,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-12T20:25:46Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027log4net\u0027 publish date."
+      "notes": "Used NuGet package 'log4net' publish date."
     },
     {
       "projectId": "loupe",
@@ -633,7 +621,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2024-11-17T03:44:52Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027Loupe.Agent.Core.Extensibility\u0027 publish date."
+      "notes": "Used NuGet package 'Loupe.Agent.Core.Extensibility' publish date."
     },
     {
       "projectId": "elmah-io",
@@ -644,7 +632,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-09-02T09:35:41Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027elmah.io\u0027 publish date."
+      "notes": "Used NuGet package 'elmah.io' publish date."
     },
     {
       "projectId": "bugsnag",
@@ -655,7 +643,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-04-21T15:28:53Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Bugsnag\u0027 publish date."
+      "notes": "Used NuGet package 'Bugsnag' publish date."
     },
     {
       "projectId": "infer-net",
@@ -699,7 +687,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2025-03-02T15:35:08Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027MathNet.Numerics\u0027 publish date."
+      "notes": "Used NuGet package 'MathNet.Numerics' publish date."
     },
     {
       "projectId": "alglib",
@@ -710,7 +698,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2022-12-05T15:56:22Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027alglib.net\u0027 publish date."
+      "notes": "Used NuGet package 'alglib.net' publish date."
     },
     {
       "projectId": "csharp-pad",
@@ -743,7 +731,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2023-01-24T07:04:20Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027LINQPad\u0027 publish date."
+      "notes": "Used NuGet package 'LINQPad' publish date."
     },
     {
       "projectId": "gembox-bundle",
@@ -754,7 +742,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-07T05:16:19Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027GemBox.Bundle\u0027 publish date."
+      "notes": "Used NuGet package 'GemBox.Bundle' publish date."
     },
     {
       "projectId": "outlook-redemption",
@@ -806,10 +794,10 @@
       "url": "https://www.llblgen.com",
       "hostKind": "website",
       "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "signalUsed": "nuget-publish",
+      "signalDate": "2026-10-09T11:15:23Z",
+      "maintenance": "active",
+      "notes": "NuGet package SD.LLBLGen.Pro.ORMSupportClasses names LLBLGen Pro and its project URL is https://www.llblgen.com/. Published 2026-10-09."
     },
     {
       "projectId": "nuget",
@@ -820,7 +808,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-08T21:07:52Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027NuGet.Frameworks\u0027 publish date."
+      "notes": "Used NuGet package 'NuGet.Frameworks' publish date."
     },
     {
       "projectId": "cloudsmith",
@@ -828,10 +816,10 @@
       "url": "https://cloudsmith.com/nuget-feed/",
       "hostKind": "website",
       "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "signalUsed": "changelog",
+      "signalDate": "2026-12-18T00:00:00Z",
+      "maintenance": "active",
+      "notes": "Cloudsmith changelog lists a product update dated Dec 18 2026."
     },
     {
       "projectId": "cloudmersive-pdf",
@@ -853,7 +841,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-09T12:08:38Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027BitMiracle.Docotic.Pdf\u0027 publish date."
+      "notes": "Used NuGet package 'BitMiracle.Docotic.Pdf' publish date."
     },
     {
       "projectId": "pdfium-net-sdk",
@@ -864,7 +852,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-01T03:46:22Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Pdfium.Net.SDK\u0027 publish date."
+      "notes": "Used NuGet package 'Pdfium.Net.SDK' publish date."
     },
     {
       "projectId": "pdfpig",
@@ -897,7 +885,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-11-30T10:20:45Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027IronPdf\u0027 publish date."
+      "notes": "Used NuGet package 'IronPdf' publish date."
     },
     {
       "projectId": "syncfusion-net-pdf-framework",
@@ -941,7 +929,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2025-02-01T08:21:29Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027SqlKata\u0027 publish date."
+      "notes": "Used NuGet package 'SqlKata' publish date."
     },
     {
       "projectId": "silverback",
@@ -974,7 +962,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2024-11-21T00:59:13Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027NCrunch.Framework\u0027 publish date."
+      "notes": "Used NuGet package 'NCrunch.Framework' publish date."
     },
     {
       "projectId": "nfluent",
@@ -1007,7 +995,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-01-29T08:59:40Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027ReportPortal.Shared\u0027 publish date."
+      "notes": "Used NuGet package 'ReportPortal.Shared' publish date."
     },
     {
       "projectId": "fiddler",
@@ -1015,10 +1003,10 @@
       "url": "https://www.telerik.com/fiddler",
       "hostKind": "website",
       "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "signalUsed": "changelog",
+      "signalDate": "2026-10-05T00:00:00Z",
+      "maintenance": "active",
+      "notes": "Fiddler Classic release history lists Fiddler v6.0.20262 on October 5, 2026."
     },
     {
       "projectId": "catlight",
@@ -1029,7 +1017,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2017-05-22T10:13:02Z",
       "maintenance": "no-longer-maintained",
-      "notes": "Used NuGet package \u0027CatlightApi\u0027 publish date."
+      "notes": "Used NuGet package 'CatlightApi' publish date."
     },
     {
       "projectId": "json-formatter-and-validator",
@@ -1073,7 +1061,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-17T15:07:08Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027JetBrains.ReSharper.GlobalTools\u0027 publish date."
+      "notes": "Used NuGet package 'JetBrains.ReSharper.GlobalTools' publish date."
     },
     {
       "projectId": "productivity-power-tools",
@@ -1092,10 +1080,10 @@
       "url": "https://tabsstudio.com/",
       "hostKind": "website",
       "resolvedRepo": null,
-      "signalUsed": "website",
-      "signalDate": null,
-      "maintenance": "unknown",
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
+      "signalUsed": "changelog",
+      "signalDate": "2026-07-01T00:00:00Z",
+      "maintenance": "active",
+      "notes": "Homepage says Tabs Studio v5.7.2 was released on July 1, 2026."
     },
     {
       "projectId": "vscoloroutput",
@@ -1117,7 +1105,7 @@
       "signalUsed": "nuget-publish",
       "signalDate": "2026-12-08T23:11:01Z",
       "maintenance": "active",
-      "notes": "Used NuGet package \u0027Microsoft.AspNetCore.Http\u0027 publish date."
+      "notes": "Used NuGet package 'Microsoft.AspNetCore.Http' publish date."
     },
     {
       "projectId": "suave-io",
