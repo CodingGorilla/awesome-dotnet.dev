@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AwesomeDotnet.Crawler</RootNamespace>
+    <AssemblyName>AwesomeDotnet.Crawler</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AwesomeDotnet.Crawler.Tests" />
+  </ItemGroup>
+
+</Project>
