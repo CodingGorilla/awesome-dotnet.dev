@@ -99,7 +99,7 @@ public sealed class BlobSubmissionStore : ISubmissionStore
 
             var blob = _container.GetBlobClient(item.Name);
             var response = await blob.DownloadContentAsync(cancellationToken);
-            var record = JsonSerializer.Deserialize(response.Value.Content, ApiJsonContext.Default.SubmissionRecord);
+            var record = SubmissionRecordJson.TryRead(response.Value.Content);
             if (record is null)
             {
                 return null;
@@ -129,7 +129,7 @@ public sealed class BlobSubmissionStore : ISubmissionStore
 
             var blob = _container.GetBlobClient(item.Name);
             var response = await blob.DownloadContentAsync(cancellationToken);
-            var record = JsonSerializer.Deserialize(response.Value.Content, ApiJsonContext.Default.SubmissionRecord);
+            var record = SubmissionRecordJson.TryRead(response.Value.Content);
             if (record is not null)
             {
                 results.Add(record);
@@ -265,7 +265,7 @@ public sealed class FileSubmissionStore : ISubmissionStore
         }
 
         var json = await File.ReadAllTextAsync(match, cancellationToken);
-        var record = JsonSerializer.Deserialize(json, ApiJsonContext.Default.SubmissionRecord);
+        var record = SubmissionRecordJson.TryRead(json);
         return record is null ? null : new StoredSubmission { Record = record, ETag = "file" };
     }
 
@@ -282,7 +282,7 @@ public sealed class FileSubmissionStore : ISubmissionStore
         {
             cancellationToken.ThrowIfCancellationRequested();
             var json = await File.ReadAllTextAsync(file, cancellationToken);
-            var record = JsonSerializer.Deserialize(json, ApiJsonContext.Default.SubmissionRecord);
+            var record = SubmissionRecordJson.TryRead(json);
             if (record is not null)
             {
                 results.Add(record);

@@ -23,6 +23,10 @@ function projectId() {
   return new URLSearchParams(window.location.search).get("id") || "";
 }
 
+function reportId() {
+  return new URLSearchParams(window.location.search).get("reportId") || "";
+}
+
 function showResult(message, reasons = []) {
   result.hidden = false;
   result.replaceChildren();
@@ -173,11 +177,17 @@ form.addEventListener("submit", async (event) => {
       listingStatus: document.querySelector("#listing-status").value,
       categoryIds,
       tags: readChipSelector(tagList),
-      delete: markDelete.checked
+      delete: markDelete.checked,
+      reportId: reportId() || null
     })
   });
   const body = await response.json().catch(() => ({}));
   if (response.ok) {
+    if (reportId()) {
+      window.location.href = "/review/";
+      return;
+    }
+
     showResult(markDelete.checked
       ? "The pending deletion was saved. The weekly publish job will remove this entry from the catalog."
       : "The pending edit was saved. The weekly publish job will apply it to the catalog.");
