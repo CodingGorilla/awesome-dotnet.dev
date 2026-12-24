@@ -7,11 +7,13 @@ namespace AwesomeDotnet.Api;
 public sealed class ApiFunctions
 {
     private readonly SubmissionService _submissions;
+    private readonly ProblemReportService _reports;
     private readonly CatalogLookup _catalog;
 
-    public ApiFunctions(SubmissionService submissions, CatalogLookup catalog)
+    public ApiFunctions(SubmissionService submissions, ProblemReportService reports, CatalogLookup catalog)
     {
         _submissions = submissions;
+        _reports = reports;
         _catalog = catalog;
     }
 
@@ -114,6 +116,64 @@ public sealed class ApiFunctions
         CancellationToken cancellationToken)
     {
         var (status, body) = await _submissions.AppealAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("CreateProblemReport")]
+    public async Task<IActionResult> CreateReport(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "reports")] HttpRequest req,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _reports.CreateAsync(req, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("ListReviewReports")]
+    public async Task<IActionResult> ListReviewReports(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "review/reports")] HttpRequest req,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _reports.ListOpenAsync(req, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("GetReviewReport")]
+    public async Task<IActionResult> GetReviewReport(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "review/reports/{id}")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _reports.GetAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("DismissReviewReport")]
+    public async Task<IActionResult> DismissReviewReport(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "review/reports/{id}/dismiss")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _reports.DismissAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("GetReviewCatalogEntry")]
+    public async Task<IActionResult> GetReviewCatalogEntry(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "review/catalog/{id}")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _reports.GetCatalogEntryAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("SaveReviewCatalogEdit")]
+    public async Task<IActionResult> SaveReviewCatalogEdit(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "review/catalog/{id}")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _reports.SaveCatalogEditAsync(req, id, cancellationToken);
         return new ObjectResult(body) { StatusCode = status };
     }
 }

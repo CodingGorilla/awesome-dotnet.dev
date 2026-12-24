@@ -32,11 +32,25 @@
 
   <main id="content" class="prose">
     <h1>Review queue</h1>
-    <p>This page is only for GitHub logins listed in the reviewer allowlist. The queue includes pending submissions, auto-rejections, non-GitHub and commercial submissions, appeals, and auto-accepted submissions that remain available for review.</p>
+    <p>This page is only for GitHub logins listed in the reviewer allowlist. The queue includes pending submissions, auto-rejections, non-GitHub and commercial submissions, appeals, and auto-accepted submissions that remain available for review. Open problem reports are listed separately. A report never changes a listing by itself.</p>
     <p id="auth-status" class="meta">Checking sign-in…</p>
     <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/review/" hidden>Sign in with GitHub</a></p>
+    <h2>Submissions</h2>
     <p id="list-status" role="status">Loading…</p>
     <div id="review-list" class="submission-list"></div>
+    <h2>Problem reports</h2>
+    <p id="report-status" role="status">Loading…</p>
+    <div id="report-list" class="submission-list"></div>
+    <h2>Edit a catalog entry</h2>
+    <form id="edit-lookup" class="stack-form">
+      <label>
+        Project id
+        <input id="edit-project-id" name="projectId" type="text" maxlength="200" autocomplete="off">
+      </label>
+      <div class="form-actions">
+        <button type="submit">Open editor</button>
+      </div>
+    </form>
   </main>
 
   <footer class="site-footer">

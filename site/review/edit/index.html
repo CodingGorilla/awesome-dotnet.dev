@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Edit catalog entry · Awesome .NET</title>
+  <meta name="description" content="Reviewer form for editing an Awesome .NET catalog entry.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <strong>Awesome .NET</strong>
+      <span>Searchable catalog of libraries, tools, and frameworks</span>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/submit/">Submit</a>
+        <a href="/submissions/">My submissions</a>
+        <a href="/review/" aria-current="page">Review</a>
+        <a href="/about/">About</a>
+        <a href="/files/">Data</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <main id="content" class="prose">
+    <p><a href="/review/">Back to the review queue</a></p>
+    <h1>Edit catalog entry</h1>
+    <p>Edits are stored as pending changes. The weekly publish job applies them to the committed catalog. Recheck status and health fields stay in place.</p>
+    <p id="auth-status" class="meta">Checking sign-in…</p>
+    <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/review/" hidden>Sign in with GitHub</a></p>
+    <p id="edit-status" role="status">Loading…</p>
+    <form id="edit-form" class="stack-form" hidden>
+      <label>
+        Name
+        <input id="name" name="name" type="text" maxlength="200" required>
+      </label>
+      <label>
+        Description
+        <textarea id="description" name="description" maxlength="500" rows="6" required></textarea>
+      </label>
+      <label>
+        URL
+        <input id="url" name="url" type="url" maxlength="2048" required>
+      </label>
+      <label>
+        Listing status
+        <select id="listing-status" name="listingStatus" required>
+          <option value="listed">Listed</option>
+          <option value="archived">Archived</option>
+          <option value="dead">Dead</option>
+        </select>
+      </label>
+      <fieldset>
+        <legend>Categories</legend>
+        <div id="category-list" class="category-edit-list"></div>
+      </fieldset>
+      <div class="form-actions">
+        <button id="save-button" type="submit">Save pending edit</button>
+      </div>
+    </form>
+    <div id="form-result" class="result-box" role="status" hidden></div>
+    <div id="audit-trail"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+  </footer>
+
+  <script type="module" src="/js/review-edit.js"></script>
+</body>
+</html>

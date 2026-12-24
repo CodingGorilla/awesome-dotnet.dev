@@ -82,7 +82,7 @@ Azure Static Web Apps hosts the `dist/` output and the managed API. `site/static
 
 ## Submissions
 
-The submissions flow accepts **new project submissions only**. There is no update form or problem report. Phase 3 adds AI review in shadow mode. Phase 4 adds human review, appeals, an audit trail, and batched catalog publishing.
+The submissions flow accepts **new project submissions**. Signed-in GitHub users can also report a problem with a listed project. Phase 3 adds AI review in shadow mode. Phase 4 adds human review, appeals, an audit trail, and batched catalog publishing.
 
 Signed-out visitors who open **Submit** first see a public landing page at `/submit/`. That page lists listing qualifications, explains GitHub sign-in, and offers Accept or Cancel. Accept continues to GitHub sign-in and then to the form at `/submit/form/`. Cancel returns to the catalog. Signed-in visitors who open `/submit/` are sent on to the form. The submissions API still requires a signed-in GitHub account.
 
@@ -143,9 +143,19 @@ Reviewer-only reads:
 - `GET /api/review/submissions`
 - `GET /api/review/submissions/{id}`
 
+### Problem reports and catalog edits
+
+Each catalog entry has a **Report a problem** link. Reporting requires the same GitHub sign-in as submissions. The reporter picks one reason: dead link, wrong category, wrong or outdated description, duplicate, not a .NET project, or other. An optional note is limited to 500 characters. Reports are stored in the existing private submissions container under `reports/` and `report-audit/`. Submitting a report does not commit anything to the repository and does not change the listing.
+
+Per-account report limits default to the same values as submissions: `REPORT_MAX_OPEN` (`3`) and `REPORT_MAX_PER_MONTH` (`10`). Account age and the submission deny list also apply. An account may have only one open report per project.
+
+Open reports appear on `/review/` as their own list, with the project, reason, note, and reporter. Reported text is rendered as plain text and is never sent to the AI reviewer. The reviewer can dismiss a report or edit the catalog entry. Dead-link reports have no special handling; the weekly recheck still marks a project Dead after 3 failed checks.
+
+The reviewer can edit name, description, categories, URL, and listing status from `/review/edit/`. The API stores a pending edit in the same container under `catalog-edits/` with an audit record of what changed, who changed it, and when. The publish workflow applies pending edits to `data/projects.json` together with approved submissions, including a manual run. Applying an edit updates only those listing fields and leaves recheck health fields in place. Recheck continues to update status and health fields and does not overwrite edited name, description, category, or URL values.
+
 ### Batch publishing
 
-Approving a submission does not publish it immediately. The **Publish approved submissions** workflow adds unpublished catalog candidates to `data/projects.json` in the same record shape as the existing catalog, with `source` set to `submitted`. It includes:
+Approving a submission does not publish it immediately. The **Publish approved submissions and catalog edits** workflow adds unpublished catalog candidates to `data/projects.json` in the same record shape as the existing catalog, with `source` set to `submitted`, and applies pending reviewer edits. It includes:
 
 - submissions a reviewer approved (`approved`)
 - submissions the AI review auto-accepted (`accepted`), once shadow mode is off
@@ -155,7 +165,7 @@ A candidate is published only when it is not yet published and a reviewer has no
 The workflow runs on a weekly schedule and can also be started by hand:
 
 1. Open the **Actions** tab.
-2. Select **Publish approved submissions**.
+2. Select **Publish approved submissions and catalog edits**.
 3. Click **Run workflow**.
 
 The schedule is Monday 06:00 UTC, which is Monday 12:00 AM US Central during CST and Monday 1:00 AM US Central during CDT.
@@ -181,6 +191,8 @@ These defaults apply per GitHub account. Override them with application settings
 | --- | --- | --- |
 | `SUBMISSION_MAX_OPEN` | `3` | Maximum submissions in `received`, `pending`, or `appealed` |
 | `SUBMISSION_MAX_PER_MONTH` | `10` | Maximum submissions created in the last 30 days |
+| `REPORT_MAX_OPEN` | `3` | Maximum open problem reports per account |
+| `REPORT_MAX_PER_MONTH` | `10` | Maximum problem reports created in the last 30 days |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | `30` | Minimum GitHub account age |
 | `SUBMISSION_DENIED_GITHUB_LOGINS` | empty | Comma-separated GitHub logins that cannot submit. Matching is case-insensitive. |
 | `SUBMISSION_DENIED_URLS` | empty | Comma-separated project or NuGet URLs that are rejected. Matching uses the normalized GitHub repo, NuGet package id, and canonical URL key. |
@@ -210,6 +222,8 @@ Do not commit these values. Add them as Static Web Apps application settings:
 | `GITHUB_TOKEN` | Recommended | Raises GitHub API rate limits for account-age, repository, license, and README checks. |
 | `SUBMISSION_MAX_OPEN` | No | Default `3`. |
 | `SUBMISSION_MAX_PER_MONTH` | No | Default `10`. |
+| `REPORT_MAX_OPEN` | No | Default `3`. Maximum open problem reports per account. |
+| `REPORT_MAX_PER_MONTH` | No | Default `10`. Maximum problem reports created in the last 30 days. |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | No | Default `30`. |
 | `SUBMISSION_DENIED_GITHUB_LOGINS` | No | Comma-separated GitHub logins that cannot submit. Empty by default. Matching is case-insensitive. |
 | `SUBMISSION_DENIED_URLS` | No | Comma-separated project or NuGet URLs that are rejected. Empty by default. Equivalent GitHub repos, NuGet package ids, and canonical URLs still match. |

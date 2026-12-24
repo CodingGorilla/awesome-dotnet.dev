@@ -65,6 +65,7 @@ public static class FieldLimits
     public const int CategoryId = 80;
     public const int Appeal = 500;
     public const int ReviewReason = 1000;
+    public const int ReportNote = 500;
 }
 
 public sealed class SubmissionRecord
@@ -292,6 +293,9 @@ public sealed class CatalogProject
     public string? Url { get; set; }
     public string? OriginalUrl { get; set; }
     public string? NormalizedRepo { get; set; }
+    public string? Description { get; set; }
+    public List<string> CategoryIds { get; set; } = [];
+    public string? Status { get; set; }
     public CatalogHealth? Health { get; set; }
 }
 
@@ -347,4 +351,14 @@ public sealed class SubmissionConcurrencyException : Exception
 [JsonSerializable(typeof(ClientPrincipal))]
 [JsonSerializable(typeof(AiModelVerdict))]
 [JsonSerializable(typeof(AiReviewRecord))]
+[JsonSerializable(typeof(ProblemReportRecord))]
+[JsonSerializable(typeof(CreateProblemReportRequest))]
+[JsonSerializable(typeof(List<ProblemReportRecord>))]
+[JsonSerializable(typeof(List<ProblemReportQueueItem>))]
+[JsonSerializable(typeof(ProblemReportDetail))]
+[JsonSerializable(typeof(List<ReportAuditRecord>))]
+[JsonSerializable(typeof(CatalogEditRecord))]
+[JsonSerializable(typeof(SaveCatalogEditRequest))]
+[JsonSerializable(typeof(CatalogEditDetail))]
+[JsonSerializable(typeof(List<CatalogEditAuditRecord>))]
 internal partial class ApiJsonContext : JsonSerializerContext;

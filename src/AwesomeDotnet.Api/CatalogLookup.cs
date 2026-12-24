@@ -19,6 +19,11 @@ public sealed class CatalogLookup
     public bool CategoryExists(string categoryId) =>
         Categories.Any(category => category.Id.Equals(categoryId, StringComparison.Ordinal));
 
+    public CatalogProject? FindById(string projectId) =>
+        Projects.FirstOrDefault(project =>
+            !string.IsNullOrWhiteSpace(project.Id) &&
+            project.Id.Equals(projectId, StringComparison.OrdinalIgnoreCase));
+
     public CatalogProject? FindDuplicate(string? normalizedRepo, IEnumerable<string> urlKeys, string? nugetPackageId)
     {
         var keys = urlKeys.Where(key => !string.IsNullOrWhiteSpace(key)).ToHashSet(StringComparer.OrdinalIgnoreCase);

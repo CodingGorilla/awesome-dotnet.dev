@@ -13,6 +13,51 @@ public sealed class StatusHistoryRecord
     public string? Reason { get; set; }
 }
 
+public sealed class ListingFields
+{
+    public required string Name { get; init; }
+    public required string Url { get; init; }
+    public required string OriginalUrl { get; init; }
+    public required string Description { get; init; }
+    public required List<string> CategoryIds { get; init; }
+    public required List<string> Tags { get; init; }
+    public required string Source { get; init; }
+    public int SourceLine { get; init; }
+    public required List<int> SourceLines { get; init; }
+    public string? AddedAt { get; init; }
+    public string? ListedBy { get; init; }
+
+    public static ListingFields From(ProjectRecord project) => new()
+    {
+        Name = project.Name,
+        Url = project.Url,
+        OriginalUrl = project.OriginalUrl,
+        Description = project.Description,
+        CategoryIds = [.. project.CategoryIds],
+        Tags = [.. project.Tags],
+        Source = project.Source,
+        SourceLine = project.SourceLine,
+        SourceLines = [.. project.SourceLines],
+        AddedAt = project.AddedAt,
+        ListedBy = project.ListedBy
+    };
+
+    public void Restore(ProjectRecord project)
+    {
+        project.Name = Name;
+        project.Url = Url;
+        project.OriginalUrl = OriginalUrl;
+        project.Description = Description;
+        project.CategoryIds = [.. CategoryIds];
+        project.Tags = [.. Tags];
+        project.Source = Source;
+        project.SourceLine = SourceLine;
+        project.SourceLines = [.. SourceLines];
+        project.AddedAt = AddedAt;
+        project.ListedBy = ListedBy;
+    }
+}
+
 public sealed class ProjectSnapshot
 {
     public required string Id { get; init; }

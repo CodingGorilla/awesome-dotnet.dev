@@ -8,16 +8,31 @@ public static partial class PublishCatalog
     public static async Task<int> ApplyAsync(
         IPublisherStore store,
         string catalogPath,
+        CancellationToken cancellationToken) =>
+        await ApplyAsync(store, editStore: null, catalogPath, cancellationToken);
+
+    public static async Task<int> ApplyAsync(
+        IPublisherStore store,
+        ICatalogEditStore? editStore,
+        string catalogPath,
         CancellationToken cancellationToken)
     {
         var pending = await LoadUnpublishedAsync(store, cancellationToken);
-        if (pending.Count == 0)
+        var pendingEdits = editStore is null
+            ? []
+            : (await editStore.ListAllAsync(cancellationToken))
+                .Where(item => string.Equals(item.Record.Status, CatalogEditStatuses.Pending, StringComparison.OrdinalIgnoreCase))
+                .OrderBy(item => item.Record.UpdatedAt)
+                .ToList();
+
+        if (pending.Count == 0 && pendingEdits.Count == 0)
         {
-            Console.WriteLine("No approved, unpublished submissions.");
+            Console.WriteLine("No approved, unpublished submissions or pending catalog edits.");
             return 0;
         }
 
         var projects = LoadProjects(catalogPath);
+        var edited = ApplyPendingEdits(projects, pendingEdits.Select(item => item.Record).ToList());
         var added = 0;
         foreach (var stored in pending)
         {
@@ -33,19 +48,65 @@ public static partial class PublishCatalog
             Console.WriteLine($"Queued catalog record {project.Id} from submission {stored.Record.Id}.");
         }
 
-        if (added == 0)
+        if (added == 0 && edited == 0)
         {
-            Console.WriteLine("Approved submissions are already present in data/projects.json.");
+            Console.WriteLine("Approved submissions and pending edits are already reflected in data/projects.json.");
             return 0;
         }
 
         WriteProjects(catalogPath, projects);
-        Console.WriteLine($"Added {added} submitted project{(added == 1 ? "" : "s")} to {catalogPath}.");
+        if (edited > 0)
+        {
+            Console.WriteLine($"Applied {edited} catalog edit{(edited == 1 ? "" : "s")} to {catalogPath}.");
+        }
+
+        if (added > 0)
+        {
+            Console.WriteLine($"Added {added} submitted project{(added == 1 ? "" : "s")} to {catalogPath}.");
+        }
+
         return 0;
+    }
+
+    public static int ApplyPendingEdits(List<ProjectRecord> projects, IReadOnlyList<CatalogEditRecord> edits)
+    {
+        var byId = projects.ToDictionary(project => project.Id, StringComparer.OrdinalIgnoreCase);
+        var applied = 0;
+        foreach (var edit in edits)
+        {
+            if (!byId.TryGetValue(edit.ProjectId, out var project))
+            {
+                Console.WriteLine($"Skipping catalog edit {edit.Id}: project {edit.ProjectId} is not in the catalog.");
+                continue;
+            }
+
+            ApplyListingEdit(project, edit);
+            applied++;
+            Console.WriteLine($"Queued catalog edit for {project.Id}.");
+        }
+
+        return applied;
+    }
+
+    public static void ApplyListingEdit(ProjectRecord project, CatalogEditRecord edit)
+    {
+        project.Name = edit.Name.Trim();
+        project.Description = edit.Description.Trim();
+        project.CategoryIds = [.. edit.CategoryIds];
+        project.Url = edit.Url.Trim();
+        project.Status = edit.ListingStatus.Trim();
+        project.NormalizedRepo = UrlNormalizer.NormalizeRepo(project.Url);
     }
 
     public static async Task<int> MarkPublishedAsync(
         IPublisherStore store,
+        string catalogPath,
+        CancellationToken cancellationToken) =>
+        await MarkPublishedAsync(store, editStore: null, catalogPath, cancellationToken);
+
+    public static async Task<int> MarkPublishedAsync(
+        IPublisherStore store,
+        ICatalogEditStore? editStore,
         string catalogPath,
         CancellationToken cancellationToken)
     {
@@ -53,6 +114,11 @@ public static partial class PublishCatalog
         if (pending.Count == 0)
         {
             Console.WriteLine("No approved, unpublished submissions to mark published.");
+            if (editStore is not null)
+            {
+                await MarkEditsAppliedAsync(editStore, catalogPath, cancellationToken);
+            }
+
             return 0;
         }
 
@@ -84,8 +150,66 @@ public static partial class PublishCatalog
         }
 
         Console.WriteLine($"Marked {marked} submission{(marked == 1 ? "" : "s")} published.");
+
+        if (editStore is not null)
+        {
+            await MarkEditsAppliedAsync(editStore, catalogPath, cancellationToken);
+        }
+
         return 0;
     }
+
+    private static async Task MarkEditsAppliedAsync(
+        ICatalogEditStore editStore,
+        string catalogPath,
+        CancellationToken cancellationToken)
+    {
+        var pending = (await editStore.ListAllAsync(cancellationToken))
+            .Where(item => string.Equals(item.Record.Status, CatalogEditStatuses.Pending, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (pending.Count == 0)
+        {
+            Console.WriteLine("No pending catalog edits to mark applied.");
+            return;
+        }
+
+        var projects = LoadProjects(catalogPath);
+        var byId = projects.ToDictionary(project => project.Id, StringComparer.OrdinalIgnoreCase);
+        var marked = 0;
+        foreach (var stored in pending)
+        {
+            var edit = stored.Record;
+            if (!byId.TryGetValue(edit.ProjectId, out var project) || !ListingMatches(project, edit))
+            {
+                Console.WriteLine($"Skipping catalog edit {edit.Id}: catalog record does not yet match the pending edit.");
+                continue;
+            }
+
+            var now = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+            edit.Status = CatalogEditStatuses.Applied;
+            edit.AppliedAt = now;
+            edit.UpdatedAt = now;
+            edit.Audit ??= [];
+            edit.Audit.Add(new CatalogEditAuditRecord
+            {
+                Who = "github-actions",
+                When = now,
+                Reason = "Applied to data/projects.json by the batch publish workflow.",
+                Changes = []
+            });
+            await editStore.SaveAsync(edit, stored.ETag, cancellationToken);
+            marked++;
+        }
+
+        Console.WriteLine($"Marked {marked} catalog edit{(marked == 1 ? "" : "s")} applied.");
+    }
+
+    private static bool ListingMatches(ProjectRecord project, CatalogEditRecord edit) =>
+        string.Equals(project.Name, edit.Name.Trim(), StringComparison.Ordinal) &&
+        string.Equals(project.Description, edit.Description.Trim(), StringComparison.Ordinal) &&
+        string.Equals(project.Url, edit.Url.Trim(), StringComparison.Ordinal) &&
+        string.Equals(project.Status, edit.ListingStatus.Trim(), StringComparison.Ordinal) &&
+        project.CategoryIds.SequenceEqual(edit.CategoryIds, StringComparer.Ordinal);
 
     private static async Task<List<StoredSubmission>> LoadUnpublishedAsync(
         IPublisherStore store,
