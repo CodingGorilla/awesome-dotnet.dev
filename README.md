@@ -4,8 +4,8 @@ Self-maintained, searchable mirror of the unmaintained [awesome-dotnet](https://
 
 This repository contains:
 
-- A crawler that imports the original list, validates every entry, writes JSON catalog files, and exits. It is started by hand only. It is not scheduled.
-- A static site that reads those committed JSON files, with client-side search and filters. The site builder does not run the crawler and does not contact GitHub.
+- Committed JSON catalog files under `data/`. The original list was imported once by a crawler that is now archived under `archive/`.
+- A static site that reads those committed JSON files, with client-side search and filters. The site builder reads the committed catalog and does not contact GitHub.
 - A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions get a separate AI review step. Shadow mode is on by default, so a person still decides. Reviewers use `/review/`. Approved and auto-accepted projects are published to the catalog in a weekly batch.
 
 Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fokin and contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This project is not affiliated with or endorsed by the original maintainers. The catalog data in `data/` is also released under CC0.
@@ -13,42 +13,16 @@ Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fok
 ## Requirements
 
 - .NET 10 SDK
-- A GitHub token in `GITHUB_TOKEN` (recommended). Authenticated GitHub API calls have a much higher rate limit. The crawler still runs without a token, but GitHub may throttle it.
+- A GitHub token in `GITHUB_TOKEN` (recommended). Authenticated GitHub API calls have a much higher rate limit. The submissions API still runs without a token, but GitHub may throttle it.
 - Azure Functions Core Tools, if you want to run the submissions API locally.
 
-## Run the crawler locally
+## Archived crawler
 
-From the repository root:
+The crawler that performed the one-time import of the initial catalog is archived. Its source is in `archive/src/AwesomeDotnet.Crawler`, its tests are in `archive/tests/AwesomeDotnet.Crawler.Tests`, and its former GitHub Actions workflow is in `archive/.github/workflows/crawler.yml`. That workflow is no longer under `.github/workflows`, so it cannot be started from the Actions tab.
 
-```bash
-export GITHUB_TOKEN=ghp_your_token_here   # optional but recommended; never commit this
-dotnet run --project src/AwesomeDotnet.Crawler
-```
+The catalog JSON in `data/` is the committed result of that import, plus later approved submissions. Day-to-day work uses those files. New projects are added through the submissions flow and the weekly publish workflow.
 
-The crawler downloads the upstream README pinned to commit `dfff3b82` (26 March 2026), parses categories and entries, validates every imported project, writes JSON files under `data/`, and exits.
-
-Useful options:
-
-```bash
-dotnet run --project src/AwesomeDotnet.Crawler -- --help
-dotnet run --project src/AwesomeDotnet.Crawler -- --reference-date 2026-12-23 --window-days 365
-dotnet run --project src/AwesomeDotnet.Crawler -- --readme-file /path/to/README.md --skip-validation
-```
-
-`--reference-date` is the end of the maintenance window. `--window-days` defaults to 365, so the default cutoff is one year before the run. An entry is tagged `no-longer-maintained` only when it has had **no commits and no issue or pull-request activity** since that cutoff. Otherwise it is `active`. If no usable activity date can be found, the entry is tagged `unknown`.
-
-Re-running the crawler updates existing projects in place, keeps their ids, appends a record to `data/crawler-runs.json`, and records status changes in `data/status-history.json`. It does not duplicate entries. Projects added from approved submissions (`source: submitted`) are kept even when they are not in the upstream snapshot.
-
-## Run the crawler from GitHub Actions
-
-1. Open the **Actions** tab.
-2. Select **Crawler**.
-3. Click **Run workflow**.
-4. Optionally set `reference_date` and `window_days`.
-
-The workflow is `workflow_dispatch` only. It runs the crawler with the repository `GITHUB_TOKEN`, then commits changed files under `data/` back to the branch.
-
-The workflow needs permission to write contents. That is set in `.github/workflows/crawler.yml`.
+The archived import used a maintenance window whose default cutoff was one year before the run. An entry is tagged `no-longer-maintained` only when it had **no commits and no issue or pull-request activity** since that cutoff. Otherwise it is `active`. If no usable activity date was found, the entry is tagged `unknown`.
 
 ## Data files
 
@@ -66,6 +40,8 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 
 ### Import rules
 
+These rules describe the archived one-time import.
+
 - The upstream snapshot is pinned to [`dfff3b82`](https://github.com/quozd/awesome-dotnet/commit/dfff3b828881f991142d7b0eb7e574fcc51d7f71).
 - `##` headings are categories. `###` headings under GUI are subcategories.
 - Original names, URLs, descriptions, and bold tags are kept.
@@ -75,6 +51,8 @@ The workflow needs permission to write contents. That is set in `.github/workflo
 - Two entries are excluded entirely: the C# Style Guide on stackoverflow.com and the C# Coding Conventions on docs.microsoft.com.
 
 ### Validation rules
+
+These rules describe how the archived crawler checked imported entries.
 
 - GitHub repositories: archived flag, latest default-branch commit, and latest issue or pull-request update.
 - `github.io` pages: resolve a source repository from page links or the `{owner}.github.io/{repo}` pattern, then apply the GitHub rule. If no repository is found, treat the page as a website.
@@ -97,7 +75,7 @@ python3 -m http.server --directory dist 8080
 
 Then open `http://localhost:8080/`. The About page is at `/about/`, and the public data files are listed at `/files/`.
 
-The builder reads `data/*.json` as they are. Do not re-run the crawler just to preview the site.
+The builder reads `data/*.json` as they are.
 
 Azure Static Web Apps hosts the `dist/` output and the managed API. `site/staticwebapp.config.json` is copied into that output.
 
@@ -166,7 +144,7 @@ Reviewer-only reads:
 
 ### Batch publishing
 
-Approving a submission does not publish it immediately. The **Publish approved submissions** workflow adds unpublished catalog candidates to `data/projects.json` in the same record shape the crawler uses, with `source` set to `submitted`. It includes:
+Approving a submission does not publish it immediately. The **Publish approved submissions** workflow adds unpublished catalog candidates to `data/projects.json` in the same record shape as the existing catalog, with `source` set to `submitted`. It includes:
 
 - submissions a reviewer approved (`approved`)
 - submissions the AI review auto-accepted (`accepted`), once shadow mode is off
@@ -276,7 +254,7 @@ dotnet test
 node --test tests/site/*.test.mjs
 ```
 
-Parser, maintenance-rule, URL, merge, and re-run tests use fixtures and do not need network access. Site builder tests generate the search index and README from JSON fixtures and from the committed catalog. Client tests cover search, category and tag filters, archived/dead visibility, and safe URL checks.
+Site builder tests generate the search index and README from JSON fixtures and from the committed catalog. API tests cover submission checks. Client tests cover search, category and tag filters, archived/dead visibility, and safe URL checks. Archived crawler tests live under `archive/` and sit outside `dotnet test`.
 
 ## Credit
 

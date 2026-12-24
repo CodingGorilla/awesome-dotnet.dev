@@ -1,12 +1,10 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/AwesomeDotnet.Crawler/AwesomeDotnet.Crawler.csproj" />
     <Project Path="src/AwesomeDotnet.SiteBuilder/AwesomeDotnet.SiteBuilder.csproj" />
     <Project Path="src/AwesomeDotnet.Api/AwesomeDotnet.Api.csproj" />
     <Project Path="src/AwesomeDotnet.Publisher/AwesomeDotnet.Publisher.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/AwesomeDotnet.Crawler.Tests/AwesomeDotnet.Crawler.Tests.csproj" />
     <Project Path="tests/AwesomeDotnet.SiteBuilder.Tests/AwesomeDotnet.SiteBuilder.Tests.csproj" />
     <Project Path="tests/AwesomeDotnet.Api.Tests/AwesomeDotnet.Api.Tests.csproj" />
   </Folder>
