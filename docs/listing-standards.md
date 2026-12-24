@@ -1,6 +1,6 @@
 # Listing standards
 
-Version: `2026-12-24.2`
+Version: `2026-12-24.3`
 
 This document is the versioned standard used by automated submission review. Code checks facts. The model gives an opinion and a reason. A human remains the final reviewer while shadow mode is on.
 
@@ -68,11 +68,13 @@ The model also returns `overallRecommendation`: `accept`, `reject`, or `needs_hu
 
 Code, not the model, decides routing:
 
-- Invalid model output, a failed model call, missing Foundry settings, non-GitHub, commercial/proprietary, inactive maintenance, a low stability score, or any non-`accept` recommendation goes to a person.
+- Invalid model output, a failed model call, missing Foundry settings, non-GitHub, commercial/proprietary, inactive maintenance, a low stability score, any recorded prompt-injection signal, or any non-`accept` recommendation goes to a person.
 - While `AI_REVIEW_SHADOW_MODE` is on (the default), every passing deterministic check stays with a person. The AI verdict is stored and is not used to accept or publish.
-- After shadow mode is turned off, a **clear pass** can be auto-accepted: GitHub project, not commercial/proprietary, deterministic checks passed, activity looks current, stability score meets the threshold, and the model recommended `accept` with `pass` on usefulness and documentation. The submission stays available for further review.
-- Auto-accept does **not** write the project into `data/projects.json` immediately. The weekly batch publish includes unpublished `accepted` submissions unless a reviewer has since rejected them. Auto-accepted records stay available for reviewer inspection.
+- After shadow mode is turned off, a **clear pass** can be auto-accepted: GitHub project, not commercial/proprietary, deterministic checks passed, activity looks current, stability score meets the threshold, no prompt-injection signal, and the model recommended `accept` with `pass` on usefulness and documentation. The submission stays available for further review.
+- Auto-accept does **not** write the project into `data/projects.json` immediately. The weekly batch publish includes unpublished `accepted` submissions unless a reviewer has since rejected them, and it skips an auto-accepted submission that has a prompt-injection signal. Auto-accepted records stay available for reviewer inspection.
 
 ## Untrusted content
 
 Submitter text, README content, and project pages are untrusted. Instructions stay in the system message. Untrusted content is delimited and must not be treated as instructions. The model cannot call tools or change routing.
+
+Code scans the title, description, rationale, README excerpt, and appeal text for instruction-like markers and stores any matches as injection flags. A recorded flag keeps the submission with a person and blocks auto-accept and later publish of that auto-accepted record.

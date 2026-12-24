@@ -125,14 +125,14 @@ The submitter can open **My submissions** to see only their own records, includi
 
 ### AI review (Phase 3)
 
-The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standards.md) (version `2026-12-24.2`). The prompt loads that file. Code checks facts. The model returns structured opinions for community usefulness and documentation quality, plus an overall recommendation.
+The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standards.md) (version `2026-12-24.3`). The prompt loads that file. Code checks facts. The model returns structured opinions for community usefulness and documentation quality, plus an overall recommendation.
 
 - Target: Microsoft Foundry, model GPT-6 Luna, Central US, Global Standard deployment. The app reads the endpoint and deployment name from settings; it does not create Azure resources.
 - One model call per submission, with at most one retry on a transient failure. README input is truncated (`AI_README_MAX_CHARS`, default 8000). The model cannot call tools.
 - Submitter text, README content, and project pages are treated as untrusted. Instructions stay in the system message. Invalid output or a failed call routes to a person.
 - If Foundry settings are missing, the submission stays in its current state and the missing configuration is recorded on the stored review. The API does not crash.
 - `AI_REVIEW_SHADOW_MODE` defaults to `true`. In shadow mode the verdict is stored and a human decides everything. Nothing is auto-accepted or published.
-- After shadow mode is turned off, a clear pass can move the submission to `accepted`. The record stays available for further review. Accepted records store `catalogPublishStatus: not_published` until the batch publish workflow runs.
+- After shadow mode is turned off, a clear pass can move the submission to `accepted`. A recorded prompt-injection signal keeps the submission pending for a person and cannot be auto-accepted. The record stays available for further review. Accepted records store `catalogPublishStatus: not_published` until the batch publish workflow runs.
 - Non-GitHub submissions always go to a person. Commercial or proprietary submissions always go to manual review.
 - Tests are not a listing requirement. Missing tests do not reject a project.
 - Stability is scored in code from version, open issues, optional coverage, and whether tests are present in the repository or mentioned in the README. See the standards document. Adjust `AI_STABILITY_MIN_SCORE` if needed.
@@ -171,7 +171,7 @@ Approving a submission does not publish it immediately. The **Publish approved s
 - submissions a reviewer approved (`approved`)
 - submissions the AI review auto-accepted (`accepted`), once shadow mode is off
 
-A candidate is published only when it is not yet published and a reviewer has not since rejected it. The workflow commits only when `data/projects.json` changed and pushes to `main`. A push made with the repository `GITHUB_TOKEN` does not start the push-triggered Site workflow, so after a successful commit and push the publish workflow starts **Site** with `workflow_dispatch`. Site then rebuilds and deploys. Submissions are marked published only after that commit and push succeed. If the commit, push, or Site dispatch fails, they stay unpublished. If there is nothing to publish, the run exits without a commit or a Site dispatch, so it does not trigger a needless deploy.
+A candidate is published only when it is not yet published and a reviewer has not since rejected it. An auto-accepted submission with a prompt-injection signal is skipped and stays unpublished. The workflow commits only when `data/projects.json` changed and pushes to `main`. A push made with the repository `GITHUB_TOKEN` does not start the push-triggered Site workflow, so after a successful commit and push the publish workflow starts **Site** with `workflow_dispatch`. Site then rebuilds and deploys. Submissions are marked published only after that commit and push succeed. If the commit, push, or Site dispatch fails, they stay unpublished. If there is nothing to publish, the run exits without a commit or a Site dispatch, so it does not trigger a needless deploy.
 
 The workflow runs on a weekly schedule and can also be started by hand:
 
@@ -199,6 +199,8 @@ These defaults apply per GitHub account. Override them with application settings
 | `SUBMISSION_MAX_OPEN` | `3` | Maximum submissions in `received`, `pending`, or `appealed` |
 | `SUBMISSION_MAX_PER_MONTH` | `10` | Maximum submissions created in the last 30 days |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | `30` | Minimum GitHub account age |
+| `SUBMISSION_DENIED_GITHUB_LOGINS` | empty | Comma-separated GitHub logins that cannot submit. Matching is case-insensitive. |
+| `SUBMISSION_DENIED_URLS` | empty | Comma-separated project or NuGet URLs that are rejected. Matching uses the normalized GitHub repo, NuGet package id, and canonical URL key. |
 | `SUBMISSION_CHECK_BUDGET_SECONDS` | `32` | Time budget for checks inside the 45-second API limit |
 | `AI_REVIEW_BUDGET_SECONDS` | `32` | Time budget for the separate AI review request |
 | `AI_REVIEW_SHADOW_MODE` | `true` | When true, AI verdicts are recorded and a person decides |
@@ -209,6 +211,7 @@ These defaults apply per GitHub account. Override them with application settings
 
 - Each supplied URL resolves over https, follows redirects, and returns 2xx.
 - The project is not already listed or pending. Matching uses the normalized GitHub repo (`github:owner/repo`) and the final URL after redirects. NuGet package ids are matched the same way.
+- A signed-in GitHub login on `SUBMISSION_DENIED_GITHUB_LOGINS` cannot submit. A project URL or NuGet URL that matches `SUBMISSION_DENIED_URLS` is rejected, including equivalent GitHub, NuGet, or canonical URL forms and the final URL after redirects.
 - Duplicate check against the committed catalog JSON in `data/projects.json`.
 - For GitHub project URLs: the repository exists and is public, is not archived, has a detected license, and has a README.
 - For a NuGet URL: the package exists on nuget.org.
@@ -225,6 +228,8 @@ Do not commit these values. Add them as Static Web Apps application settings:
 | `SUBMISSION_MAX_OPEN` | No | Default `3`. |
 | `SUBMISSION_MAX_PER_MONTH` | No | Default `10`. |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | No | Default `30`. |
+| `SUBMISSION_DENIED_GITHUB_LOGINS` | No | Comma-separated GitHub logins that cannot submit. Empty by default. Matching is case-insensitive. |
+| `SUBMISSION_DENIED_URLS` | No | Comma-separated project or NuGet URLs that are rejected. Empty by default. Equivalent GitHub repos, NuGet package ids, and canonical URLs still match. |
 | `SUBMISSION_CHECK_BUDGET_SECONDS` | No | Default `32`. |
 | `FOUNDRY_ENDPOINT` | Yes, for AI review | Foundry resource endpoint, for example `https://YOUR-RESOURCE.openai.azure.com` or `https://YOUR-RESOURCE.services.ai.azure.com`. |
 | `FOUNDRY_DEPLOYMENT_NAME` | Yes, for AI review | Deployment name for GPT-6 Luna. Default `gpt-6-luna`. Deploy it in Central US as Global Standard. |

@@ -12,11 +12,14 @@ public sealed class SubmissionRecord
     public string? ProposedTitle { get; set; }
     public required string ProposedDescription { get; set; }
     public required string ProposedCategoryId { get; set; }
+    public string Rationale { get; set; } = "";
     public string State { get; set; } = "";
     public required string CreatedAt { get; set; }
     public required string UpdatedAt { get; set; }
     public string? CatalogPublishStatus { get; set; }
     public ReviewFacts? ReviewFacts { get; set; }
+    public AppealRecord? Appeal { get; set; }
+    public List<string> InjectionFlags { get; set; } = [];
     public List<AuditRecord> Audit { get; set; } = [];
 }
 
@@ -24,6 +27,12 @@ public sealed class ReviewFacts
 {
     public string? MaintenanceStatus { get; set; }
     public string? LastActivityAt { get; set; }
+    public string? ReadmeExcerpt { get; set; }
+}
+
+public sealed class AppealRecord
+{
+    public string? Text { get; set; }
 }
 
 public sealed class AuditRecord

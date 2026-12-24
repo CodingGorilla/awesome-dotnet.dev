@@ -174,6 +174,12 @@ public sealed class AiReviewer
             return Human(now, $"Stability score {facts.StabilityScore} is below {_settings.AiStabilityMinScore}.");
         }
 
+        record.InjectionFlags = InjectionScanner.Scan(record);
+        if (record.InjectionFlags.Count > 0)
+        {
+            return Human(now, "A prompt-injection signal was recorded, so a person must review.");
+        }
+
         var clearPass =
             string.Equals(verdict.OverallRecommendation, AiRecommendations.Accept, StringComparison.OrdinalIgnoreCase) &&
             string.Equals(verdict.GenerallyUseful?.Opinion, AiOpinions.Pass, StringComparison.OrdinalIgnoreCase) &&
