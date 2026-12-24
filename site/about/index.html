@@ -47,14 +47,16 @@
     <h2>What the catalog keeps</h2>
     <p>Imported entries keep the original names, URLs, descriptions, and tags from the snapshot. Descriptions are treated as untrusted text. The site does not inject catalog text as raw HTML.</p>
 
-    <h2>Maintenance badges</h2>
+    <h2>Catalog badges</h2>
+    <p>Each project card shows one badge.</p>
     <ul>
-      <li><strong>Active</strong> means the crawler found a commit or issue/PR activity inside the maintenance window.</li>
+      <li><strong>Dead</strong> is shown when the listing status is dead. Dead entries are hidden by default and can be shown with the catalog filters.</li>
+      <li><strong>Archived</strong> is shown when the project is archived and the listing is not dead. Archived entries stay listed unless you hide them.</li>
+      <li><strong>Active</strong> means a commit or issue/PR activity was found inside the maintenance window.</li>
       <li><strong>No longer maintained</strong> means there were no commits and no issue or pull-request activity in over a year.</li>
       <li><strong>Unknown</strong> means no usable activity date could be found.</li>
-      <li><strong>Archived</strong> is a separate badge. Archived entries stay listed unless you hide them.</li>
     </ul>
-    <p>Dead entries, when present, are hidden by default and can be shown with the catalog filters.</p>
+    <p>If a project is neither dead nor archived, the card shows the maintenance label: Active, No longer maintained, or Unknown.</p>
 
     <h2>Public data</h2>
     <p>The catalog JSON, search index, and a generated README in the original awesome-dotnet Markdown format are published with the site. See the <a href="/files/">Data</a> page.</p>
