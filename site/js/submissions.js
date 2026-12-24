@@ -7,10 +7,22 @@ const list = document.querySelector("#submission-list");
 
 const busyIds = new Set();
 
-function stateLabel(state) {
+function stateLabel(submission) {
+  const state = submission.state;
   if (state === "rejected_auto") return "Rejected by automatic checks";
+  if (state === "rejected") return "Rejected by a reviewer";
   if (state === "pending") return "Pending review";
-  if (state === "accepted") return "Accepted, still available for review";
+  if (state === "accepted") {
+    return submission.catalogPublishStatus === "published"
+      ? "Accepted and published"
+      : "Accepted, waiting for the next catalog publish";
+  }
+  if (state === "approved") {
+    return submission.catalogPublishStatus === "published"
+      ? "Approved and published"
+      : "Approved, waiting for the next catalog publish";
+  }
+  if (state === "appealed") return "Appeal waiting for a reviewer";
   if (state === "received") return "Received, checks not finished";
   return state;
 }
@@ -60,7 +72,7 @@ function renderSubmission(submission) {
 
   const meta = document.createElement("p");
   meta.className = "meta";
-  meta.textContent = `${stateLabel(submission.state)} · ${submission.createdAt}`;
+  meta.textContent = `${stateLabel(submission)} · ${submission.createdAt}`;
   article.appendChild(meta);
 
   if (submission.projectUrl) {
@@ -79,7 +91,7 @@ function renderSubmission(submission) {
   description.textContent = submission.proposedDescription;
   article.appendChild(description);
 
-  if (submission.state === "rejected_auto" && submission.rejectionReasons?.length) {
+  if ((submission.state === "rejected_auto" || submission.state === "rejected") && submission.rejectionReasons?.length) {
     const reasons = document.createElement("ul");
     for (const reason of submission.rejectionReasons) {
       const item = document.createElement("li");
@@ -87,6 +99,18 @@ function renderSubmission(submission) {
       reasons.appendChild(item);
     }
     article.appendChild(reasons);
+  }
+
+  if (submission.state === "rejected" && submission.reviewerRejectionReason) {
+    const reason = document.createElement("p");
+    reason.textContent = `Reviewer reason: ${submission.reviewerRejectionReason}`;
+    article.appendChild(reason);
+  }
+
+  if (submission.appeal?.text) {
+    const appeal = document.createElement("p");
+    appeal.textContent = `Appeal: ${submission.appeal.text}`;
+    article.appendChild(appeal);
   }
 
   if (submission.checks?.length) {
@@ -169,6 +193,57 @@ function renderSubmission(submission) {
       }
     });
     article.appendChild(retryReview);
+  }
+
+  if (submission.canAppeal) {
+    const form = document.createElement("form");
+    form.className = "stack-form";
+    const label = document.createElement("label");
+    label.textContent = "Appeal this rejection";
+    const text = document.createElement("textarea");
+    text.maxLength = 500;
+    text.rows = 4;
+    text.required = true;
+    label.appendChild(text);
+    form.appendChild(label);
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = "One appeal is allowed. 500 characters maximum.";
+    form.appendChild(hint);
+    const appealButton = document.createElement("button");
+    appealButton.type = "submit";
+    appealButton.textContent = "Submit appeal";
+    form.appendChild(appealButton);
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (busyIds.has(submission.id)) {
+        return;
+      }
+
+      busyIds.add(submission.id);
+      setCardBusy(article, appealButton, true, "Submitting appeal…");
+      try {
+        const response = await apiFetch(`/api/submissions/${submission.id}/appeal`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: text.value.trim() })
+        });
+        if (response.ok) {
+          await loadList();
+          return;
+        }
+        const body = await response.json().catch(() => ({}));
+        hint.textContent = body.error || "Could not submit the appeal.";
+      } catch {
+        hint.textContent = "Could not submit the appeal.";
+      } finally {
+        busyIds.delete(submission.id);
+        if (article.isConnected) {
+          setCardBusy(article, appealButton, false);
+        }
+      }
+    });
+    article.appendChild(form);
   }
 
   return article;

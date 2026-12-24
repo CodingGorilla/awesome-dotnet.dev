@@ -69,7 +69,7 @@ Code, not the model, decides routing:
 - Invalid model output, a failed model call, missing Foundry settings, non-GitHub, commercial/proprietary, inactive maintenance, a low stability score, or any non-`accept` recommendation goes to a person.
 - While `AI_REVIEW_SHADOW_MODE` is on (the default), every passing deterministic check stays with a person. The AI verdict is stored and is not used to accept or publish.
 - After shadow mode is turned off, a **clear pass** can be auto-accepted: GitHub project, not commercial/proprietary, deterministic checks passed, activity looks current, stability score meets the threshold, and the model recommended `accept` with `pass` on usefulness and documentation. The submission stays available for further review.
-- Auto-accept does **not** write the project into `data/projects.json`. Catalog publishing remains a later step.
+- Auto-accept does **not** write the project into `data/projects.json` immediately. The weekly batch publish includes unpublished `accepted` submissions unless a reviewer has since rejected them. Auto-accepted records stay available for reviewer inspection.
 
 ## Untrusted content
 

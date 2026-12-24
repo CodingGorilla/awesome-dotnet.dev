@@ -6,7 +6,7 @@ This repository contains:
 
 - A crawler that imports the original list, validates every entry, writes JSON catalog files, and exits. It is started by hand only. It is not scheduled.
 - A static site that reads those committed JSON files, with client-side search and filters. The site builder does not run the crawler and does not contact GitHub.
-- A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions get a separate AI review step. Shadow mode is on by default, so a person still decides. Catalog publishing is not part of this phase.
+- A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions get a separate AI review step. Shadow mode is on by default, so a person still decides. Reviewers use `/review/`. Approved and auto-accepted projects are published to the catalog in a weekly batch.
 
 Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fokin and contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This project is not affiliated with or endorsed by the original maintainers. The catalog data in `data/` is also released under CC0.
 
@@ -37,7 +37,7 @@ dotnet run --project src/AwesomeDotnet.Crawler -- --readme-file /path/to/README.
 
 `--reference-date` is the end of the maintenance window. `--window-days` defaults to 365, so the default cutoff is one year before the run. An entry is tagged `no-longer-maintained` only when it has had **no commits and no issue or pull-request activity** since that cutoff. Otherwise it is `active`. If no usable activity date can be found, the entry is tagged `unknown`.
 
-Re-running the crawler updates existing projects in place, keeps their ids, appends a record to `data/crawler-runs.json`, and records status changes in `data/status-history.json`. It does not duplicate entries.
+Re-running the crawler updates existing projects in place, keeps their ids, appends a record to `data/crawler-runs.json`, and records status changes in `data/status-history.json`. It does not duplicate entries. Projects added from approved submissions (`source: submitted`) are kept even when they are not in the upstream snapshot.
 
 ## Run the crawler from GitHub Actions
 
@@ -103,7 +103,7 @@ Azure Static Web Apps hosts the `dist/` output and the managed API. `site/static
 
 ## Submissions
 
-The submissions flow accepts **new project submissions only**. There is no update form, problem report, human review UI, or catalog publishing step. Phase 3 adds AI review in shadow mode.
+The submissions flow accepts **new project submissions only**. There is no update form or problem report. Phase 3 adds AI review in shadow mode. Phase 4 adds human review, appeals, an audit trail, and batched catalog publishing.
 
 Signed-out visitors who open **Submit** first see a public landing page at `/submit/`. That page lists listing qualifications, explains GitHub sign-in, and offers Accept or Cancel. Accept continues to GitHub sign-in and then to the form at `/submit/form/`. Cancel returns to the catalog. Signed-in visitors who open `/submit/` are sent on to the form. The submissions API still requires a signed-in GitHub account.
 
@@ -121,7 +121,7 @@ After the API stores a submission as `received`, a POST-triggered HTTP function 
 
 AI review is a **separate** POST to `/api/submissions/{id}/ai-review`. Deterministic checks already use most of the 45-second Static Web Apps API budget (`SUBMISSION_CHECK_BUDGET_SECONDS`, default 32). A Foundry call plus GitHub fact collection would not fit safely in the same request, so the form starts AI review only after checks return `pending`. The submitter never sees the AI verdict.
 
-The submitter can open **My submissions** to see only their own records.
+The submitter can open **My submissions** to see only their own records, including the outcome and any reviewer rejection reason. AI opinions and reasons are not shown to submitters. A rejected submission can be appealed once.
 
 ### AI review (Phase 3)
 
@@ -132,16 +132,63 @@ The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standa
 - Submitter text, README content, and project pages are treated as untrusted. Instructions stay in the system message. Invalid output or a failed call routes to a person.
 - If Foundry settings are missing, the submission stays in its current state and the missing configuration is recorded on the stored review. The API does not crash.
 - `AI_REVIEW_SHADOW_MODE` defaults to `true`. In shadow mode the verdict is stored and a human decides everything. Nothing is auto-accepted or published.
-- After shadow mode is turned off, a clear pass can move the submission to `accepted`. The record stays available for further review. Writing the project into `data/projects.json` is still a later publishing step; accepted records store `catalogPublishStatus: not_published`.
+- After shadow mode is turned off, a clear pass can move the submission to `accepted`. The record stays available for further review. Accepted records store `catalogPublishStatus: not_published` until the batch publish workflow runs.
 - Non-GitHub submissions always go to a person. Commercial or proprietary submissions always go to manual review.
 - Tests are not a listing requirement. Missing tests do not reject a project.
 - Stability is scored in code from version, open issues, optional coverage, and whether tests are mentioned. See the standards document. Adjust `AI_STABILITY_MIN_SCORE` if needed.
-- AI opinions are stored on the submission blob and returned only from reviewer endpoints. Mark is the only reviewer for now. Set `REVIEWER_GITHUB_LOGINS` to his GitHub login. There is no review queue UI yet.
+- AI opinions are stored on the submission blob and returned only from reviewer endpoints. Mark is the only reviewer for now. Set `REVIEWER_GITHUB_LOGINS` to his GitHub login.
+
+### Human review, appeals, and audit (Phase 4)
+
+The reviewer pages are `/review/` and `/review/detail/?id=`. Static Web Apps requires a signed-in GitHub account for those pages and for `/api/review*`. The API also requires the login to be listed in `REVIEWER_GITHUB_LOGINS`.
+
+The queue lists everything waiting on a person: pending submissions, auto-rejections, non-GitHub submissions, commercial or proprietary submissions, appeals, and auto-accepted submissions. Appeals are marked clearly. Auto-accepted submissions stay in the queue after they are published so a reviewer can still look at them.
+
+The detail view shows the submitter fields, each deterministic check with its result and reason, the stability score and its components, AI opinions and reasons, injection flags if any, a README excerpt, and the audit trail. Submitter and repository text is rendered as plain text.
+
+Reviewer actions:
+
+- `POST /api/review/submissions/{id}/approve` records `approved` with `catalogPublishStatus: not_published`.
+- `POST /api/review/submissions/{id}/reject` requires a reason and records `rejected`.
+
+There is no request-changes action. Every state change writes an audit record (who, when, from/to state, reason) on the submission and in a sibling audit blob.
+
+A submitter whose submission was rejected, automatically or by a reviewer, can appeal once from My submissions:
+
+- `POST /api/submissions/{id}/appeal`
+
+Appeal text is limited to 500 characters. The appeal always goes to a person and appears in the queue as an appeal. The server rejects a second appeal.
 
 Reviewer-only reads:
 
 - `GET /api/review/submissions`
 - `GET /api/review/submissions/{id}`
+
+### Batch publishing
+
+Approving a submission does not publish it immediately. The **Publish approved submissions** workflow adds unpublished catalog candidates to `data/projects.json` in the same record shape the crawler uses, with `source` set to `submitted`. It includes:
+
+- submissions a reviewer approved (`approved`)
+- submissions the AI review auto-accepted (`accepted`), once shadow mode is off
+
+A candidate is published only when it is not yet published and a reviewer has not since rejected it. The workflow commits only when `data/projects.json` changed, pushes to `main`, then marks those submissions published. The existing Site workflow then rebuilds and deploys. If there is nothing to publish, the run exits without a commit, so it does not trigger a needless deploy.
+
+The workflow runs on a weekly schedule and can also be started by hand:
+
+1. Open the **Actions** tab.
+2. Select **Publish approved submissions**.
+3. Click **Run workflow**.
+
+The schedule is Monday 06:00 UTC, which is Monday 12:00 AM US Central during CST and Monday 1:00 AM US Central during CDT.
+
+The web app does not receive a GitHub write token. The workflow uses the repository `GITHUB_TOKEN` with `contents: write` only.
+
+Add this repository secret before the first publish run:
+
+| Secret or variable | Required | Notes |
+| --- | --- | --- |
+| `SUBMISSIONS_STORAGE_CONNECTION_STRING` | Yes | Repository secret. Read/write access to the private submissions container so the workflow can list approved records and mark them published. |
+| `SUBMISSIONS_CONTAINER_NAME` | No | Optional repository variable. Defaults to `submissions`. |
 
 ### Spam limits
 
@@ -149,7 +196,7 @@ These defaults apply per GitHub account. Override them with application settings
 
 | Setting | Default | Meaning |
 | --- | --- | --- |
-| `SUBMISSION_MAX_OPEN` | `3` | Maximum submissions in `received` or `pending` |
+| `SUBMISSION_MAX_OPEN` | `3` | Maximum submissions in `received`, `pending`, or `appealed` |
 | `SUBMISSION_MAX_PER_MONTH` | `10` | Maximum submissions created in the last 30 days |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | `30` | Minimum GitHub account age |
 | `SUBMISSION_CHECK_BUDGET_SECONDS` | `32` | Time budget for checks inside the 45-second API limit |
@@ -187,7 +234,7 @@ Do not commit these values. Add them as Static Web Apps application settings:
 | `AI_REVIEW_BUDGET_SECONDS` | No | Default `32`. |
 | `AI_README_MAX_CHARS` | No | Default `8000`. |
 | `AI_STABILITY_MIN_SCORE` | No | Default `50`. |
-| `REVIEWER_GITHUB_LOGINS` | Yes, to read verdicts | Comma-separated GitHub logins allowed to call `/api/review/*`. |
+| `REVIEWER_GITHUB_LOGINS` | Yes, to review | Comma-separated GitHub logins allowed to call `/api/review/*` and use `/review/`. |
 | `LISTING_STANDARDS_PATH` | No | Override path to the listing standards document. |
 
 The storage account and private `submissions` container are assumed to exist already. This repository does not create or change Azure resources. If Foundry settings are absent, submissions still store and run deterministic checks; AI review records the missing configuration and leaves the submission pending.
@@ -213,7 +260,7 @@ In another terminal, serve the site or start the SWA emulator:
 npx @azure/static-web-apps-cli start dist --api-location src/AwesomeDotnet.Api
 ```
 
-Open `/submit/` and `/submissions/`. Signed-out visitors see the submit landing page first. With the SWA CLI, use `/.auth/login/github`. Without the emulator, the API accepts a development-only `x-local-github-login` header when `AZURE_FUNCTIONS_ENVIRONMENT` is `Development`. The submit pages can send that header if you set `localStorage["awesome-dotnet-local-login"]` to a real GitHub login, because the account-age check still calls GitHub.
+Open `/submit/`, `/submissions/`, and `/review/`. Signed-out visitors see the submit landing page first. With the SWA CLI, use `/.auth/login/github`. Without the emulator, the API accepts a development-only `x-local-github-login` header when `AZURE_FUNCTIONS_ENVIRONMENT` is `Development`. The submit pages can send that header if you set `localStorage["awesome-dotnet-local-login"]` to a real GitHub login, because the account-age check still calls GitHub.
 
 `python3 -m http.server --directory dist 8080` still previews the catalog, but it does not run the submissions API.
 

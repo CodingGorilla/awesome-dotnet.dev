@@ -218,6 +218,55 @@ public static class CatalogMerger
         }
     }
 
+    public static void PreserveSubmittedProjects(List<ProjectRecord> imported, List<ProjectRecord> existing)
+    {
+        if (existing.Count == 0)
+        {
+            return;
+        }
+
+        var ids = imported.Select(project => project.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var repos = imported
+            .Select(project => project.NormalizedRepo)
+            .Where(repo => !string.IsNullOrWhiteSpace(repo))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var urls = imported
+            .Select(project => UrlNormalizer.CanonicalUrlKey(project.Url))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var project in existing)
+        {
+            if (!string.Equals(project.Source, "submitted", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (ids.Contains(project.Id))
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrWhiteSpace(project.NormalizedRepo) && repos.Contains(project.NormalizedRepo))
+            {
+                continue;
+            }
+
+            if (urls.Contains(UrlNormalizer.CanonicalUrlKey(project.Url)))
+            {
+                continue;
+            }
+
+            imported.Add(project);
+            ids.Add(project.Id);
+            if (!string.IsNullOrWhiteSpace(project.NormalizedRepo))
+            {
+                repos.Add(project.NormalizedRepo);
+            }
+
+            urls.Add(UrlNormalizer.CanonicalUrlKey(project.Url));
+        }
+    }
+
     public static string SourceKey(ProjectRecord project) =>
         $"{UrlNormalizer.NormalizeName(project.Name)}|{UrlNormalizer.CanonicalUrlKey(project.Url)}";
 
