@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Test crawler and site builder
+      - name: Test site builder and API
         run: dotnet test --nologo
 
       - name: Test client search and safe rendering helpers

@@ -1,3 +1,5 @@
+# Archived. This file lives outside .github/workflows, so GitHub Actions
+# does not load it and it cannot be started from the Actions tab.
 name: Crawler
 
 on:
@@ -37,7 +39,7 @@ jobs:
           if [ -n "${{ inputs.reference_date }}" ]; then
             args+=(--reference-date "${{ inputs.reference_date }}")
           fi
-          dotnet run --project src/AwesomeDotnet.Crawler --configuration Release -- "${args[@]}"
+          dotnet run --project archive/src/AwesomeDotnet.Crawler --configuration Release -- "${args[@]}"
 
       - name: Commit changed data files
         run: |
