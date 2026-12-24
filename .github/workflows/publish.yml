@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   publish:
@@ -43,7 +44,14 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Start the Site workflow
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run site.yml --ref main
+
       - name: Mark published submissions
+        if: success() && steps.commit.outcome == 'success'
         env:
           SUBMISSIONS_STORAGE_CONNECTION_STRING: ${{ secrets.SUBMISSIONS_STORAGE_CONNECTION_STRING }}
           SUBMISSIONS_CONTAINER_NAME: ${{ vars.SUBMISSIONS_CONTAINER_NAME }}

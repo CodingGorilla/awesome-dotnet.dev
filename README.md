@@ -171,7 +171,7 @@ Approving a submission does not publish it immediately. The **Publish approved s
 - submissions a reviewer approved (`approved`)
 - submissions the AI review auto-accepted (`accepted`), once shadow mode is off
 
-A candidate is published only when it is not yet published and a reviewer has not since rejected it. The workflow commits only when `data/projects.json` changed, pushes to `main`, then marks those submissions published. The existing Site workflow then rebuilds and deploys. If there is nothing to publish, the run exits without a commit, so it does not trigger a needless deploy.
+A candidate is published only when it is not yet published and a reviewer has not since rejected it. The workflow commits only when `data/projects.json` changed and pushes to `main`. A push made with the repository `GITHUB_TOKEN` does not start the push-triggered Site workflow, so after a successful commit and push the publish workflow starts **Site** with `workflow_dispatch`. Site then rebuilds and deploys. Submissions are marked published only after that commit and push succeed. If the commit, push, or Site dispatch fails, they stay unpublished. If there is nothing to publish, the run exits without a commit or a Site dispatch, so it does not trigger a needless deploy.
 
 The workflow runs on a weekly schedule and can also be started by hand:
 
@@ -181,7 +181,7 @@ The workflow runs on a weekly schedule and can also be started by hand:
 
 The schedule is Monday 06:00 UTC, which is Monday 12:00 AM US Central during CST and Monday 1:00 AM US Central during CDT.
 
-The web app does not receive a GitHub write token. The workflow uses the repository `GITHUB_TOKEN` with `contents: write` only.
+The web app does not receive a GitHub write token. The workflow uses the repository `GITHUB_TOKEN` with `contents: write` and `actions: write`. `actions: write` is only used to start the Site workflow after a catalog commit is pushed. The Site workflow accepts `workflow_dispatch` for that handoff and still deploys only from `main`.
 
 Add this repository secret before the first publish run:
 
