@@ -13,10 +13,14 @@ public static class StabilityScorer
         @"\b(unit tests?|xunit|nunit|mstest|shouldly|fluentassertions|coverlet|dotnet test)\b",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
+    public static bool TestsMentioned(string? readme) =>
+        !string.IsNullOrWhiteSpace(readme) && TestsRegex.IsMatch(readme);
+
     public static (int Score, List<string> Notes, bool TestsFound, double? CoveragePercent) Score(
         string? latestVersion,
         int? openIssues,
-        string? readme)
+        string? readme,
+        RepoInspection? repo = null)
     {
         var notes = new List<string>();
         var score = 70;
@@ -91,11 +95,22 @@ public static class StabilityScorer
             notes.Add("Coverage not found (0).");
         }
 
-        var testsFound = !string.IsNullOrWhiteSpace(readme) && TestsRegex.IsMatch(readme);
+        if (repo?.CoverageReportingFound == true && coverage is null)
+        {
+            notes.Add($"Coverage reporting noted ({repo.CoverageReportingEvidence}); percentage still comes from the README only (0).");
+        }
+
+        var readmeTests = TestsMentioned(readme);
+        var repoTests = repo?.Succeeded == true && repo.TestsFound;
+        var testsFound = readmeTests || repoTests;
         if (testsFound)
         {
             score += 5;
-            notes.Add("Tests mentioned (+5).");
+            notes.Add($"{DescribeTestsFound(readmeTests, repoTests, repo)} (+5).");
+        }
+        else if (repo?.Attempted == true && repo.Succeeded != true)
+        {
+            notes.Add("Tests not found (0). Repository lookup failed, so the README result was used. Missing tests do not reject.");
         }
         else
         {
@@ -105,6 +120,40 @@ public static class StabilityScorer
         score = Math.Clamp(score, 0, 100);
         notes.Add($"Clamped score {score}.");
         return (score, notes, testsFound, coverage);
+    }
+
+    public static string DescribeTestsFound(bool readmeTests, bool repoTests, RepoInspection? repo)
+    {
+        if (repoTests && readmeTests)
+        {
+            return string.IsNullOrWhiteSpace(repo?.TestEvidence)
+                ? "Tests found in repo files and README"
+                : $"Tests found in repo files ({repo.TestEvidence}) and README";
+        }
+
+        if (repoTests)
+        {
+            return string.IsNullOrWhiteSpace(repo?.TestEvidence)
+                ? "Tests found in repo files"
+                : $"Tests found in repo files ({repo.TestEvidence})";
+        }
+
+        return "Tests mentioned in README";
+    }
+
+    public static string? DescribeTestsFoundSource(bool readmeTests, bool repoTests)
+    {
+        if (repoTests && readmeTests)
+        {
+            return "repo files and README";
+        }
+
+        if (repoTests)
+        {
+            return "repo files";
+        }
+
+        return readmeTests ? "README" : null;
     }
 
     public static double? TryReadCoverage(string? readme)

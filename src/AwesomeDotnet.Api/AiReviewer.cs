@@ -238,7 +238,9 @@ public sealed class AiReviewer
         builder.AppendLine($"openIssues={facts.OpenIssues}");
         builder.AppendLine($"latestVersion={facts.LatestVersion}");
         builder.AppendLine($"testsFound={facts.TestsFound}");
+        builder.AppendLine($"testsFoundSource={facts.TestsFoundSource}");
         builder.AppendLine($"coveragePercent={facts.CoveragePercent}");
+        builder.AppendLine($"coverageReportingNote={facts.CoverageReportingNote}");
         builder.AppendLine($"stabilityScore={facts.StabilityScore}");
         AppendBlock(builder, "README", facts.ReadmeExcerpt);
         return builder.ToString();

@@ -2,7 +2,7 @@ namespace AwesomeDotnet.Api;
 
 public sealed class ListingStandards
 {
-    public const string CurrentVersion = "2026-12-24.1";
+    public const string CurrentVersion = "2026-12-24.2";
 
     public ListingStandards(SubmissionSettings settings)
     {

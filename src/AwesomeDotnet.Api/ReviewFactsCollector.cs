@@ -42,6 +42,8 @@ public sealed class ReviewFactsCollector
 
         string? readme = null;
         string? licenseSpdx = null;
+        string? defaultBranch = null;
+        RepoInspection? repoInspection = null;
         if (github is not null)
         {
             var repo = await GetGitHubJsonAsync(
@@ -57,6 +59,12 @@ public sealed class ReviewFactsCollector
                     license.TryGetProperty("spdx_id", out var spdx))
                 {
                     licenseSpdx = spdx.GetString();
+                }
+
+                if (repo.RootElement.TryGetProperty("default_branch", out var branch) &&
+                    branch.ValueKind == JsonValueKind.String)
+                {
+                    defaultBranch = branch.GetString();
                 }
 
                 var pushed = ReadDate(repo.RootElement, "pushed_at");
@@ -84,6 +92,8 @@ public sealed class ReviewFactsCollector
             facts.MaintenanceStatus = latest is null
                 ? "unknown"
                 : IsRecent(latest) ? "active" : "no-longer-maintained";
+
+            repoInspection = await InspectRepositoryTestsAsync(github, defaultBranch, readme, cancellationToken);
         }
 
         if (string.IsNullOrWhiteSpace(facts.LatestVersion) && !string.IsNullOrWhiteSpace(submission.NugetPackageId))
@@ -119,13 +129,99 @@ public sealed class ReviewFactsCollector
             facts.CommercialReason = "README or submitter text includes a commercial or proprietary marker.";
         }
 
-        var scored = StabilityScorer.Score(facts.LatestVersion, facts.OpenIssues, readme);
+        var scored = StabilityScorer.Score(facts.LatestVersion, facts.OpenIssues, readme, repoInspection);
         facts.StabilityScore = scored.Score;
         facts.StabilityNotes = scored.Notes;
         facts.TestsFound = scored.TestsFound;
+        facts.TestsFoundSource = StabilityScorer.DescribeTestsFoundSource(
+            StabilityScorer.TestsMentioned(readme),
+            repoInspection?.Succeeded == true && repoInspection.TestsFound);
         facts.CoveragePercent = scored.CoveragePercent;
+        facts.CoverageReportingNote = repoInspection?.CoverageReportingFound == true
+            ? $"Coverage reporting found ({repoInspection.CoverageReportingEvidence}). Percentage is read from the README only."
+            : RepoTestDetector.TryFindCoverageReporting([], readme, out var readmeCoverage)
+                ? $"Coverage reporting found ({readmeCoverage}). Percentage is read from the README only."
+                : null;
         facts.ReadmeExcerpt = Truncate(readme, _settings.AiReadmeMaxChars);
         return facts;
+    }
+
+    private async Task<RepoInspection> InspectRepositoryTestsAsync(
+        GitHubTarget github,
+        string? defaultBranch,
+        string? readme,
+        CancellationToken cancellationToken)
+    {
+        var treeRef = string.IsNullOrWhiteSpace(defaultBranch) ? "HEAD" : defaultBranch;
+        var tree = await GetGitHubJsonAsync(
+            $"https://api.github.com/repos/{Uri.EscapeDataString(github.Owner)}/{Uri.EscapeDataString(github.Repo)}/git/trees/{Uri.EscapeDataString(treeRef)}?recursive=1",
+            cancellationToken);
+        if (tree is null)
+        {
+            return new RepoInspection { Attempted = true, Succeeded = false };
+        }
+
+        var paths = ReadTreePaths(tree);
+        var testsFound = RepoTestDetector.TryFindTestsInPaths(paths, out var testEvidence);
+        if (!testsFound)
+        {
+            foreach (var projectPath in RepoTestDetector.SelectProjectFilesToFetch(paths))
+            {
+                var content = await GetGitHubFileContentAsync(github, projectPath, cancellationToken);
+                if (RepoTestDetector.ProjectFileIndicatesTests(content))
+                {
+                    testsFound = true;
+                    testEvidence = projectPath;
+                    break;
+                }
+            }
+        }
+
+        RepoTestDetector.TryFindCoverageReporting(paths, readme, out var coverageEvidence);
+        return new RepoInspection
+        {
+            Attempted = true,
+            Succeeded = true,
+            TestsFound = testsFound,
+            TestEvidence = testEvidence,
+            CoverageReportingFound = coverageEvidence is not null,
+            CoverageReportingEvidence = coverageEvidence
+        };
+    }
+
+    private async Task<string?> GetGitHubFileContentAsync(
+        GitHubTarget github,
+        string path,
+        CancellationToken cancellationToken)
+    {
+        var encodedPath = string.Join('/', path.Split('/', StringSplitOptions.RemoveEmptyEntries).Select(Uri.EscapeDataString));
+        var doc = await GetGitHubJsonAsync(
+            $"https://api.github.com/repos/{Uri.EscapeDataString(github.Owner)}/{Uri.EscapeDataString(github.Repo)}/contents/{encodedPath}",
+            cancellationToken);
+        return DecodeReadme(doc);
+    }
+
+    private static List<string> ReadTreePaths(JsonDocument doc)
+    {
+        var paths = new List<string>();
+        if (!doc.RootElement.TryGetProperty("tree", out var tree) || tree.ValueKind != JsonValueKind.Array)
+        {
+            return paths;
+        }
+
+        foreach (var item in tree.EnumerateArray())
+        {
+            if (item.TryGetProperty("path", out var path) && path.ValueKind == JsonValueKind.String)
+            {
+                var value = path.GetString();
+                if (!string.IsNullOrWhiteSpace(value))
+                {
+                    paths.Add(value);
+                }
+            }
+        }
+
+        return paths;
     }
 
     private async Task<DateTimeOffset?> ReadLatestCommitDateAsync(GitHubTarget github, CancellationToken cancellationToken)
