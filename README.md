@@ -5,6 +5,7 @@ Self-maintained, searchable mirror of the unmaintained [awesome-dotnet](https://
 This repository contains:
 
 - Committed JSON catalog files under `data/`. The original list was seeded once by a crawler that is now archived under `archive/`.
+- A shared catalog-checks library in `src/AwesomeDotnet.CatalogChecks`. It holds the per-entry validation logic extracted from the archived crawler and works on existing catalog records. It does not download, parse, or import the original list.
 - A static site that reads those committed JSON files, with client-side search and filters. The site builder reads the committed catalog and does not contact GitHub.
 - A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions get a separate AI review step. Shadow mode is on by default, so a person still decides. Reviewers use `/review/`. Approved and auto-accepted projects are published to the catalog in a weekly batch.
 
@@ -254,7 +255,7 @@ dotnet test
 node --test tests/site/*.test.mjs
 ```
 
-Site builder tests generate the search index and README from JSON fixtures and from the committed catalog. API tests cover submission checks. Client tests cover search, category and tag filters, archived/dead visibility, and safe URL checks. Archived crawler tests live under `archive/` and sit outside `dotnet test`.
+Site builder tests generate the search index and README from JSON fixtures and from the committed catalog. API tests cover submission checks. Catalog-checks tests cover maintenance rules, URL normalization, name matching, and release-date parsing. Client tests cover search, category and tag filters, archived/dead visibility, and safe URL checks. Archived crawler tests live under `archive/` and sit outside `dotnet test`.
 
 ## Credit
 

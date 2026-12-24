@@ -3,9 +3,11 @@
     <Project Path="src/AwesomeDotnet.SiteBuilder/AwesomeDotnet.SiteBuilder.csproj" />
     <Project Path="src/AwesomeDotnet.Api/AwesomeDotnet.Api.csproj" />
     <Project Path="src/AwesomeDotnet.Publisher/AwesomeDotnet.Publisher.csproj" />
+    <Project Path="src/AwesomeDotnet.CatalogChecks/AwesomeDotnet.CatalogChecks.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AwesomeDotnet.SiteBuilder.Tests/AwesomeDotnet.SiteBuilder.Tests.csproj" />
     <Project Path="tests/AwesomeDotnet.Api.Tests/AwesomeDotnet.Api.Tests.csproj" />
+    <Project Path="tests/AwesomeDotnet.CatalogChecks.Tests/AwesomeDotnet.CatalogChecks.Tests.csproj" />
   </Folder>
 </Solution>
