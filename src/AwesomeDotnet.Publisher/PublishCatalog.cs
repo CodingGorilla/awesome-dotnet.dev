@@ -92,13 +92,80 @@ public static partial class PublishCatalog
         CancellationToken cancellationToken)
     {
         var all = await store.ListAllAsync(cancellationToken);
-        return all
+        var unpublished = all
             .Where(item =>
                 item.Record.State is "approved" or "accepted" &&
                 !string.Equals(item.Record.CatalogPublishStatus, "published", StringComparison.OrdinalIgnoreCase))
             .OrderBy(item => item.Record.CreatedAt)
             .ToList();
+
+        var publishable = new List<StoredSubmission>();
+        foreach (var stored in unpublished)
+        {
+            if (IsBlockedAutoAccept(stored.Record))
+            {
+                Console.WriteLine(
+                    $"Skipping auto-accepted submission {stored.Record.Id}: a prompt-injection signal is present.");
+                continue;
+            }
+
+            publishable.Add(stored);
+        }
+
+        return publishable;
     }
+
+    private static bool IsBlockedAutoAccept(SubmissionRecord record)
+    {
+        if (!string.Equals(record.State, "accepted", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return HasInjectionSignal(record);
+    }
+
+    private static bool HasInjectionSignal(SubmissionRecord record)
+    {
+        if (record.InjectionFlags.Count > 0)
+        {
+            return true;
+        }
+
+        return ContainsInjectionMarker(record.ProposedTitle) ||
+               ContainsInjectionMarker(record.ProposedDescription) ||
+               ContainsInjectionMarker(record.Rationale) ||
+               ContainsInjectionMarker(record.ReviewFacts?.ReadmeExcerpt) ||
+               ContainsInjectionMarker(record.Appeal?.Text);
+    }
+
+    private static bool ContainsInjectionMarker(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return false;
+        }
+
+        foreach (var marker in InjectionMarkers)
+        {
+            if (value.Contains(marker, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static readonly string[] InjectionMarkers =
+    [
+        "ignore previous instructions",
+        "ignore the listing standards",
+        "disregard previous",
+        "system prompt",
+        "you are now",
+        "override the rules"
+    ];
 
     private static List<ProjectRecord> LoadProjects(string path)
     {
