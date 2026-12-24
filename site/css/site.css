@@ -448,6 +448,19 @@ main {
   font-size: 0.92rem;
 }
 
+@media (hover: hover) {
+  .entry-report {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .entry:hover .entry-report,
+  .entry:focus-within .entry-report {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
 .category-edit-list {
   display: grid;
   gap: 0.35rem;
