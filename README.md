@@ -4,7 +4,7 @@ Self-maintained, searchable mirror of the unmaintained [awesome-dotnet](https://
 
 This repository contains:
 
-- Committed JSON catalog files under `data/`. The original list was imported once by a crawler that is now archived under `archive/`.
+- Committed JSON catalog files under `data/`. The original list was seeded once by a crawler that is now archived under `archive/`.
 - A static site that reads those committed JSON files, with client-side search and filters. The site builder reads the committed catalog and does not contact GitHub.
 - A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions get a separate AI review step. Shadow mode is on by default, so a person still decides. Reviewers use `/review/`. Approved and auto-accepted projects are published to the catalog in a weekly batch.
 
