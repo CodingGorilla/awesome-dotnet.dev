@@ -41,6 +41,8 @@ The archived import used a maintenance window whose default cutoff was one year 
 | `data/source-overrides.json` | Optional hand-verified source mappings for entries the crawler cannot discover on its own, such as a site that blocks bots. Each override names a GitHub repo or a release-notes URL and records why it was chosen. |
 | `dist/data/search-index.json` | Generated at site build time. Indexes name, description, categories, tags, and repo owner. |
 | `dist/README.md` | Generated awesome-dotnet Markdown list from the catalog, Other Lists, and Resources. |
+| `dist/sitemap.xml` | Generated sitemap of public pages, using `https://awesome-dotnet.dev` as the base URL. |
+| `dist/robots.txt` | Generated crawl rules that allow public pages and point to the sitemap. |
 
 ### Import rules
 
@@ -68,7 +70,7 @@ These rules describe how the archived crawler checked imported entries.
 
 ## Build and run the site locally
 
-The site is plain HTML, CSS, and JavaScript. A small .NET site builder copies the static files, publishes the catalog JSON, writes `data/search-index.json`, and generates a README in the original awesome-dotnet Markdown format. The catalog, About, and Data pages follow the visitor's system color scheme by default, and a header toggle switches between light and dark. The choice is stored in `localStorage`.
+The site is plain HTML, CSS, and JavaScript. A small .NET site builder copies the static files, publishes the catalog JSON, writes `data/search-index.json`, generates a README in the original awesome-dotnet Markdown format, writes `sitemap.xml` and `robots.txt`, and applies public page titles, descriptions, and canonical URLs. The catalog, About, and Data pages follow the visitor's system color scheme by default, and a header toggle switches between light and dark. The choice is stored in `localStorage`.
 
 From the repository root:
 

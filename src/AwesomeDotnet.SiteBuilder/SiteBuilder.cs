@@ -63,6 +63,7 @@ public sealed class SiteBuilder
         Directory.CreateDirectory(OutputDirectory);
         CopyDirectory(SiteDirectory, OutputDirectory);
         ApplySiteVersion(OutputDirectory, SiteDirectory);
+        SiteSeo.Apply(OutputDirectory);
 
         var outputData = Path.Combine(OutputDirectory, "data");
         Directory.CreateDirectory(outputData);
