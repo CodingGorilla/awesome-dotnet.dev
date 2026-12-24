@@ -10,6 +10,8 @@ public interface ISubmissionStore
     Task SaveAsync(SubmissionRecord record, string? etag, CancellationToken cancellationToken);
     Task<StoredSubmission?> GetAsync(string id, CancellationToken cancellationToken);
     Task<IReadOnlyList<SubmissionRecord>> ListAllAsync(CancellationToken cancellationToken);
+    Task SaveAuditAsync(SubmissionRecord record, CancellationToken cancellationToken);
+    Task<IReadOnlyList<AuditRecord>> GetAuditAsync(string id, CancellationToken cancellationToken);
 }
 
 public static class SubmissionStoreFactory
@@ -73,7 +75,16 @@ public sealed class BlobSubmissionStore : ISubmissionStore
             options.Conditions = new BlobRequestConditions { IfMatch = new ETag(etag) };
         }
 
-        await blob.UploadAsync(BinaryData.FromString(json), options, cancellationToken);
+        try
+        {
+            await blob.UploadAsync(BinaryData.FromString(json), options, cancellationToken);
+        }
+        catch (RequestFailedException ex) when (ex.Status is 409 or 412)
+        {
+            throw new SubmissionConcurrencyException();
+        }
+
+        await SaveAuditAsync(record, cancellationToken);
     }
 
     public async Task<StoredSubmission?> GetAsync(string id, CancellationToken cancellationToken)
@@ -128,6 +139,38 @@ public sealed class BlobSubmissionStore : ISubmissionStore
         return results;
     }
 
+    public async Task SaveAuditAsync(SubmissionRecord record, CancellationToken cancellationToken)
+    {
+        await EnsureContainerAsync(cancellationToken);
+        var blob = _container.GetBlobClient(AuditBlobName(record));
+        var json = JsonSerializer.Serialize(record.Audit ?? [], ApiJsonContext.Default.ListAuditRecord);
+        await blob.UploadAsync(
+            BinaryData.FromString(json),
+            new BlobUploadOptions
+            {
+                HttpHeaders = new BlobHttpHeaders { ContentType = "application/json" }
+            },
+            cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<AuditRecord>> GetAuditAsync(string id, CancellationToken cancellationToken)
+    {
+        await EnsureContainerAsync(cancellationToken);
+        await foreach (var item in _container.GetBlobsAsync(new GetBlobsOptions { Prefix = "audit/" }, cancellationToken))
+        {
+            if (!item.Name.EndsWith($"/{id}.json", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var blob = _container.GetBlobClient(item.Name);
+            var response = await blob.DownloadContentAsync(cancellationToken);
+            return JsonSerializer.Deserialize(response.Value.Content, ApiJsonContext.Default.ListAuditRecord) ?? [];
+        }
+
+        return [];
+    }
+
     private async Task EnsureContainerAsync(CancellationToken cancellationToken)
     {
         if (_ensured)
@@ -169,6 +212,12 @@ public sealed class BlobSubmissionStore : ISubmissionStore
         var year = record.CreatedAt.Length >= 4 ? record.CreatedAt[..4] : DateTime.UtcNow.Year.ToString();
         return $"submissions/{year}/{record.Id}.json";
     }
+
+    private static string AuditBlobName(SubmissionRecord record)
+    {
+        var year = record.CreatedAt.Length >= 4 ? record.CreatedAt[..4] : DateTime.UtcNow.Year.ToString();
+        return $"audit/{year}/{record.Id}.json";
+    }
 }
 
 public sealed class FileSubmissionStore : ISubmissionStore
@@ -196,6 +245,7 @@ public sealed class FileSubmissionStore : ISubmissionStore
 
             var json = JsonSerializer.Serialize(record, ApiJsonContext.Default.SubmissionRecord);
             await File.WriteAllTextAsync(path, json, cancellationToken);
+            await SaveAuditUnlockedAsync(record, cancellationToken);
         }
         finally
         {
@@ -205,8 +255,9 @@ public sealed class FileSubmissionStore : ISubmissionStore
 
     public async Task<StoredSubmission?> GetAsync(string id, CancellationToken cancellationToken)
     {
-        var match = Directory.Exists(_root)
-            ? Directory.GetFiles(_root, $"{id}.json", SearchOption.AllDirectories).FirstOrDefault()
+        var submissionsRoot = Path.Combine(_root, "submissions");
+        var match = Directory.Exists(submissionsRoot)
+            ? Directory.GetFiles(submissionsRoot, $"{id}.json", SearchOption.AllDirectories).FirstOrDefault()
             : null;
         if (match is null)
         {
@@ -220,13 +271,14 @@ public sealed class FileSubmissionStore : ISubmissionStore
 
     public async Task<IReadOnlyList<SubmissionRecord>> ListAllAsync(CancellationToken cancellationToken)
     {
-        if (!Directory.Exists(_root))
+        var submissionsRoot = Path.Combine(_root, "submissions");
+        if (!Directory.Exists(submissionsRoot))
         {
             return [];
         }
 
         var results = new List<SubmissionRecord>();
-        foreach (var file in Directory.GetFiles(_root, "*.json", SearchOption.AllDirectories))
+        foreach (var file in Directory.GetFiles(submissionsRoot, "*.json", SearchOption.AllDirectories))
         {
             cancellationToken.ThrowIfCancellationRequested();
             var json = await File.ReadAllTextAsync(file, cancellationToken);
@@ -240,9 +292,51 @@ public sealed class FileSubmissionStore : ISubmissionStore
         return results;
     }
 
+    public async Task SaveAuditAsync(SubmissionRecord record, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            await SaveAuditUnlockedAsync(record, cancellationToken);
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    public async Task<IReadOnlyList<AuditRecord>> GetAuditAsync(string id, CancellationToken cancellationToken)
+    {
+        var auditRoot = Path.Combine(_root, "audit");
+        var match = Directory.Exists(auditRoot)
+            ? Directory.GetFiles(auditRoot, $"{id}.json", SearchOption.AllDirectories).FirstOrDefault()
+            : null;
+        if (match is null)
+        {
+            return [];
+        }
+
+        var json = await File.ReadAllTextAsync(match, cancellationToken);
+        return JsonSerializer.Deserialize(json, ApiJsonContext.Default.ListAuditRecord) ?? [];
+    }
+
+    private async Task SaveAuditUnlockedAsync(SubmissionRecord record, CancellationToken cancellationToken)
+    {
+        var path = AuditPathFor(record);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var json = JsonSerializer.Serialize(record.Audit ?? [], ApiJsonContext.Default.ListAuditRecord);
+        await File.WriteAllTextAsync(path, json, cancellationToken);
+    }
+
     private string PathFor(SubmissionRecord record)
     {
         var year = record.CreatedAt.Length >= 4 ? record.CreatedAt[..4] : DateTime.UtcNow.Year.ToString();
         return Path.Combine(_root, "submissions", year, $"{record.Id}.json");
+    }
+
+    private string AuditPathFor(SubmissionRecord record)
+    {
+        var year = record.CreatedAt.Length >= 4 ? record.CreatedAt[..4] : DateTime.UtcNow.Year.ToString();
+        return Path.Combine(_root, "audit", year, $"{record.Id}.json");
     }
 }

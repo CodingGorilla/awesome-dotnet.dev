@@ -164,7 +164,8 @@ public sealed class DeterministicChecker
         var existing = await _store.ListAllAsync(cancellationToken);
         foreach (var other in existing)
         {
-            if (other.Id == submissionId || other.State == SubmissionStates.RejectedAuto)
+            if (other.Id == submissionId ||
+                other.State is SubmissionStates.RejectedAuto or SubmissionStates.Rejected)
             {
                 continue;
             }

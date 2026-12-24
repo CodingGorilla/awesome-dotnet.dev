@@ -43,6 +43,8 @@ public sealed class AiReviewer
             return;
         }
 
+        record.InjectionFlags = InjectionScanner.Scan(record);
+
         ReviewFacts facts;
         try
         {
@@ -63,6 +65,7 @@ public sealed class AiReviewer
         }
 
         record.ReviewFacts = facts;
+        record.InjectionFlags = InjectionScanner.Scan(record);
 
         if (!_settings.HasFoundryConfiguration)
         {

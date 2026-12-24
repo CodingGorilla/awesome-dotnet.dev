@@ -28,6 +28,7 @@ public sealed class CrawlerRunner
         var existingRuns = store.LoadRuns();
         var history = store.LoadHistory();
         CatalogMerger.ApplyExistingIdentity(projects, existingProjects);
+        CatalogMerger.PreserveSubmittedProjects(projects, existingProjects);
 
         var previousById = existingProjects.ToDictionary(p => p.Id, StringComparer.OrdinalIgnoreCase);
 

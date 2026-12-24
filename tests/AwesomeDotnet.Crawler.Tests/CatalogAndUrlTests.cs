@@ -61,6 +61,43 @@ public class CatalogAndUrlTests
     }
 
     [Fact]
+    public void Rerun_keeps_submitted_projects_missing_from_upstream()
+    {
+        var imported = new List<ProjectRecord>
+        {
+            new()
+            {
+                Id = "oneof",
+                Name = "OneOf",
+                Url = "https://github.com/mcintyre321/OneOf",
+                OriginalUrl = "https://github.com/mcintyre321/OneOf",
+                Description = "upstream",
+                Source = "quozd-snapshot"
+            }
+        };
+        var existing = new List<ProjectRecord>
+        {
+            imported[0],
+            new()
+            {
+                Id = "submitted-lib",
+                Name = "Submitted Lib",
+                Url = "https://github.com/example/submitted-lib",
+                OriginalUrl = "https://github.com/example/submitted-lib",
+                NormalizedRepo = "github:example/submitted-lib",
+                Description = "from a submission",
+                Source = "submitted",
+                AddedAt = "2026-12-24T00:00:00Z",
+                ListedBy = "submitter"
+            }
+        };
+
+        CatalogMerger.PreserveSubmittedProjects(imported, existing);
+        Assert.Equal(2, imported.Count);
+        Assert.Contains(imported, project => project.Id == "submitted-lib" && project.Source == "submitted");
+    }
+
+    [Fact]
     public void Status_history_records_changes_between_runs_only()
     {
         var previous = new ProjectRecord

@@ -671,6 +671,41 @@ main {
   font-size: 1.05rem;
 }
 
+.submission-card.is-appeal {
+  border-color: var(--badge-nlm-fg);
+}
+
+.review-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--badge-unknown-bg);
+  color: var(--badge-unknown-fg);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.badge-appeal {
+  background: var(--badge-nlm-bg);
+  color: var(--badge-nlm-fg);
+}
+
+.plain-excerpt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font: inherit;
+}
+
 .site-footer {
   padding: 0 0 2rem;
   color: var(--muted);

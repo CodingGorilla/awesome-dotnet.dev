@@ -22,6 +22,10 @@
     {
       "route": "/api/review*",
       "allowedRoles": [ "authenticated" ]
+    },
+    {
+      "route": "/review*",
+      "allowedRoles": [ "authenticated" ]
     }
   ],
   "responseOverrides": {
@@ -46,6 +50,8 @@
       "/submit/*",
       "/submissions",
       "/submissions/*",
+      "/review",
+      "/review/*",
       "/api/*",
       "/*.{css,js,json,md,txt,png,jpg,svg,ico,webp}"
     ]

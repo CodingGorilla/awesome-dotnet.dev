@@ -86,4 +86,34 @@ public sealed class ApiFunctions
         var (status, body) = await _submissions.GetForReviewAsync(req, id, cancellationToken);
         return new ObjectResult(body) { StatusCode = status };
     }
+
+    [Function("ApproveReviewSubmission")]
+    public async Task<IActionResult> ApproveReview(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "review/submissions/{id}/approve")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _submissions.ApproveAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("RejectReviewSubmission")]
+    public async Task<IActionResult> RejectReview(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "review/submissions/{id}/reject")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _submissions.RejectAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
+    [Function("AppealSubmission")]
+    public async Task<IActionResult> Appeal(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "submissions/{id}/appeal")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _submissions.AppealAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
 }

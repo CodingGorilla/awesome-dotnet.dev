@@ -8,6 +8,15 @@ public static class SubmissionStates
     public const string RejectedAuto = "rejected_auto";
     public const string Pending = "pending";
     public const string Accepted = "accepted";
+    public const string Approved = "approved";
+    public const string Rejected = "rejected";
+    public const string Appealed = "appealed";
+}
+
+public static class CatalogPublishStatuses
+{
+    public const string NotPublished = "not_published";
+    public const string Published = "published";
 }
 
 public static class CheckOutcomes
@@ -54,6 +63,8 @@ public static class FieldLimits
     public const int Description = 500;
     public const int Rationale = 1000;
     public const int CategoryId = 80;
+    public const int Appeal = 500;
+    public const int ReviewReason = 1000;
 }
 
 public sealed class SubmissionRecord
@@ -81,6 +92,10 @@ public sealed class SubmissionRecord
     public ReviewFacts? ReviewFacts { get; set; }
     public RoutingDecision? Routing { get; set; }
     public string? CatalogPublishStatus { get; set; }
+    public string? ReviewerRejectionReason { get; set; }
+    public AppealRecord? Appeal { get; set; }
+    public List<AuditRecord> Audit { get; set; } = [];
+    public List<string> InjectionFlags { get; set; } = [];
 
     public SubmissionRecord ToPublic() => new()
     {
@@ -103,7 +118,11 @@ public sealed class SubmissionRecord
         CreatedAt = CreatedAt,
         UpdatedAt = UpdatedAt,
         CheckedAt = CheckedAt,
-        AiReviewPending = NeedsAiReviewRetry()
+        CatalogPublishStatus = CatalogPublishStatus,
+        ReviewerRejectionReason = ReviewerRejectionReason,
+        Appeal = Appeal,
+        AiReviewPending = NeedsAiReviewRetry(),
+        CanAppeal = AllowsAppeal()
     };
 
     public bool NeedsAiReviewRetry() =>
@@ -113,8 +132,25 @@ public sealed class SubmissionRecord
              or AiReviewStatuses.Failed
              or AiReviewStatuses.InvalidOutput);
 
+    public bool AllowsAppeal() =>
+        Appeal is null &&
+        State is SubmissionStates.RejectedAuto or SubmissionStates.Rejected;
+
+    public bool IsWaitingOnReviewer() =>
+        State is SubmissionStates.Pending
+            or SubmissionStates.RejectedAuto
+            or SubmissionStates.Accepted
+            or SubmissionStates.Appealed;
+
+    public bool IsApprovedUnpublished() =>
+        State is SubmissionStates.Approved or SubmissionStates.Accepted &&
+        !string.Equals(CatalogPublishStatus, CatalogPublishStatuses.Published, StringComparison.OrdinalIgnoreCase);
+
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool AiReviewPending { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanAppeal { get; set; }
 }
 
 public sealed class CheckResult
@@ -169,6 +205,22 @@ public sealed class RoutingDecision
     public string? DecidedAt { get; set; }
 }
 
+public sealed class AppealRecord
+{
+    public required string Text { get; set; }
+    public required string SubmittedAt { get; set; }
+    public required string SubmitterLogin { get; set; }
+}
+
+public sealed class AuditRecord
+{
+    public required string Who { get; set; }
+    public required string When { get; set; }
+    public string? FromState { get; set; }
+    public required string ToState { get; set; }
+    public required string Reason { get; set; }
+}
+
 public sealed class AiModelVerdict
 {
     public AiCriterionOpinion? GenerallyUseful { get; set; }
@@ -185,6 +237,44 @@ public sealed class CreateSubmissionRequest
     public string? ProposedCategoryId { get; set; }
     public string? Description { get; set; }
     public string? Rationale { get; set; }
+}
+
+public sealed class ReviewDecisionRequest
+{
+    public string? Reason { get; set; }
+}
+
+public sealed class AppealRequest
+{
+    public string? Text { get; set; }
+}
+
+public sealed class ReviewQueueItem
+{
+    public required string Id { get; set; }
+    public required string SubmitterLogin { get; set; }
+    public string? ProposedTitle { get; set; }
+    public string? ProjectUrl { get; set; }
+    public string? NugetUrl { get; set; }
+    public required string ProposedCategoryId { get; set; }
+    public required string State { get; set; }
+    public required string CreatedAt { get; set; }
+    public required string UpdatedAt { get; set; }
+    public bool IsAppeal { get; set; }
+    public bool IsAutoRejection { get; set; }
+    public bool IsNonGitHub { get; set; }
+    public bool IsCommercial { get; set; }
+    public List<string> QueueReasons { get; set; } = [];
+}
+
+public sealed class ReviewDetail
+{
+    public required SubmissionRecord Submission { get; set; }
+    public List<AuditRecord> Audit { get; set; } = [];
+    public bool IsAppeal { get; set; }
+    public bool IsAutoRejection { get; set; }
+    public bool IsNonGitHub { get; set; }
+    public bool IsCommercial { get; set; }
 }
 
 public sealed class ApiError
@@ -229,14 +319,27 @@ public sealed class StoredSubmission
     public string? ETag { get; set; }
 }
 
+public sealed class SubmissionConcurrencyException : Exception
+{
+    public SubmissionConcurrencyException()
+        : base("The submission was updated by another request.")
+    {
+    }
+}
+
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     PropertyNameCaseInsensitive = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(SubmissionRecord))]
 [JsonSerializable(typeof(CreateSubmissionRequest))]
+[JsonSerializable(typeof(ReviewDecisionRequest))]
+[JsonSerializable(typeof(AppealRequest))]
 [JsonSerializable(typeof(ApiError))]
 [JsonSerializable(typeof(List<SubmissionRecord>))]
+[JsonSerializable(typeof(List<ReviewQueueItem>))]
+[JsonSerializable(typeof(ReviewDetail))]
+[JsonSerializable(typeof(List<AuditRecord>))]
 [JsonSerializable(typeof(List<CatalogProject>))]
 [JsonSerializable(typeof(List<CatalogCategory>))]
 [JsonSerializable(typeof(ClientPrincipal))]

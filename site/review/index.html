@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Review queue · Awesome .NET</title>
+  <meta name="description" content="Reviewer queue for Awesome .NET catalog submissions.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <strong>Awesome .NET</strong>
+      <span>Searchable catalog of libraries, tools, and frameworks</span>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/submit/">Submit</a>
+        <a href="/submissions/">My submissions</a>
+        <a href="/review/" aria-current="page">Review</a>
+        <a href="/about/">About</a>
+        <a href="/files/">Data</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <main id="content" class="prose">
+    <h1>Review queue</h1>
+    <p>This page is only for GitHub logins listed in the reviewer allowlist. The queue includes pending submissions, auto-rejections, non-GitHub and commercial submissions, appeals, and auto-accepted submissions that remain available for review.</p>
+    <p id="auth-status" class="meta">Checking sign-in…</p>
+    <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/review/" hidden>Sign in with GitHub</a></p>
+    <p id="list-status" role="status">Loading…</p>
+    <div id="review-list" class="submission-list"></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+  </footer>
+
+  <script type="module" src="/js/review.js"></script>
+</body>
+</html>

@@ -75,7 +75,8 @@ public sealed class SubmissionService
 
         var existing = await _store.ListAllAsync(cancellationToken);
         var mine = existing.Where(item => item.SubmitterId == principal.UserId).ToList();
-        var openCount = mine.Count(item => item.State is SubmissionStates.Received or SubmissionStates.Pending);
+        var openCount = mine.Count(item =>
+            item.State is SubmissionStates.Received or SubmissionStates.Pending or SubmissionStates.Appealed);
         if (openCount >= _settings.MaxOpen)
         {
             return (StatusCodes.Status429TooManyRequests, new ApiError
@@ -114,6 +115,7 @@ public sealed class SubmissionService
             CreatedAt = now,
             UpdatedAt = now
         };
+        AuditTrail.Record(record, principal.Login, fromState: null, SubmissionStates.Received, "Submission stored.", now);
 
         await _store.SaveAsync(record, etag: null, cancellationToken);
         var stored = await RunChecksAndSaveAsync(record.Id, cancellationToken);
@@ -201,7 +203,8 @@ public sealed class SubmissionService
             return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
         }
 
-        if (stored.Record.State == SubmissionStates.RejectedAuto)
+        if (stored.Record.State is SubmissionStates.RejectedAuto or SubmissionStates.Rejected or SubmissionStates.Appealed
+            or SubmissionStates.Approved)
         {
             return (StatusCodes.Status200OK, stored.Record.ToPublic());
         }
@@ -234,7 +237,10 @@ public sealed class SubmissionService
 
         var all = await _store.ListAllAsync(cancellationToken);
         var items = all
-            .OrderByDescending(item => item.CreatedAt)
+            .Where(item => item.IsWaitingOnReviewer())
+            .OrderByDescending(item => item.State == SubmissionStates.Appealed)
+            .ThenByDescending(item => item.CreatedAt)
+            .Select(ToQueueItem)
             .ToList();
         return (StatusCodes.Status200OK, items);
     }
@@ -256,7 +262,162 @@ public sealed class SubmissionService
             return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
         }
 
-        return (StatusCodes.Status200OK, stored.Record);
+        var audit = stored.Record.Audit.Count > 0
+            ? stored.Record.Audit
+            : (await _store.GetAuditAsync(id, cancellationToken)).ToList();
+        stored.Record.InjectionFlags = InjectionScanner.Scan(stored.Record);
+        return (StatusCodes.Status200OK, new ReviewDetail
+        {
+            Submission = stored.Record,
+            Audit = audit,
+            IsAppeal = stored.Record.State == SubmissionStates.Appealed || stored.Record.Appeal is not null,
+            IsAutoRejection = stored.Record.State == SubmissionStates.RejectedAuto,
+            IsNonGitHub = IsNonGitHub(stored.Record),
+            IsCommercial = stored.Record.ReviewFacts?.CommercialOrProprietary == true
+        });
+    }
+
+    public async Task<(int Status, object Body)> ApproveAsync(
+        HttpRequest request,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var reviewer = RequireReviewer(request);
+        if (reviewer.Error is not null)
+        {
+            return reviewer.Error.Value;
+        }
+
+        return await DecideAsync(
+            id,
+            reviewer.User!.Login,
+            approve: true,
+            reason: "Approved by reviewer. Catalog publishing is batched.",
+            cancellationToken);
+    }
+
+    public async Task<(int Status, object Body)> RejectAsync(
+        HttpRequest request,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var reviewer = RequireReviewer(request);
+        if (reviewer.Error is not null)
+        {
+            return reviewer.Error.Value;
+        }
+
+        ReviewDecisionRequest? payload;
+        try
+        {
+            payload = await JsonSerializer.DeserializeAsync(
+                request.Body,
+                ApiJsonContext.Default.ReviewDecisionRequest,
+                cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = "Request body must be JSON." });
+        }
+
+        var reason = payload?.Reason?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = "A rejection reason is required." });
+        }
+
+        if (reason.Length > FieldLimits.ReviewReason)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError
+            {
+                Error = $"Rejection reason must be at most {FieldLimits.ReviewReason} characters."
+            });
+        }
+
+        return await DecideAsync(id, reviewer.User!.Login, approve: false, reason, cancellationToken);
+    }
+
+    public async Task<(int Status, object Body)> AppealAsync(
+        HttpRequest request,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var principal = ClientPrincipalReader.Read(request, _settings);
+        if (principal is null)
+        {
+            return (StatusCodes.Status401Unauthorized, new ApiError { Error = "Sign in with GitHub to appeal." });
+        }
+
+        AppealRequest? payload;
+        try
+        {
+            payload = await JsonSerializer.DeserializeAsync(request.Body, ApiJsonContext.Default.AppealRequest, cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = "Request body must be JSON." });
+        }
+
+        var text = payload?.Text?.Trim() ?? "";
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = "Appeal text is required." });
+        }
+
+        if (text.Length > FieldLimits.Appeal)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError
+            {
+                Error = $"Appeal text must be at most {FieldLimits.Appeal} characters."
+            });
+        }
+
+        var stored = await _store.GetAsync(id, cancellationToken);
+        if (stored is null || stored.Record.SubmitterId != principal.UserId)
+        {
+            return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
+        }
+
+        if (stored.Record.Appeal is not null)
+        {
+            return (StatusCodes.Status409Conflict, new ApiError { Error = "This submission has already been appealed." });
+        }
+
+        if (!stored.Record.AllowsAppeal())
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "Only a rejected submission can be appealed."
+            });
+        }
+
+        var record = stored.Record;
+        var fromState = record.State;
+        var now = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        record.Appeal = new AppealRecord
+        {
+            Text = text,
+            SubmittedAt = now,
+            SubmitterLogin = principal.Login
+        };
+        record.State = SubmissionStates.Appealed;
+        record.UpdatedAt = now;
+        record.InjectionFlags = InjectionScanner.Scan(record);
+        AuditTrail.Record(record, principal.Login, fromState, record.State, "Submitter appealed the rejection.", now);
+
+        try
+        {
+            await _store.SaveAsync(record, stored.ETag, cancellationToken);
+        }
+        catch (SubmissionConcurrencyException)
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "The submission changed while the appeal was being saved. Reload and try again."
+            });
+        }
+
+        return (StatusCodes.Status200OK, record.ToPublic());
     }
 
     public object Limits() => new
@@ -269,7 +430,9 @@ public sealed class SubmissionService
             url = FieldLimits.Url,
             title = FieldLimits.Title,
             description = FieldLimits.Description,
-            rationale = FieldLimits.Rationale
+            rationale = FieldLimits.Rationale,
+            appeal = FieldLimits.Appeal,
+            reviewReason = FieldLimits.ReviewReason
         }
     };
 
@@ -299,6 +462,7 @@ public sealed class SubmissionService
         }
 
         var record = stored.Record;
+        var fromState = record.State;
         record.UpdatedAt = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
         record.NormalizedRepo = result.NormalizedRepo ?? record.NormalizedRepo;
         record.NugetPackageId = result.NugetPackageId ?? record.NugetPackageId;
@@ -332,6 +496,16 @@ public sealed class SubmissionService
             }
         }
 
+        AuditTrail.RecordIfChanged(
+            record,
+            "system",
+            fromState,
+            result.Completed
+                ? (record.State == SubmissionStates.RejectedAuto
+                    ? "Deterministic checks failed."
+                    : "Deterministic checks passed.")
+                : "Deterministic checks did not finish.");
+
         try
         {
             await _store.SaveAsync(record, stored.ETag, requestAborted);
@@ -357,6 +531,7 @@ public sealed class SubmissionService
         budget.CancelAfter(TimeSpan.FromSeconds(_settings.AiReviewBudgetSeconds));
 
         var record = stored.Record;
+        var fromState = record.State;
         try
         {
             await _aiReviewer.ApplyAsync(record, budget.Token);
@@ -379,6 +554,13 @@ public sealed class SubmissionService
                 DecidedAt = record.UpdatedAt
             };
         }
+
+        record.InjectionFlags = InjectionScanner.Scan(record);
+        AuditTrail.RecordIfChanged(
+            record,
+            "system",
+            fromState,
+            record.Routing?.Reason ?? "AI review finished.");
 
         try
         {
@@ -407,6 +589,141 @@ public sealed class SubmissionService
         }
 
         return (principal, null);
+    }
+
+    private async Task<(int Status, object Body)> DecideAsync(
+        string id,
+        string reviewerLogin,
+        bool approve,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        var stored = await _store.GetAsync(id, cancellationToken);
+        if (stored is null)
+        {
+            return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
+        }
+
+        if (!stored.Record.IsWaitingOnReviewer())
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "This submission is not waiting on a reviewer."
+            });
+        }
+
+        var record = stored.Record;
+        var fromState = record.State;
+        var now = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        record.UpdatedAt = now;
+        if (approve)
+        {
+            record.State = SubmissionStates.Approved;
+            record.CatalogPublishStatus = CatalogPublishStatuses.NotPublished;
+            record.ReviewerRejectionReason = null;
+            record.RejectionReasons = [];
+        }
+        else
+        {
+            record.State = SubmissionStates.Rejected;
+            record.ReviewerRejectionReason = reason;
+            record.RejectionReasons = [reason];
+            record.CatalogPublishStatus = null;
+        }
+
+        AuditTrail.Record(record, reviewerLogin, fromState, record.State, reason, now);
+
+        try
+        {
+            await _store.SaveAsync(record, stored.ETag, cancellationToken);
+        }
+        catch (SubmissionConcurrencyException)
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "The submission changed while the decision was being saved. Reload and try again."
+            });
+        }
+
+        var audit = record.Audit;
+        return (StatusCodes.Status200OK, new ReviewDetail
+        {
+            Submission = record,
+            Audit = audit,
+            IsAppeal = record.Appeal is not null,
+            IsAutoRejection = fromState == SubmissionStates.RejectedAuto,
+            IsNonGitHub = IsNonGitHub(record),
+            IsCommercial = record.ReviewFacts?.CommercialOrProprietary == true
+        });
+    }
+
+    private static ReviewQueueItem ToQueueItem(SubmissionRecord record)
+    {
+        var reasons = new List<string>();
+        var isAppeal = record.State == SubmissionStates.Appealed;
+        var isAuto = record.State == SubmissionStates.RejectedAuto;
+        var isNonGitHub = IsNonGitHub(record);
+        var isCommercial = record.ReviewFacts?.CommercialOrProprietary == true;
+        if (isAppeal)
+        {
+            reasons.Add("Appeal");
+        }
+
+        if (isAuto)
+        {
+            reasons.Add("Auto-rejection");
+        }
+
+        if (record.State == SubmissionStates.Pending)
+        {
+            reasons.Add("Pending");
+        }
+
+        if (record.State == SubmissionStates.Accepted)
+        {
+            reasons.Add(string.Equals(record.CatalogPublishStatus, CatalogPublishStatuses.Published, StringComparison.OrdinalIgnoreCase)
+                ? "Auto-accepted and published, still available for review"
+                : "Auto-accepted, still available for review");
+        }
+
+        if (isNonGitHub)
+        {
+            reasons.Add("Non-GitHub");
+        }
+
+        if (isCommercial)
+        {
+            reasons.Add("Commercial or proprietary");
+        }
+
+        return new ReviewQueueItem
+        {
+            Id = record.Id,
+            SubmitterLogin = record.SubmitterLogin,
+            ProposedTitle = record.ProposedTitle,
+            ProjectUrl = record.ProjectUrl,
+            NugetUrl = record.NugetUrl,
+            ProposedCategoryId = record.ProposedCategoryId,
+            State = record.State,
+            CreatedAt = record.CreatedAt,
+            UpdatedAt = record.UpdatedAt,
+            IsAppeal = isAppeal,
+            IsAutoRejection = isAuto,
+            IsNonGitHub = isNonGitHub,
+            IsCommercial = isCommercial,
+            QueueReasons = reasons
+        };
+    }
+
+    private static bool IsNonGitHub(SubmissionRecord record)
+    {
+        if (record.ReviewFacts is not null)
+        {
+            return !record.ReviewFacts.IsGitHub;
+        }
+
+        return string.IsNullOrWhiteSpace(record.ProjectUrl) ||
+               UrlNormalizer.TryParseGitHub(record.ProjectUrl) is null;
     }
 
     private List<string> Validate(CreateSubmissionRequest? payload)
