@@ -1,13 +1,16 @@
 import { apiFetch, getSignedInUser } from "./auth.js";
 import { CATALOG_TAGS, canonicalizeTag } from "./catalog-tags.js";
-import { readChipSelector, renderChipSelector } from "./chip-select.js";
+import { filterChipSelector, readChipSelector, renderChipSelector } from "./chip-select.js";
 
 const authStatus = document.querySelector("#auth-status");
 const signIn = document.querySelector("#sign-in");
 const editStatus = document.querySelector("#edit-status");
 const form = document.querySelector("#edit-form");
 const categoryList = document.querySelector("#category-list");
+const categoryFilter = document.querySelector("#category-filter");
+const selectedCategories = document.querySelector("#selected-categories");
 const tagList = document.querySelector("#commercial-tags");
+const markDelete = document.querySelector("#mark-delete");
 const result = document.querySelector("#form-result");
 const auditTrail = document.querySelector("#audit-trail");
 const saveButton = document.querySelector("#save-button");
@@ -37,7 +40,10 @@ function showResult(message, reasons = []) {
   }
 }
 
+let categoryNames = new Map();
+
 function renderCategories(categories, selected) {
+  categoryNames = new Map(categories.map((category) => [category.id, category.name]));
   renderChipSelector(
     categoryList,
     categories.map((category) => ({
@@ -47,6 +53,26 @@ function renderCategories(categories, selected) {
     })),
     selected ?? []
   );
+  categoryList.classList.add("is-scrollable");
+  applyCategoryFilter();
+}
+
+function applyCategoryFilter() {
+  filterChipSelector(categoryList, categoryFilter.value);
+  const selected = readChipSelector(categoryList).map((id) => categoryNames.get(id) || id);
+  selectedCategories.textContent = selected.length
+    ? `Selected: ${selected.join(", ")}`
+    : "Selected: none";
+}
+
+function pendingEditStatus(pendingEdit) {
+  if (pendingEdit?.delete) {
+    return "A pending deletion is stored. Saving without the deletion mark undoes it. Other field changes stay pending until publish.";
+  }
+  if (pendingEdit) {
+    return "A pending edit is already stored. Saving updates that pending edit.";
+  }
+  return "";
 }
 
 function renderTags(selected) {
@@ -120,12 +146,11 @@ async function init() {
   document.querySelector("#description").value = entry.description || "";
   document.querySelector("#url").value = entry.url || "";
   document.querySelector("#listing-status").value = entry.listingStatus || "listed";
+  markDelete.checked = Boolean(entry.delete || entry.pendingEdit?.delete);
   renderCategories(categories, entry.categoryIds);
   renderTags(entry.tags ?? []);
   renderAudit(entry.pendingEdit);
-  editStatus.textContent = entry.pendingEdit
-    ? "A pending edit is already stored. Saving updates that pending edit."
-    : "";
+  editStatus.textContent = pendingEditStatus(entry.pendingEdit);
   form.hidden = false;
 }
 
@@ -147,19 +172,33 @@ form.addEventListener("submit", async (event) => {
       url: document.querySelector("#url").value.trim(),
       listingStatus: document.querySelector("#listing-status").value,
       categoryIds,
-      tags: readChipSelector(tagList)
+      tags: readChipSelector(tagList),
+      delete: markDelete.checked
     })
   });
   const body = await response.json().catch(() => ({}));
   if (response.ok) {
-    showResult("The pending edit was saved. The weekly publish job will apply it to the catalog.");
+    showResult(markDelete.checked
+      ? "The pending deletion was saved. The weekly publish job will remove this entry from the catalog."
+      : "The pending edit was saved. The weekly publish job will apply it to the catalog.");
     renderAudit(body.pendingEdit);
+    editStatus.textContent = pendingEditStatus(body.pendingEdit);
     saveButton.disabled = false;
     return;
   }
 
   showResult(body.error || "Could not save the catalog edit.", body.reasons ?? []);
   saveButton.disabled = false;
+});
+
+categoryFilter.addEventListener("input", applyCategoryFilter);
+categoryFilter.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+  }
+});
+categoryList.addEventListener("click", () => {
+  applyCategoryFilter();
 });
 
 init().catch((error) => {

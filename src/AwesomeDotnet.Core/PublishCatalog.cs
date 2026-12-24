@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace AwesomeDotnet.Core;
@@ -32,6 +33,10 @@ public static partial class PublishCatalog
         }
 
         var projects = LoadProjects(catalogPath);
+        var pendingDeleteIds = pendingEdits
+            .Where(item => item.Record.Delete)
+            .Select(item => item.Record.ProjectId)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
         var edited = ApplyPendingEdits(projects, pendingEdits.Select(item => item.Record).ToList());
         var added = 0;
         foreach (var stored in pending)
@@ -48,9 +53,21 @@ public static partial class PublishCatalog
             Console.WriteLine($"Queued catalog record {project.Id} from submission {stored.Record.Id}.");
         }
 
+        var remainingIds = projects.Select(project => project.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var removedIds = pendingDeleteIds.Where(id => !remainingIds.Contains(id)).ToList();
+        var pruned = removedIds.Count > 0 && PruneDeletedProjectReferences(catalogPath, removedIds);
+
         if (added == 0 && edited == 0)
         {
-            Console.WriteLine("Approved submissions and pending edits are already reflected in data/projects.json.");
+            if (pruned)
+            {
+                Console.WriteLine("Removed leftover references for catalog entries already deleted.");
+            }
+            else
+            {
+                Console.WriteLine("Approved submissions and pending edits are already reflected in data/projects.json.");
+            }
+
             return 0;
         }
 
@@ -74,6 +91,21 @@ public static partial class PublishCatalog
         var applied = 0;
         foreach (var edit in edits)
         {
+            if (edit.Delete)
+            {
+                if (!byId.TryGetValue(edit.ProjectId, out var doomed))
+                {
+                    Console.WriteLine($"Skipping catalog deletion {edit.Id}: project {edit.ProjectId} is not in the catalog.");
+                    continue;
+                }
+
+                projects.Remove(doomed);
+                byId.Remove(edit.ProjectId);
+                applied++;
+                Console.WriteLine($"Queued catalog deletion for {doomed.Id}.");
+                continue;
+            }
+
             if (!byId.TryGetValue(edit.ProjectId, out var project))
             {
                 Console.WriteLine($"Skipping catalog edit {edit.Id}: project {edit.ProjectId} is not in the catalog.");
@@ -184,7 +216,15 @@ public static partial class PublishCatalog
         foreach (var stored in pending)
         {
             var edit = stored.Record;
-            if (!byId.TryGetValue(edit.ProjectId, out var project) || !ListingMatches(project, edit))
+            if (edit.Delete)
+            {
+                if (byId.ContainsKey(edit.ProjectId))
+                {
+                    Console.WriteLine($"Skipping catalog deletion {edit.Id}: catalog record is still present.");
+                    continue;
+                }
+            }
+            else if (!byId.TryGetValue(edit.ProjectId, out var project) || !ListingMatches(project, edit))
             {
                 Console.WriteLine($"Skipping catalog edit {edit.Id}: catalog record does not yet match the pending edit.");
                 continue;
@@ -199,7 +239,9 @@ public static partial class PublishCatalog
             {
                 Who = "github-actions",
                 When = now,
-                Reason = "Applied to data/projects.json by the batch publish workflow.",
+                Reason = edit.Delete
+                    ? "Removed from data/projects.json by the batch publish workflow."
+                    : "Applied to data/projects.json by the batch publish workflow.",
                 Changes = []
             });
             await editStore.SaveAsync(edit, stored.ETag, cancellationToken);
@@ -207,6 +249,116 @@ public static partial class PublishCatalog
         }
 
         Console.WriteLine($"Marked {marked} catalog edit{(marked == 1 ? "" : "s")} applied.");
+    }
+
+    internal static bool PruneDeletedProjectReferences(string catalogPath, IReadOnlyCollection<string> deletedIds)
+    {
+        if (deletedIds.Count == 0)
+        {
+            return false;
+        }
+
+        var dataDirectory = Path.GetDirectoryName(Path.GetFullPath(catalogPath));
+        if (string.IsNullOrWhiteSpace(dataDirectory))
+        {
+            return false;
+        }
+
+        var deleted = deletedIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var changed = false;
+        changed |= PruneHistory(dataDirectory, deleted);
+        changed |= PruneValidationReport(dataDirectory, deleted);
+        changed |= PruneSourceOverrides(dataDirectory, deleted);
+        return changed;
+    }
+
+    private static bool PruneHistory(string dataDirectory, HashSet<string> deleted)
+    {
+        var path = Path.Combine(dataDirectory, "status-history.json");
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        var history = JsonSerializer.Deserialize(File.ReadAllText(path), RecheckJsonContext.Default.ListStatusHistoryRecord) ?? [];
+        var kept = history.Where(row => !deleted.Contains(row.ProjectId)).ToList();
+        if (kept.Count == history.Count)
+        {
+            return false;
+        }
+
+        WriteJson(path, JsonSerializer.Serialize(kept, RecheckJsonContext.Default.ListStatusHistoryRecord));
+        Console.WriteLine($"Removed {history.Count - kept.Count} status-history row{(history.Count - kept.Count == 1 ? "" : "s")} for deleted catalog entries.");
+        return true;
+    }
+
+    private static bool PruneValidationReport(string dataDirectory, HashSet<string> deleted)
+    {
+        var path = Path.Combine(dataDirectory, "validation-report.json");
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        var report = JsonSerializer.Deserialize(File.ReadAllText(path), RecheckJsonContext.Default.ValidationReport);
+        if (report is null)
+        {
+            return false;
+        }
+
+        var problems = report.Problems.Count;
+        var nonGitHub = report.NonGitHub.Count;
+        report.Problems = report.Problems.Where(item => !deleted.Contains(item.ProjectId)).ToList();
+        report.NonGitHub = report.NonGitHub.Where(item => !deleted.Contains(item.ProjectId)).ToList();
+        if (report.Problems.Count == problems && report.NonGitHub.Count == nonGitHub)
+        {
+            return false;
+        }
+
+        WriteJson(path, JsonSerializer.Serialize(report, RecheckJsonContext.Default.ValidationReport));
+        Console.WriteLine("Removed validation-report rows for deleted catalog entries.");
+        return true;
+    }
+
+    private static bool PruneSourceOverrides(string dataDirectory, HashSet<string> deleted)
+    {
+        var path = Path.Combine(dataDirectory, "source-overrides.json");
+        if (!File.Exists(path))
+        {
+            return false;
+        }
+
+        var parsed = JsonNode.Parse(File.ReadAllText(path)) as JsonArray;
+        if (parsed is null)
+        {
+            return false;
+        }
+
+        var kept = new JsonArray();
+        foreach (var item in parsed)
+        {
+            var projectId = item?["projectId"]?.GetValue<string>();
+            if (string.IsNullOrWhiteSpace(projectId) || !deleted.Contains(projectId))
+            {
+                kept.Add(item?.DeepClone());
+            }
+        }
+
+        if (kept.Count == parsed.Count)
+        {
+            return false;
+        }
+
+        WriteJson(path, kept.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine("Removed source-overrides rows for deleted catalog entries.");
+        return true;
+    }
+
+    private static void WriteJson(string path, string json)
+    {
+        var temp = path + ".tmp";
+        File.WriteAllText(temp, json + Environment.NewLine);
+        File.Move(temp, path, overwrite: true);
     }
 
     private static bool ListingMatches(ProjectRecord project, CatalogEditRecord edit) =>

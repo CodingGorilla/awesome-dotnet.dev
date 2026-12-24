@@ -59,6 +59,36 @@ public sealed class CatalogEditApplyTests
     }
 
     [Fact]
+    public void ApplyPendingEdits_RemovesEntriesMarkedForDeletion()
+    {
+        var keep = SampleProject("keep");
+        var drop = SampleProject("drop");
+        var projects = new List<ProjectRecord> { keep, drop };
+
+        var applied = PublishCatalog.ApplyPendingEdits(projects,
+        [
+            new CatalogEditRecord
+            {
+                Id = "edit-delete",
+                ProjectId = "drop",
+                Name = "Renamed drop",
+                Description = "Changed description",
+                CategoryIds = ["testing"],
+                Url = "https://example.com/drop",
+                ListingStatus = ListingStatus.Dead,
+                Delete = true,
+                EditedBy = "Mark",
+                CreatedAt = "2026-12-24T00:00:00Z",
+                UpdatedAt = "2026-12-24T00:00:00Z"
+            }
+        ]);
+
+        Assert.Equal(1, applied);
+        Assert.Equal(["keep"], projects.Select(project => project.Id).ToArray());
+        Assert.Equal("keep", projects[0].Name);
+    }
+
+    [Fact]
     public void ListingFields_Restore_KeepsEditedListingValues()
     {
         var project = new ProjectRecord
@@ -88,4 +118,17 @@ public sealed class CatalogEditApplyTests
         Assert.Equal(ListingStatus.Dead, project.Status);
         Assert.Equal(3, project.Health.ConsecutiveFailures);
     }
+
+    private static ProjectRecord SampleProject(string id) => new()
+    {
+        Id = id,
+        Name = id,
+        Url = $"https://example.com/{id}",
+        OriginalUrl = $"https://example.com/{id}",
+        Description = $"{id} description",
+        CategoryIds = ["api"],
+        Status = ListingStatus.Listed,
+        Maintenance = MaintenanceStatus.Unknown,
+        Health = new HealthEvidence()
+    };
 }

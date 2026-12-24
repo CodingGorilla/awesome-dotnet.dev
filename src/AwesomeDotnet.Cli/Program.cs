@@ -18,7 +18,7 @@ return command switch
 static void PrintUsage()
 {
     Console.WriteLine("Usage: awesome-dotnet apply|mark-published|recheck");
-    Console.WriteLine("  apply           Add approved submissions and apply pending catalog edits to data/projects.json.");
+    Console.WriteLine("  apply           Add approved submissions, apply pending catalog edits, and remove entries marked for deletion.");
     Console.WriteLine("  mark-published  Mark those submissions published and catalog edits applied after the catalog commit.");
     Console.WriteLine("  recheck         Recheck every existing project in data/projects.json in place.");
 }

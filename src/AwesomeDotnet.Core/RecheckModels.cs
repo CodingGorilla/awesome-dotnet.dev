@@ -83,4 +83,5 @@ public sealed class ProjectSnapshot
     DefaultIgnoreCondition = JsonIgnoreCondition.Never)]
 [JsonSerializable(typeof(List<ProjectRecord>))]
 [JsonSerializable(typeof(List<StatusHistoryRecord>))]
+[JsonSerializable(typeof(ValidationReport))]
 internal partial class RecheckJsonContext : JsonSerializerContext;

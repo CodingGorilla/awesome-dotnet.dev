@@ -55,6 +55,15 @@ export function readChipSelector(container) {
     .filter(Boolean);
 }
 
+export function filterChipSelector(container, query) {
+  const needle = String(query ?? "").trim().toLowerCase();
+  for (const button of container.querySelectorAll("button.choice-chip")) {
+    const selected = button.getAttribute("aria-pressed") === "true";
+    const matches = !needle || (button.textContent ?? "").toLowerCase().includes(needle);
+    button.hidden = !(matches || selected);
+  }
+}
+
 export function syncChipSelector(container, { max = MAX_SELECTIONS, disabled = false } = {}) {
   const selectedCount = readChipSelector(container).length;
   for (const button of container.querySelectorAll("button.choice-chip")) {

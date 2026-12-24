@@ -335,7 +335,8 @@ public sealed class ProblemReportService
             CategoryIds = payload.CategoryIds!.Select(id => id.Trim()).Where(id => id.Length > 0).Distinct(StringComparer.Ordinal).ToList(),
             Tags = payload.Tags is null ? [.. current.Tags] : selectedTags,
             Url = payload.Url!.Trim(),
-            ListingStatus = payload.ListingStatus!.Trim()
+            ListingStatus = payload.ListingStatus!.Trim(),
+            Delete = payload.Delete
         };
 
         var changes = Diff(current, next);
@@ -357,6 +358,7 @@ public sealed class ProblemReportService
             record.Tags = next.Tags;
             record.Url = next.Url;
             record.ListingStatus = next.ListingStatus;
+            record.Delete = next.Delete;
             record.EditedBy = reviewer.User!.Login;
             record.UpdatedAt = now;
         }
@@ -373,6 +375,7 @@ public sealed class ProblemReportService
                 Tags = next.Tags,
                 Url = next.Url,
                 ListingStatus = next.ListingStatus,
+                Delete = next.Delete,
                 Previous = published,
                 EditedBy = reviewer.User!.Login,
                 CreatedAt = now,
@@ -386,7 +389,13 @@ public sealed class ProblemReportService
         {
             Who = reviewer.User.Login,
             When = now,
-            Reason = "Reviewer saved a pending catalog edit. The listing changes on the next publish run.",
+            Reason = next.Delete
+                ? current.Delete
+                    ? "Reviewer saved a pending catalog edit. The entry remains marked for deletion on the next publish run."
+                    : "Reviewer marked the catalog entry for deletion. The weekly publish job will remove it from the catalog."
+                : current.Delete
+                    ? "Reviewer cleared the pending deletion mark. The listing changes on the next publish run."
+                    : "Reviewer saved a pending catalog edit. The listing changes on the next publish run.",
             Changes = changes
         });
 
@@ -439,6 +448,7 @@ public sealed class ProblemReportService
             Tags = current.Tags,
             Url = current.Url,
             ListingStatus = current.ListingStatus,
+            Delete = current.Delete,
             PublishedName = published.Name,
             PublishedDescription = published.Description,
             PublishedCategoryIds = published.CategoryIds,
@@ -557,7 +567,8 @@ public sealed class ProblemReportService
         CategoryIds = [.. project.CategoryIds],
         Tags = [.. project.Tags],
         Url = project.Url ?? "",
-        ListingStatus = string.IsNullOrWhiteSpace(project.Status) ? ListingStatuses.Listed : project.Status
+        ListingStatus = string.IsNullOrWhiteSpace(project.Status) ? ListingStatuses.Listed : project.Status,
+        Delete = false
     };
 
     private static CatalogEditSnapshot SnapshotFromEdit(CatalogEditRecord edit, IReadOnlyList<string> publishedTags) => new()
@@ -567,7 +578,8 @@ public sealed class ProblemReportService
         CategoryIds = [.. edit.CategoryIds],
         Tags = edit.Tags is null ? [.. publishedTags] : [.. edit.Tags],
         Url = edit.Url,
-        ListingStatus = edit.ListingStatus
+        ListingStatus = edit.ListingStatus,
+        Delete = edit.Delete
     };
 
     private static List<CatalogEditChange> Diff(CatalogEditSnapshot from, CatalogEditSnapshot to)
@@ -581,6 +593,7 @@ public sealed class ProblemReportService
         var toCategories = string.Join(",", to.CategoryIds);
         AddChange(changes, "categoryIds", fromCategories, toCategories);
         AddChange(changes, "tags", string.Join(",", from.Tags), string.Join(",", to.Tags));
+        AddChange(changes, "delete", from.Delete ? "true" : "false", to.Delete ? "true" : "false");
         return changes;
     }
 
