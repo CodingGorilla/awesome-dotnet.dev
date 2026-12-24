@@ -170,13 +170,7 @@ function renderResults(matches) {
 
     const badges = document.createElement("div");
     badges.className = "badges";
-    badges.appendChild(badge(maintenanceLabel(doc.maintenance), `maintenance-${doc.maintenance}`));
-    if (doc.archived || doc.status === "archived") {
-      badges.appendChild(badge("Archived", "status-archived"));
-    }
-    if (doc.status === "dead") {
-      badges.appendChild(badge("Dead", "status-dead"));
-    }
+    badges.appendChild(catalogBadge(doc));
     header.appendChild(badges);
     article.appendChild(header);
 
@@ -204,6 +198,16 @@ function renderResults(matches) {
 
     els.results.appendChild(article);
   }
+}
+
+function catalogBadge(doc) {
+  if (doc.status === "dead") {
+    return badge("Dead", "status-dead");
+  }
+  if (doc.archived || doc.status === "archived") {
+    return badge("Archived", "status-archived");
+  }
+  return badge(maintenanceLabel(doc.maintenance), `maintenance-${doc.maintenance}`);
 }
 
 function badge(label, className) {
