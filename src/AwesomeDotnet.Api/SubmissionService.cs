@@ -33,6 +33,11 @@ public sealed class SubmissionService
             return (StatusCodes.Status401Unauthorized, new ApiError { Error = "Sign in with GitHub to submit a project." });
         }
 
+        if (_settings.IsDeniedSubmitter(principal.Login))
+        {
+            return (StatusCodes.Status403Forbidden, new ApiError { Error = "This GitHub account is not allowed to submit." });
+        }
+
         CreateSubmissionRequest? payload;
         try
         {
@@ -47,6 +52,16 @@ public sealed class SubmissionService
         if (validation.Count > 0)
         {
             return (StatusCodes.Status400BadRequest, new ApiError { Error = "Submission is invalid.", Reasons = validation });
+        }
+
+        var deniedUrlReasons = DeniedUrlReasons(payload);
+        if (deniedUrlReasons.Count > 0)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError
+            {
+                Error = "Submission is not allowed.",
+                Reasons = deniedUrlReasons
+            });
         }
 
         var account = await _checker.GetGitHubAccountCreatedAtAsync(principal.Login, cancellationToken);
@@ -724,6 +739,22 @@ public sealed class SubmissionService
 
         return string.IsNullOrWhiteSpace(record.ProjectUrl) ||
                UrlNormalizer.TryParseGitHub(record.ProjectUrl) is null;
+    }
+
+    private List<string> DeniedUrlReasons(CreateSubmissionRequest? payload)
+    {
+        var reasons = new List<string>();
+        if (_settings.IsDeniedUrl(payload?.ProjectUrl))
+        {
+            reasons.Add("This project URL is not allowed.");
+        }
+
+        if (_settings.IsDeniedUrl(payload?.NugetUrl))
+        {
+            reasons.Add("This NuGet URL is not allowed.");
+        }
+
+        return reasons;
     }
 
     private List<string> Validate(CreateSubmissionRequest? payload)

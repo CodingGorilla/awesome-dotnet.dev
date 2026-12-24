@@ -41,6 +41,8 @@ public sealed class DeterministicChecker
 
         try
         {
+            AddDeniedUrlCheck(checks, "project", submission.ProjectUrl);
+
             if (!string.IsNullOrWhiteSpace(submission.ProjectUrl))
             {
                 var projectFetch = await ResolveHttpsAsync(submission.ProjectUrl, cancellationToken);
@@ -56,6 +58,7 @@ public sealed class DeterministicChecker
                     urlKeys.Add(UrlNormalizer.CanonicalUrlKey(submission.ProjectUrl));
                     normalizedRepo ??= UrlNormalizer.NormalizeRepo(projectFetch.FinalUrl)
                         ?? UrlNormalizer.NormalizeRepo(submission.ProjectUrl);
+                    AddDeniedUrlCheck(checks, "project", projectFetch.FinalUrl);
                 }
 
                 var github = UrlNormalizer.TryParseGitHub(projectFetch.FinalUrl ?? submission.ProjectUrl)
@@ -83,6 +86,8 @@ public sealed class DeterministicChecker
                 }
             }
 
+            AddDeniedUrlCheck(checks, "nuget", submission.NugetUrl);
+
             if (!string.IsNullOrWhiteSpace(submission.NugetUrl))
             {
                 var nugetFetch = await ResolveHttpsAsync(submission.NugetUrl, cancellationToken);
@@ -96,6 +101,7 @@ public sealed class DeterministicChecker
                 {
                     urlKeys.Add(UrlNormalizer.CanonicalUrlKey(nugetFetch.FinalUrl));
                     urlKeys.Add(UrlNormalizer.CanonicalUrlKey(submission.NugetUrl));
+                    AddDeniedUrlCheck(checks, "nuget", nugetFetch.FinalUrl);
                 }
 
                 nugetPackageId = UrlNormalizer.TryParseNugetPackageId(nugetFetch.FinalUrl ?? submission.NugetUrl)
@@ -482,6 +488,26 @@ public sealed class DeterministicChecker
             NormalizedRepo = normalizedRepo,
             NugetPackageId = nugetPackageId
         };
+
+    private void AddDeniedUrlCheck(List<CheckResult> checks, string target, string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url) || !_settings.IsDeniedUrl(url))
+        {
+            return;
+        }
+
+        if (checks.Any(check => check.Id == "denied-url" && check.Target == target))
+        {
+            return;
+        }
+
+        checks.Add(Fail(
+            "denied-url",
+            target,
+            target == "nuget"
+                ? "This NuGet URL is not allowed."
+                : "This project URL is not allowed."));
+    }
 
     private static CheckResult Pass(string id, string target, string reason) => new()
     {

@@ -33,6 +33,8 @@ public sealed class SubmissionSettings
     public int AiReadmeMaxChars { get; init; } = DefaultReadmeMaxChars;
     public int AiStabilityMinScore { get; init; } = DefaultStabilityMinScore;
     public IReadOnlyList<string> ReviewerGitHubLogins { get; init; } = [];
+    public IReadOnlyList<string> DeniedGitHubLogins { get; init; } = [];
+    public IReadOnlyList<string> DeniedUrls { get; init; } = [];
 
     public bool HasFoundryConfiguration =>
         !string.IsNullOrWhiteSpace(FoundryEndpoint) &&
@@ -64,6 +66,12 @@ public sealed class SubmissionSettings
 
     public bool IsReviewer(string login) =>
         ReviewerGitHubLogins.Any(item => item.Equals(login, StringComparison.OrdinalIgnoreCase));
+
+    public bool IsDeniedSubmitter(string login) =>
+        SubmissionDenyList.IsDeniedLogin(login, DeniedGitHubLogins);
+
+    public bool IsDeniedUrl(string? url) =>
+        SubmissionDenyList.MatchesAny(url, DeniedUrls);
 
     public static SubmissionSettings FromEnvironment()
     {
@@ -98,7 +106,9 @@ public sealed class SubmissionSettings
             AiReviewShadowMode = ReadBool("AI_REVIEW_SHADOW_MODE", true),
             AiReadmeMaxChars = ReadPositiveInt("AI_README_MAX_CHARS", DefaultReadmeMaxChars),
             AiStabilityMinScore = ReadNonNegativeInt("AI_STABILITY_MIN_SCORE", DefaultStabilityMinScore),
-            ReviewerGitHubLogins = ReadList("REVIEWER_GITHUB_LOGINS")
+            ReviewerGitHubLogins = ReadList("REVIEWER_GITHUB_LOGINS"),
+            DeniedGitHubLogins = ReadList("SUBMISSION_DENIED_GITHUB_LOGINS"),
+            DeniedUrls = ReadList("SUBMISSION_DENIED_URLS")
         };
     }
 
