@@ -27,7 +27,7 @@ jobs:
         env:
           SUBMISSIONS_STORAGE_CONNECTION_STRING: ${{ secrets.SUBMISSIONS_STORAGE_CONNECTION_STRING }}
           SUBMISSIONS_CONTAINER_NAME: ${{ vars.SUBMISSIONS_CONTAINER_NAME }}
-        run: dotnet run --project src/AwesomeDotnet.Publisher --configuration Release -- apply
+        run: dotnet run --project src/AwesomeDotnet.Cli --configuration Release -- apply
 
       - name: Commit catalog changes
         id: commit
@@ -55,4 +55,4 @@ jobs:
         env:
           SUBMISSIONS_STORAGE_CONNECTION_STRING: ${{ secrets.SUBMISSIONS_STORAGE_CONNECTION_STRING }}
           SUBMISSIONS_CONTAINER_NAME: ${{ vars.SUBMISSIONS_CONTAINER_NAME }}
-        run: dotnet run --project src/AwesomeDotnet.Publisher --configuration Release -- mark-published
+        run: dotnet run --project src/AwesomeDotnet.Cli --configuration Release -- mark-published

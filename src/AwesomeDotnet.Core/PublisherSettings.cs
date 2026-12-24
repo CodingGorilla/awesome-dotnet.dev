@@ -1,4 +1,4 @@
-namespace AwesomeDotnet.Publisher;
+namespace AwesomeDotnet.Core;
 
 public sealed class PublisherSettings
 {

@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace AwesomeDotnet.Publisher;
+namespace AwesomeDotnet.Core;
 
 public sealed class SubmissionRecord
 {
@@ -48,43 +48,6 @@ public sealed class StoredSubmission
 {
     public required SubmissionRecord Record { get; set; }
     public string? ETag { get; set; }
-}
-
-public sealed class ProjectRecord
-{
-    public required string Id { get; set; }
-    public required string Name { get; set; }
-    public required string Url { get; set; }
-    public required string OriginalUrl { get; set; }
-    public string? NormalizedRepo { get; set; }
-    public required string Description { get; set; }
-    public List<string> CategoryIds { get; set; } = [];
-    public List<string> Tags { get; set; } = [];
-    public string Source { get; set; } = "quozd-snapshot";
-    public int SourceLine { get; set; }
-    public List<int> SourceLines { get; set; } = [];
-    public string Status { get; set; } = "listed";
-    public string Maintenance { get; set; } = "unknown";
-    public HealthEvidence Health { get; set; } = new();
-    public string? AddedAt { get; set; }
-    public string? ListedBy { get; set; }
-}
-
-public sealed class HealthEvidence
-{
-    public string? LastCheckedAt { get; set; }
-    public int? HttpStatus { get; set; }
-    public bool? RepoArchived { get; set; }
-    public string? LastCommitAt { get; set; }
-    public string? LastIssueOrPrActivityAt { get; set; }
-    public string? LastReleaseAt { get; set; }
-    public string? License { get; set; }
-    public int ConsecutiveFailures { get; set; }
-    public string? SignalUsed { get; set; }
-    public string? SignalDate { get; set; }
-    public string? ResolvedUrl { get; set; }
-    public string? ResolvedRepo { get; set; }
-    public string? Notes { get; set; }
 }
 
 [JsonSourceGenerationOptions(

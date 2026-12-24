@@ -2,13 +2,12 @@
   <Folder Name="/src/">
     <Project Path="src/AwesomeDotnet.SiteBuilder/AwesomeDotnet.SiteBuilder.csproj" />
     <Project Path="src/AwesomeDotnet.Api/AwesomeDotnet.Api.csproj" />
-    <Project Path="src/AwesomeDotnet.Publisher/AwesomeDotnet.Publisher.csproj" />
-    <Project Path="src/AwesomeDotnet.CatalogChecks/AwesomeDotnet.CatalogChecks.csproj" />
-    <Project Path="src/AwesomeDotnet.Rechecker/AwesomeDotnet.Rechecker.csproj" />
+    <Project Path="src/AwesomeDotnet.Core/AwesomeDotnet.Core.csproj" />
+    <Project Path="src/AwesomeDotnet.Cli/AwesomeDotnet.Cli.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AwesomeDotnet.SiteBuilder.Tests/AwesomeDotnet.SiteBuilder.Tests.csproj" />
     <Project Path="tests/AwesomeDotnet.Api.Tests/AwesomeDotnet.Api.Tests.csproj" />
-    <Project Path="tests/AwesomeDotnet.CatalogChecks.Tests/AwesomeDotnet.CatalogChecks.Tests.csproj" />
+    <Project Path="tests/AwesomeDotnet.Core.Tests/AwesomeDotnet.Core.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,7 +1,6 @@
 using System.Text.Json.Serialization;
-using AwesomeDotnet.CatalogChecks;
 
-namespace AwesomeDotnet.Rechecker;
+namespace AwesomeDotnet.Core;
 
 public sealed class StatusHistoryRecord
 {
