@@ -4,6 +4,7 @@
     <Project Path="src/AwesomeDotnet.Api/AwesomeDotnet.Api.csproj" />
     <Project Path="src/AwesomeDotnet.Publisher/AwesomeDotnet.Publisher.csproj" />
     <Project Path="src/AwesomeDotnet.CatalogChecks/AwesomeDotnet.CatalogChecks.csproj" />
+    <Project Path="src/AwesomeDotnet.Rechecker/AwesomeDotnet.Rechecker.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AwesomeDotnet.SiteBuilder.Tests/AwesomeDotnet.SiteBuilder.Tests.csproj" />

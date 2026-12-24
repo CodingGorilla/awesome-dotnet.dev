@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>AwesomeDotnet.Rechecker</RootNamespace>
+    <AssemblyName>AwesomeDotnet.Rechecker</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AwesomeDotnet.CatalogChecks\AwesomeDotnet.CatalogChecks.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -162,6 +162,10 @@ The schedule is Monday 06:00 UTC, which is Monday 12:00 AM US Central during CST
 
 The web app does not receive a GitHub write token. The workflow uses the repository `GITHUB_TOKEN` with `contents: write` and `actions: write`. `actions: write` is only used to start the Site workflow after a catalog commit is pushed. The Site workflow accepts `workflow_dispatch` for that handoff and still deploys only from `main`.
 
+### Catalog recheck
+
+The **Recheck catalog** workflow rechecks every existing project in `data/projects.json` in place. It refreshes maintenance and archived status, records listing-status changes in `data/status-history.json`, and never adds or removes catalog entries. It runs on Monday 09:00 UTC and can also be started by hand from the Actions tab. After a catalog commit it starts **Site** the same way the publish workflow does. The workflow uses the repository `GITHUB_TOKEN` with `contents: write` and `actions: write`.
+
 Add this repository secret before the first publish run:
 
 | Secret or variable | Required | Notes |
