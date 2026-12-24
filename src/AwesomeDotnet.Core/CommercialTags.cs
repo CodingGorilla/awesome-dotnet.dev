@@ -7,52 +7,64 @@ public static class CommercialTags
     public const string Free = "Free";
     public const string FreeForOss = "Free for OSS";
     public const string FreeForNonCommercial = "Free for non-commercial use";
+    public const string FreeLiteVersion = "Free Lite version";
+    public const string FreeTrialAvailable = "Free trial available";
+    public const int MaxSelected = 5;
 
     public static readonly string[] All =
     [
         Commercial,
-        Proprietary,
+        "Connects to Proprietary Service",
         Free,
+        "Free Edition",
+        "Free for Individuals and Small Businesses",
+        FreeForNonCommercial,
         FreeForOss,
-        FreeForNonCommercial
+        "Free for Public/OSS",
+        "Free for single-deployment/non-SaaS",
+        FreeLiteVersion,
+        "Free Tier",
+        FreeTrialAvailable,
+        "Free version available",
+        Proprietary,
+        "Source Available"
     ];
 
-    public static bool IsStandard(string? tag) =>
+    public static bool IsAllowed(string? tag) =>
         !string.IsNullOrWhiteSpace(tag) && All.Contains(tag, StringComparer.Ordinal);
 
-    public static List<string> Merge(IEnumerable<string>? existing, IEnumerable<string>? selectedStandard)
-    {
-        var selected = (selectedStandard ?? [])
-            .Where(IsStandard)
-            .ToHashSet(StringComparer.Ordinal);
-        var result = new List<string>();
+    public static bool IsStandard(string? tag) => IsAllowed(tag);
 
-        foreach (var tag in existing ?? [])
+    public static string Canonicalize(string tag) => tag switch
+    {
+        "Free Lite versions" => FreeLiteVersion,
+        "Free Trial available" => FreeTrialAvailable,
+        _ => tag
+    };
+
+    public static List<string> Merge(IEnumerable<string>? existing, IEnumerable<string>? selected)
+    {
+        _ = existing;
+        return Normalize(selected);
+    }
+
+    public static List<string> Normalize(IEnumerable<string>? selected)
+    {
+        var result = new List<string>();
+        foreach (var raw in selected ?? [])
         {
-            if (string.IsNullOrWhiteSpace(tag) || result.Contains(tag, StringComparer.Ordinal))
+            if (string.IsNullOrWhiteSpace(raw))
             {
                 continue;
             }
 
-            if (IsStandard(tag))
+            var tag = Canonicalize(raw.Trim());
+            if (!IsAllowed(tag) || result.Contains(tag, StringComparer.Ordinal))
             {
-                if (selected.Contains(tag))
-                {
-                    result.Add(tag);
-                }
-
                 continue;
             }
 
             result.Add(tag);
-        }
-
-        foreach (var tag in All)
-        {
-            if (selected.Contains(tag) && !result.Contains(tag, StringComparer.Ordinal))
-            {
-                result.Add(tag);
-            }
         }
 
         return result;

@@ -12,7 +12,23 @@ public sealed class SubmissionRecord
     public string? ProposedTitle { get; set; }
     public required string ProposedDescription { get; set; }
     public required string ProposedCategoryId { get; set; }
+    public List<string> ProposedCategoryIds { get; set; } = [];
     public string Rationale { get; set; } = "";
+
+    public List<string> ResolvedCategoryIds()
+    {
+        var ids = (ProposedCategoryIds ?? [])
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        if (ids.Count == 0 && !string.IsNullOrWhiteSpace(ProposedCategoryId))
+        {
+            ids.Add(ProposedCategoryId.Trim());
+        }
+
+        return ids;
+    }
     public List<string> Tags { get; set; } = [];
     public string State { get; set; } = "";
     public required string CreatedAt { get; set; }

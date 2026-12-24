@@ -49,14 +49,15 @@
         <input id="nuget-url" name="nugetUrl" type="url" maxlength="2048" placeholder="https://www.nuget.org/packages/Package.Id" autocomplete="off">
       </label>
       <p class="hint">At least one URL is required. URLs must use https. GitHub-only checks run only for GitHub project URLs.</p>
-      <label>
-        Proposed category
-        <select id="category" name="proposedCategoryId" required></select>
-      </label>
       <fieldset>
-        <legend>License and commercial tags</legend>
-        <div id="commercial-tags" class="commercial-tag-list"></div>
-        <p class="hint">Check every tag that applies. Leave all unchecked if none of these apply.</p>
+        <legend id="category-legend">Proposed categories</legend>
+        <div id="category-list" class="choice-chip-list"></div>
+        <p class="hint">Choose 1 to 5 categories. After 5 are selected, the remaining chips stay disabled until one is deselected.</p>
+      </fieldset>
+      <fieldset>
+        <legend id="tag-legend">License and commercial tags</legend>
+        <div id="commercial-tags" class="choice-chip-list"></div>
+        <p class="hint">Choose up to 5 tags from the catalog list. Leave all unselected if none of these apply.</p>
       </fieldset>
       <label>
         Short description
@@ -82,8 +83,10 @@
 
   <footer class="site-footer">
     <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+    <p class="site-version">Site version <span data-site-version></span></p>
   </footer>
 
   <script type="module" src="/js/submit.js"></script>
+  <script src="/js/site-version.js"></script>
 </body>
 </html>

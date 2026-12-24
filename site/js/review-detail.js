@@ -1,5 +1,6 @@
 import { apiFetch, getSignedInUser } from "./auth.js";
-import { createCommercialTagFieldset, otherTags, readCommercialTags } from "./commercial-tags.js";
+import { CATALOG_TAGS, canonicalizeTag, displayTag } from "./catalog-tags.js";
+import { renderChipSelector } from "./chip-select.js";
 
 const authStatus = document.querySelector("#auth-status");
 const signIn = document.querySelector("#sign-in");
@@ -37,7 +38,14 @@ function submissionId() {
   return new URLSearchParams(window.location.search).get("id") || "";
 }
 
-function renderDetail(payload) {
+function submissionCategoryIds(submission) {
+  if (submission.proposedCategoryIds?.length) {
+    return submission.proposedCategoryIds;
+  }
+  return submission.proposedCategoryId ? [submission.proposedCategoryId] : [];
+}
+
+function renderDetail(payload, categoriesById) {
   const submission = payload.submission;
   detail.replaceChildren();
 
@@ -69,8 +77,19 @@ function renderDetail(payload) {
   addParagraph(article, `Title: ${submission.proposedTitle || ""}`);
   addParagraph(article, `Project URL: ${submission.projectUrl || "(none)"}`);
   addParagraph(article, `NuGet URL: ${submission.nugetUrl || "(none)"}`);
-  addParagraph(article, `Category: ${submission.proposedCategoryId || ""}`);
-  addParagraph(article, `Tags: ${(submission.tags ?? []).join(", ") || "(none)"}`);
+  const categoryIds = submissionCategoryIds(submission);
+  const categoryNames = categoryIds.map((id) => categoriesById.get(id) || id);
+  addParagraph(article, `Categories: ${categoryNames.join(", ") || "(none)"}`);
+  addParagraph(article, `Tags: ${(submission.tags ?? []).map(displayTag).join(", ") || "(none)"}`);
+  const tagList = document.createElement("div");
+  tagList.id = "review-tags";
+  renderChipSelector(
+    tagList,
+    CATALOG_TAGS,
+    (submission.tags ?? []).map(canonicalizeTag),
+    { disabled: true }
+  );
+  article.appendChild(tagList);
   addParagraph(article, "Description:");
   addPre(article, submission.proposedDescription);
   addParagraph(article, "Rationale:");
@@ -175,16 +194,9 @@ function renderDetail(payload) {
   }
 
   const waiting = ["pending", "rejected_auto", "accepted", "appealed"].includes(submission.state);
-  const canEditTags = waiting && submission.catalogPublishStatus !== "published";
   if (waiting) {
     const form = document.createElement("form");
     form.className = "stack-form";
-    const tagFieldset = createCommercialTagFieldset(submission.tags ?? [], { disabled: !canEditTags });
-    form.appendChild(tagFieldset);
-    const remaining = otherTags(submission.tags);
-    if (remaining.length) {
-      addParagraph(form, `Other existing tags kept as-is: ${remaining.join(", ")}`, "hint");
-    }
     const reasonLabel = document.createElement("label");
     addText(reasonLabel, "Rejection reason");
     const reason = document.createElement("textarea");
@@ -195,17 +207,13 @@ function renderDetail(payload) {
 
     const actions = document.createElement("div");
     actions.className = "form-actions";
-    const saveTags = document.createElement("button");
-    saveTags.type = "button";
-    saveTags.textContent = "Save tags";
-    saveTags.hidden = !canEditTags;
     const approve = document.createElement("button");
     approve.type = "button";
     approve.textContent = "Approve";
     const reject = document.createElement("button");
     reject.type = "button";
     reject.textContent = "Reject";
-    actions.append(saveTags, approve, reject);
+    actions.append(approve, reject);
     form.appendChild(actions);
     article.appendChild(form);
 
@@ -213,35 +221,11 @@ function renderDetail(payload) {
     result.className = "meta";
     article.appendChild(result);
 
-    saveTags.addEventListener("click", async () => {
-      saveTags.disabled = true;
-      approve.disabled = true;
-      reject.disabled = true;
-      const response = await apiFetch(`/api/review/submissions/${submission.id}/tags`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tags: readCommercialTags(tagFieldset) })
-      });
-      const body = await response.json().catch(() => ({}));
-      if (response.ok) {
-        result.textContent = "Commercial tags were saved.";
-        submission.tags = body.submission?.tags ?? readCommercialTags(tagFieldset);
-      } else {
-        result.textContent = body.error || "Could not save the commercial tags.";
-      }
-      saveTags.disabled = false;
-      approve.disabled = false;
-      reject.disabled = false;
-    });
-
     approve.addEventListener("click", async () => {
       approve.disabled = true;
       reject.disabled = true;
-      saveTags.disabled = true;
       const response = await apiFetch(`/api/review/submissions/${submission.id}/approve`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tags: readCommercialTags(tagFieldset) })
+        method: "POST"
       });
       if (response.ok) {
         window.location.href = "/review/";
@@ -251,7 +235,6 @@ function renderDetail(payload) {
       result.textContent = body.error || "Could not approve the submission.";
       approve.disabled = false;
       reject.disabled = false;
-      saveTags.disabled = false;
     });
 
     reject.addEventListener("click", async () => {
@@ -261,7 +244,6 @@ function renderDetail(payload) {
       }
       approve.disabled = true;
       reject.disabled = true;
-      saveTags.disabled = true;
       const response = await apiFetch(`/api/review/submissions/${submission.id}/reject`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -275,7 +257,6 @@ function renderDetail(payload) {
       result.textContent = body.error || "Could not reject the submission.";
       approve.disabled = false;
       reject.disabled = false;
-      saveTags.disabled = false;
     });
   }
 
@@ -302,7 +283,10 @@ async function init() {
     return;
   }
 
-  const response = await apiFetch(`/api/review/submissions/${encodeURIComponent(id)}`);
+  const [response, categoriesResponse] = await Promise.all([
+    apiFetch(`/api/review/submissions/${encodeURIComponent(id)}`),
+    fetch("/data/categories.json")
+  ]);
   if (response.status === 401) {
     detailStatus.textContent = "Sign in with GitHub to review submissions.";
     signIn.hidden = false;
@@ -317,8 +301,10 @@ async function init() {
     return;
   }
 
+  const categories = categoriesResponse.ok ? await categoriesResponse.json() : [];
+  const categoriesById = new Map(categories.map((category) => [category.id, category.name]));
   detailStatus.textContent = "";
-  renderDetail(await response.json());
+  renderDetail(await response.json(), categoriesById);
 }
 
 init().catch((error) => {

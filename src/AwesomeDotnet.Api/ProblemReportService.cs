@@ -333,7 +333,7 @@ public sealed class ProblemReportService
             Name = payload.Name!.Trim(),
             Description = payload.Description!.Trim(),
             CategoryIds = payload.CategoryIds!.Select(id => id.Trim()).Where(id => id.Length > 0).Distinct(StringComparer.Ordinal).ToList(),
-            Tags = payload.Tags is null ? [.. current.Tags] : CommercialTags.Merge(current.Tags, selectedTags),
+            Tags = payload.Tags is null ? [.. current.Tags] : selectedTags,
             Url = payload.Url!.Trim(),
             ListingStatus = payload.ListingStatus!.Trim()
         };
@@ -507,6 +507,10 @@ public sealed class ProblemReportService
         if (categoryIds.Count == 0)
         {
             reasons.Add("Choose at least one category from the existing catalog.");
+        }
+        else if (categoryIds.Count > FieldLimits.MaxCategories)
+        {
+            reasons.Add($"Choose at most {FieldLimits.MaxCategories} categories.");
         }
         else if (categoryIds.Any(id => id.Length > FieldLimits.CategoryId || !_catalog.CategoryExists(id)))
         {

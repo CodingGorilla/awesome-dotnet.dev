@@ -43,6 +43,7 @@
         <legend>Reason</legend>
         <label><input type="radio" name="reason" value="dead_link" required> Dead link</label>
         <label><input type="radio" name="reason" value="wrong_category"> Wrong category</label>
+        <label><input type="radio" name="reason" value="needs_tag_change"> Needs a tag change</label>
         <label><input type="radio" name="reason" value="wrong_or_outdated_description"> Wrong or outdated description</label>
         <label><input type="radio" name="reason" value="duplicate"> Duplicate</label>
         <label><input type="radio" name="reason" value="not_dotnet"> Not a .NET project</label>
@@ -63,8 +64,10 @@
 
   <footer class="site-footer">
     <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+    <p class="site-version">Site version <span data-site-version></span></p>
   </footer>
 
   <script type="module" src="/js/report.js"></script>
+  <script src="/js/site-version.js"></script>
 </body>
 </html>

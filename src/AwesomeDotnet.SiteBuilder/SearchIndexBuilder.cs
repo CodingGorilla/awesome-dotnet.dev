@@ -15,7 +15,7 @@ public static class SearchIndexBuilder
                 Id = project.Id,
                 Name = project.Name,
                 Url = project.Url,
-                Description = project.Description,
+                Description = CatalogDescription.StripBracketTags(project.Description),
                 CategoryIds = [.. project.CategoryIds],
                 Categories = project.CategoryIds
                     .Select(id => categoryNames.TryGetValue(id, out var name) ? name : id)

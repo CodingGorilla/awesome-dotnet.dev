@@ -23,6 +23,8 @@ public class SiteBuilderTests
         Assert.Equal(SearchIndexBuilder.IndexedFields, index.Fields);
         Assert.Equal("Avalonia", avalonia.Name);
         Assert.Contains("Cross-platform UI", avalonia.Description);
+        Assert.DoesNotContain("**[Free][Proprietary]**", avalonia.Description);
+        Assert.Contains("See [docs](https://docs.avaloniaui.net/).", avalonia.Description);
         Assert.Contains("GUI - Framework", avalonia.Categories);
         Assert.Contains("Free", avalonia.Tags);
         Assert.Equal("avaloniaui", avalonia.Owner);
@@ -86,6 +88,8 @@ public class SiteBuilderTests
 
             Assert.Equal(before, after);
             Assert.True(File.Exists(Path.Combine(output, "index.html")));
+            Assert.True(File.Exists(Path.Combine(output, "version.txt")));
+            Assert.Contains("Site version <span data-site-version>1.0.0</span>", File.ReadAllText(Path.Combine(output, "index.html")));
             Assert.True(File.Exists(Path.Combine(output, "about", "index.html")));
             Assert.True(File.Exists(Path.Combine(output, "staticwebapp.config.json")));
             Assert.True(File.Exists(Path.Combine(output, "data", "search-index.json")));
