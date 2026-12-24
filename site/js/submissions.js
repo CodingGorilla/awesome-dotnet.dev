@@ -5,12 +5,49 @@ const signIn = document.querySelector("#sign-in");
 const listStatus = document.querySelector("#list-status");
 const list = document.querySelector("#submission-list");
 
+const busyIds = new Set();
+
 function stateLabel(state) {
   if (state === "rejected_auto") return "Rejected by automatic checks";
   if (state === "pending") return "Pending review";
   if (state === "accepted") return "Accepted, still available for review";
   if (state === "received") return "Received, checks not finished";
   return state;
+}
+
+function createBusyStatus(message) {
+  const status = document.createElement("p");
+  status.className = "busy-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  const spinner = document.createElement("span");
+  spinner.className = "spinner";
+  spinner.setAttribute("aria-hidden", "true");
+  const text = document.createElement("span");
+  text.className = "busy-status-text";
+  text.textContent = message;
+  status.append(spinner, text);
+  return status;
+}
+
+function setCardBusy(article, button, busy, message = "") {
+  article.setAttribute("aria-busy", busy ? "true" : "false");
+  button.disabled = busy;
+  const existing = article.querySelector(".busy-status");
+  if (!busy) {
+    existing?.remove();
+    return;
+  }
+
+  if (existing) {
+    const text = existing.querySelector(".busy-status-text");
+    if (text) {
+      text.textContent = message;
+    }
+    return;
+  }
+
+  article.appendChild(createBusyStatus(message));
 }
 
 function renderSubmission(submission) {
@@ -74,16 +111,31 @@ function renderSubmission(submission) {
     retry.type = "button";
     retry.textContent = "Retry checks";
     retry.addEventListener("click", async () => {
-      retry.disabled = true;
-      const response = await apiFetch(`/api/submissions/${submission.id}/checks`, { method: "POST" });
-      if (response.ok) {
-        const checked = await response.json().catch(() => ({}));
-        if (checked.state === "pending" && checked.id) {
-          await apiFetch(`/api/submissions/${checked.id}/ai-review`, { method: "POST" }).catch(() => {});
+      if (busyIds.has(submission.id)) {
+        return;
+      }
+
+      busyIds.add(submission.id);
+      setCardBusy(article, retry, true, "Running checks…");
+      retry.textContent = "Retrying…";
+      try {
+        const response = await apiFetch(`/api/submissions/${submission.id}/checks`, { method: "POST" });
+        if (response.ok) {
+          const checked = await response.json().catch(() => ({}));
+          if (checked.state === "pending" && checked.id) {
+            setCardBusy(article, retry, true, "Running review…");
+            await apiFetch(`/api/submissions/${checked.id}/ai-review`, { method: "POST" }).catch(() => {});
+          }
+          await loadList();
         }
-        await loadList();
-      } else {
-        retry.disabled = false;
+      } catch {
+        // Restore the action so the user can retry.
+      } finally {
+        busyIds.delete(submission.id);
+        if (article.isConnected) {
+          retry.textContent = "Retry checks";
+          setCardBusy(article, retry, false);
+        }
       }
     });
     article.appendChild(retry);
@@ -94,12 +146,26 @@ function renderSubmission(submission) {
     retryReview.type = "button";
     retryReview.textContent = "Continue review";
     retryReview.addEventListener("click", async () => {
-      retryReview.disabled = true;
-      const response = await apiFetch(`/api/submissions/${submission.id}/ai-review`, { method: "POST" });
-      if (response.ok) {
-        await loadList();
-      } else {
-        retryReview.disabled = false;
+      if (busyIds.has(submission.id)) {
+        return;
+      }
+
+      busyIds.add(submission.id);
+      setCardBusy(article, retryReview, true, "Running review…");
+      retryReview.textContent = "Reviewing…";
+      try {
+        const response = await apiFetch(`/api/submissions/${submission.id}/ai-review`, { method: "POST" });
+        if (response.ok) {
+          await loadList();
+        }
+      } catch {
+        // Restore the action so the user can retry.
+      } finally {
+        busyIds.delete(submission.id);
+        if (article.isConnected) {
+          retryReview.textContent = "Continue review";
+          setCardBusy(article, retryReview, false);
+        }
       }
     });
     article.appendChild(retryReview);

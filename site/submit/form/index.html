@@ -63,10 +63,16 @@
         <textarea id="rationale" name="rationale" maxlength="1000" rows="5" required></textarea>
       </label>
       <p class="hint">Why this project should be listed. <span id="rationale-count">0</span>/1000</p>
-      <button type="submit">Submit project</button>
+      <div class="form-actions">
+        <button id="submit-button" type="submit">Submit project</button>
+        <p id="submit-status" class="busy-status" role="status" aria-live="polite" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="submit-status-text">Saving submission…</span>
+        </p>
+      </div>
     </form>
 
-    <div id="form-result" class="result-box" hidden></div>
+    <div id="form-result" class="result-box" role="status" hidden></div>
   </main>
 
   <footer class="site-footer">
