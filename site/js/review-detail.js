@@ -106,8 +106,16 @@ function renderDetail(payload) {
     addParagraph(article, `Maintenance: ${submission.reviewFacts.maintenanceStatus || "unknown"}`);
     addParagraph(article, `Latest version: ${submission.reviewFacts.latestVersion || "unknown"}`);
     addParagraph(article, `Open issues: ${submission.reviewFacts.openIssues ?? "unknown"}`);
-    addParagraph(article, `Tests found: ${submission.reviewFacts.testsFound ? "yes" : "no"}`);
+    addParagraph(
+      article,
+      submission.reviewFacts.testsFound
+        ? `Tests found: yes${submission.reviewFacts.testsFoundSource ? ` (${submission.reviewFacts.testsFoundSource})` : ""}`
+        : "Tests found: no"
+    );
     addParagraph(article, `Coverage: ${submission.reviewFacts.coveragePercent ?? "not found"}`);
+    if (submission.reviewFacts.coverageReportingNote) {
+      addParagraph(article, submission.reviewFacts.coverageReportingNote);
+    }
   } else {
     addParagraph(article, "Stability facts are not available yet.");
   }

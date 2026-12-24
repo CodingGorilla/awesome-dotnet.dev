@@ -125,7 +125,7 @@ The submitter can open **My submissions** to see only their own records, includi
 
 ### AI review (Phase 3)
 
-The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standards.md) (version `2026-12-24.1`). The prompt loads that file. Code checks facts. The model returns structured opinions for community usefulness and documentation quality, plus an overall recommendation.
+The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standards.md) (version `2026-12-24.2`). The prompt loads that file. Code checks facts. The model returns structured opinions for community usefulness and documentation quality, plus an overall recommendation.
 
 - Target: Microsoft Foundry, model GPT-6 Luna, Central US, Global Standard deployment. The app reads the endpoint and deployment name from settings; it does not create Azure resources.
 - One model call per submission, with at most one retry on a transient failure. README input is truncated (`AI_README_MAX_CHARS`, default 8000). The model cannot call tools.
@@ -135,7 +135,7 @@ The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standa
 - After shadow mode is turned off, a clear pass can move the submission to `accepted`. The record stays available for further review. Accepted records store `catalogPublishStatus: not_published` until the batch publish workflow runs.
 - Non-GitHub submissions always go to a person. Commercial or proprietary submissions always go to manual review.
 - Tests are not a listing requirement. Missing tests do not reject a project.
-- Stability is scored in code from version, open issues, optional coverage, and whether tests are mentioned. See the standards document. Adjust `AI_STABILITY_MIN_SCORE` if needed.
+- Stability is scored in code from version, open issues, optional coverage, and whether tests are present in the repository or mentioned in the README. See the standards document. Adjust `AI_STABILITY_MIN_SCORE` if needed.
 - AI opinions are stored on the submission blob and returned only from reviewer endpoints. Mark is the only reviewer for now. Set `REVIEWER_GITHUB_LOGINS` to his GitHub login.
 
 ### Human review, appeals, and audit (Phase 4)

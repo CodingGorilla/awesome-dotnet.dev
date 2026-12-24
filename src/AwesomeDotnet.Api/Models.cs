@@ -191,7 +191,9 @@ public sealed class ReviewFacts
     public int? OpenIssues { get; set; }
     public string? LatestVersion { get; set; }
     public bool TestsFound { get; set; }
+    public string? TestsFoundSource { get; set; }
     public double? CoveragePercent { get; set; }
+    public string? CoverageReportingNote { get; set; }
     public int StabilityScore { get; set; }
     public List<string> StabilityNotes { get; set; } = [];
     public string? ReadmeExcerpt { get; set; }

@@ -1,6 +1,6 @@
 # Listing standards
 
-Version: `2026-12-24.1`
+Version: `2026-12-24.2`
 
 This document is the versioned standard used by automated submission review. Code checks facts. The model gives an opinion and a reason. A human remains the final reviewer while shadow mode is on.
 
@@ -59,6 +59,8 @@ Start at **70**.
 Clamp the result to 0–100. Default clear-pass threshold: **50**.
 
 Open issue count is a stand-in for filed bugs when a separate bug count is not available.
+
+Tests are detected from the GitHub repository when possible: directories or projects whose names indicate tests, and test framework or SDK references in a small number of project files. The README phrase check remains an additional signal. If the repository lookup fails, the README result is used and the review continues. Coverage percentage still comes only from the README. A coverage badge or codecov/coverlet configuration may be noted for the reviewer and does not invent a percentage.
 
 ## Overall recommendation
 
