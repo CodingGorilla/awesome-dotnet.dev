@@ -1,6 +1,6 @@
-using AwesomeDotnet.CatalogChecks;
+using AwesomeDotnet.Core;
 
-namespace AwesomeDotnet.CatalogChecks.Tests;
+namespace AwesomeDotnet.Core.Tests;
 
 public class CatalogCheckTests
 {

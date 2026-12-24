@@ -1,6 +1,4 @@
-using AwesomeDotnet.CatalogChecks;
-
-namespace AwesomeDotnet.Rechecker;
+namespace AwesomeDotnet.Core;
 
 public enum LinkCheckOutcome
 {

@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
 
-namespace AwesomeDotnet.CatalogChecks;
+namespace AwesomeDotnet.Core;
 
 public sealed class GitHubApi
 {

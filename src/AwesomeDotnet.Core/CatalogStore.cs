@@ -1,7 +1,6 @@
 using System.Text.Json;
-using AwesomeDotnet.CatalogChecks;
 
-namespace AwesomeDotnet.Rechecker;
+namespace AwesomeDotnet.Core;
 
 public sealed class CatalogStore
 {

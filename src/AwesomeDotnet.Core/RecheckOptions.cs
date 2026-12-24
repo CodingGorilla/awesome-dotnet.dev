@@ -1,4 +1,4 @@
-namespace AwesomeDotnet.Rechecker;
+namespace AwesomeDotnet.Core;
 
 public sealed class RecheckOptions
 {

@@ -1,4 +1,4 @@
-namespace AwesomeDotnet.CatalogChecks;
+namespace AwesomeDotnet.Core;
 
 public static class MaintenanceStatus
 {

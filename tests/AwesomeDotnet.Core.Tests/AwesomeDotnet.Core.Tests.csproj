@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
-    <RootNamespace>AwesomeDotnet.CatalogChecks.Tests</RootNamespace>
+    <RootNamespace>AwesomeDotnet.Core.Tests</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,7 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\AwesomeDotnet.CatalogChecks\AwesomeDotnet.CatalogChecks.csproj" />
+    <ProjectReference Include="..\..\src\AwesomeDotnet.Core\AwesomeDotnet.Core.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace AwesomeDotnet.Publisher;
+namespace AwesomeDotnet.Core;
 
 public static partial class PublishCatalog
 {

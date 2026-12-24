@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace AwesomeDotnet.CatalogChecks;
+namespace AwesomeDotnet.Core;
 
 public sealed record GitHubTarget(string Owner, string? Repo, string? PathSuffix)
 {
