@@ -1,1 +1,182 @@
-[]
+[
+  {
+    "projectId": "bugsnag",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "cloudsmith",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "active",
+    "to": "unknown",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "dockpanelsuite",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "unknown",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "docotic-pdf",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "emgu-cv",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "entity-framework-playground",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "unknown",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "fiddler",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "active",
+    "to": "no-longer-maintained",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "firebird-net",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "active",
+    "to": "unknown",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "imageresizer",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "ionide",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "log4net",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "managed-windows-api",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "unknown",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "ndepend",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "active",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "ndepend",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "nreco-pivotdata",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "nuget",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "objectlistview",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "unknown",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "osmsharp",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "sqlkata",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "active",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "sqlkata",
+    "runId": "20261224T181720Z",
+    "changedAt": "2026-12-24T18:23:30Z",
+    "field": "repoArchived",
+    "from": null,
+    "to": "false",
+    "reason": "Archived flag changed between recheck runs."
+  }
+]
