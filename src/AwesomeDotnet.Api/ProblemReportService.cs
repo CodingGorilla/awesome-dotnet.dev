@@ -418,6 +418,13 @@ public sealed class ProblemReportService
             });
         }
 
+        await DismissOriginatingReportAsync(
+            payload.ReportId,
+            project.Id,
+            reviewer.User!.Login,
+            next.Delete,
+            cancellationToken);
+
         var detail = await BuildProjectDetailAsync(project.Id, cancellationToken);
         if (detail is null)
         {
@@ -425,6 +432,53 @@ public sealed class ProblemReportService
         }
 
         return (StatusCodes.Status200OK, detail);
+    }
+
+    private async Task DismissOriginatingReportAsync(
+        string? reportId,
+        string projectId,
+        string reviewerLogin,
+        bool deleted,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(reportId))
+        {
+            return;
+        }
+
+        var stored = await _reports.GetAsync(reportId.Trim(), cancellationToken);
+        if (stored is null ||
+            stored.Record.State != ProblemReportStates.Open ||
+            !stored.Record.ProjectId.Equals(projectId, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var record = stored.Record;
+        var now = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        record.State = ProblemReportStates.Dismissed;
+        record.UpdatedAt = now;
+        record.DismissedAt = now;
+        record.DismissedBy = reviewerLogin;
+        record.Audit.Add(new ReportAuditRecord
+        {
+            Who = reviewerLogin,
+            When = now,
+            FromState = ProblemReportStates.Open,
+            ToState = ProblemReportStates.Dismissed,
+            Reason = deleted
+                ? "Reviewer saved a pending catalog deletion. The report was dismissed."
+                : "Reviewer saved a catalog edit. The report was dismissed."
+        });
+
+        try
+        {
+            await _reports.SaveAsync(record, stored.ETag, cancellationToken);
+        }
+        catch (SubmissionConcurrencyException)
+        {
+            // The catalog edit is already stored. Leave the report open if it changed.
+        }
     }
 
     private async Task<CatalogEditDetail?> BuildProjectDetailAsync(string projectId, CancellationToken cancellationToken)

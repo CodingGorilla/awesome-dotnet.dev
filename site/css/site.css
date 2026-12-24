@@ -11,7 +11,9 @@
   --radius: 14px;
   --max: 1180px;
   --input-bg: white;
-  --chip-selected-border: #cfc4f3;
+  --chip-selected-border: #3f2f8f;
+  --chip-selected-bg: #3f2f8f;
+  --chip-selected-fg: #fffdf8;
   --active-filter-bg: #efeae0;
   --skip-bg: var(--ink);
   --skip-fg: white;
@@ -41,7 +43,9 @@
     --focus: #93c5fd;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     --input-bg: #181512;
-    --chip-selected-border: #7c6bc4;
+    --chip-selected-border: #c4b5fd;
+    --chip-selected-bg: #c4b5fd;
+    --chip-selected-fg: #161412;
     --active-filter-bg: #2c2824;
     --skip-bg: #f5f0e8;
     --skip-fg: #161412;
@@ -71,7 +75,9 @@
   --focus: #93c5fd;
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --input-bg: #181512;
-  --chip-selected-border: #7c6bc4;
+  --chip-selected-border: #c4b5fd;
+  --chip-selected-bg: #c4b5fd;
+  --chip-selected-fg: #161412;
   --active-filter-bg: #2c2824;
   --skip-bg: #f5f0e8;
   --skip-fg: #161412;
@@ -339,7 +345,8 @@ main {
 
 .chip {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
+  align-items: center;
   gap: 0.6rem;
   width: 100%;
   border: 1px solid var(--line);
@@ -362,15 +369,28 @@ main {
 }
 
 .chip.is-selected {
-  background: var(--accent-soft);
+  background: var(--chip-selected-bg);
   border-color: var(--chip-selected-border);
-  color: var(--accent);
+  color: var(--chip-selected-fg);
   font-weight: 650;
 }
 
+.chip.is-selected::before {
+  content: "✓";
+  flex: 0 0 auto;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .chip .count {
+  margin-left: auto;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.chip.is-selected .count {
+  color: inherit;
+  opacity: 0.9;
 }
 
 .results-header {
@@ -493,6 +513,10 @@ main {
 .choice-chip:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+.choice-chip.is-selected:disabled {
+  opacity: 0.85;
 }
 
 .choice-chip.is-nested {

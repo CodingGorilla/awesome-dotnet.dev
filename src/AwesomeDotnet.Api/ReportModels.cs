@@ -171,6 +171,7 @@ public sealed class SaveCatalogEditRequest
     public string? Url { get; set; }
     public string? ListingStatus { get; set; }
     public bool Delete { get; set; }
+    public string? ReportId { get; set; }
 }
 
 public sealed class CatalogEditDetail

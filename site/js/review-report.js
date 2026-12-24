@@ -54,7 +54,7 @@ function renderDetail(payload) {
   if (payload.project) {
     const edit = document.createElement("p");
     const link = document.createElement("a");
-    link.href = `/review/edit/?id=${encodeURIComponent(report.projectId)}`;
+    link.href = `/review/edit/?id=${encodeURIComponent(report.projectId)}&reportId=${encodeURIComponent(report.id)}`;
     addText(link, "Edit this catalog entry");
     edit.appendChild(link);
     article.appendChild(edit);

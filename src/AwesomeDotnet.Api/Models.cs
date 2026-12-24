@@ -72,26 +72,26 @@ public static class FieldLimits
 
 public sealed class SubmissionRecord
 {
-    public required string Id { get; set; }
+    public string Id { get; set; } = "";
     public string Kind { get; set; } = "new";
-    public required string SubmitterId { get; set; }
-    public required string SubmitterLogin { get; set; }
+    public string SubmitterId { get; set; } = "";
+    public string SubmitterLogin { get; set; } = "";
     public string? ProjectUrl { get; set; }
     public string? NugetUrl { get; set; }
     public string? NormalizedRepo { get; set; }
     public string? NugetPackageId { get; set; }
     public string? ProposedTitle { get; set; }
-    public required string ProposedDescription { get; set; }
-    public required string ProposedCategoryId { get; set; }
+    public string ProposedDescription { get; set; } = "";
+    public string ProposedCategoryId { get; set; } = "";
     public List<string> ProposedCategoryIds { get; set; } = [];
-    public required string Rationale { get; set; }
+    public string Rationale { get; set; } = "";
     public List<string> Tags { get; set; } = [];
     public string State { get; set; } = SubmissionStates.Received;
     public List<string> RejectionReasons { get; set; } = [];
     public List<CheckResult> Checks { get; set; } = [];
     public string? ChecksIncompleteReason { get; set; }
-    public required string CreatedAt { get; set; }
-    public required string UpdatedAt { get; set; }
+    public string CreatedAt { get; set; } = "";
+    public string UpdatedAt { get; set; } = "";
     public string? CheckedAt { get; set; }
     public AiReviewRecord? AiReview { get; set; }
     public ReviewFacts? ReviewFacts { get; set; }
