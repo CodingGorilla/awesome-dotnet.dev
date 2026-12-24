@@ -1,6 +1,6 @@
 # Awesome .NET
 
-[Awesome .NET](https://awesome-dotnet.dev) is a searchable catalog of .NET libraries, tools, and frameworks. The community can keep the catalog current by submitting new projects.
+[Awesome .NET](https://awesome-dotnet.dev) is a searchable catalog of .NET libraries, tools, and frameworks that make a .NET developer's life easier. The community can keep the catalog current by submitting new projects.
 
 Visit the site: **https://awesome-dotnet.dev**
 
