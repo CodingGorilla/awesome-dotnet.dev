@@ -18,6 +18,10 @@
     {
       "route": "/api/submissions*",
       "allowedRoles": [ "authenticated" ]
+    },
+    {
+      "route": "/api/review*",
+      "allowedRoles": [ "authenticated" ]
     }
   ],
   "responseOverrides": {

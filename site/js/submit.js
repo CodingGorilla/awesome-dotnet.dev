@@ -110,6 +110,10 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  if (payload.id) {
+    await apiFetch(`/api/submissions/${payload.id}/ai-review`, { method: "POST" }).catch(() => {});
+  }
+
   showResult("The submission passed automatic checks and is pending review.");
   form.reset();
   setCount(description, document.querySelector("#description-count"));
