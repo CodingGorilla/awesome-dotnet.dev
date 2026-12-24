@@ -105,14 +105,17 @@ Azure Static Web Apps hosts the `dist/` output and the managed API. `site/static
 
 Phase 2 accepts **new project submissions only**. There is no update form, problem report, AI review, human review UI, or publishing step.
 
+Signed-out visitors who open **Submit** first see a public landing page at `/submit/`. That page lists listing qualifications, explains GitHub sign-in, and offers Accept or Cancel. Accept continues to GitHub sign-in and then to the form at `/submit/form/`. Cancel returns to the catalog. Signed-in visitors who open `/submit/` are sent on to the form. The submissions API still requires a signed-in GitHub account.
+
 The form asks for:
 
+- a title or package name
 - a project URL, a NuGet URL, or both
 - a proposed category from the existing catalog
-- a short description
+- a short description of the project itself
 - a rationale
 
-URLs must be `https`. Field limits: URL 2048 characters, description 280, rationale 1000. Non-GitHub project URLs are allowed. GitHub-only checks run only when the project URL is a GitHub repository.
+URLs must be `https`. Field limits: URL 2048 characters, title 200, description 500, rationale 1000. Non-GitHub project URLs are allowed. GitHub-only checks run only when the project URL is a GitHub repository.
 
 After the API stores a submission as `received`, a POST-triggered HTTP function runs the deterministic checks and saves the result. Each check is recorded as pass, warn, or fail with a reason. Any hard fail sets the state to `rejected_auto` and the submitter sees the reasons. Warnings are stored and do not reject. If every check finishes without a hard fail, the state becomes `pending` until a later review phase. If the checks cannot finish within the Static Web Apps API time limit, or an upstream call fails transiently, the submission stays `received` so it can be checked later.
 
@@ -174,7 +177,7 @@ In another terminal, serve the site or start the SWA emulator:
 npx @azure/static-web-apps-cli start dist --api-location src/AwesomeDotnet.Api
 ```
 
-Open `/submit/` and `/submissions/`. With the SWA CLI, use `/.auth/login/github`. Without the emulator, the API accepts a development-only `x-local-github-login` header when `AZURE_FUNCTIONS_ENVIRONMENT` is `Development`. The submit page can send that header if you set `localStorage["awesome-dotnet-local-login"]` to a real GitHub login, because the account-age check still calls GitHub.
+Open `/submit/` and `/submissions/`. Signed-out visitors see the submit landing page first. With the SWA CLI, use `/.auth/login/github`. Without the emulator, the API accepts a development-only `x-local-github-login` header when `AZURE_FUNCTIONS_ENVIRONMENT` is `Development`. The submit pages can send that header if you set `localStorage["awesome-dotnet-local-login"]` to a real GitHub login, because the account-age check still calls GitHub.
 
 `python3 -m http.server --directory dist 8080` still previews the catalog, but it does not run the submissions API.
 

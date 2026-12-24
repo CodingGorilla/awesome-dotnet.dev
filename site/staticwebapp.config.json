@@ -12,10 +12,6 @@
   },
   "routes": [
     {
-      "route": "/submit*",
-      "allowedRoles": [ "authenticated" ]
-    },
-    {
       "route": "/submissions*",
       "allowedRoles": [ "authenticated" ]
     },
@@ -42,7 +38,9 @@
       "/js/*",
       "/about/*",
       "/files/*",
+      "/submit",
       "/submit/*",
+      "/submissions",
       "/submissions/*",
       "/api/*",
       "/*.{css,js,json,md,txt,png,jpg,svg,ico,webp}"

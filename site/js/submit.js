@@ -4,6 +4,7 @@ const form = document.querySelector("#submit-form");
 const authStatus = document.querySelector("#auth-status");
 const signIn = document.querySelector("#sign-in");
 const category = document.querySelector("#category");
+const title = document.querySelector("#title");
 const description = document.querySelector("#description");
 const rationale = document.querySelector("#rationale");
 const result = document.querySelector("#form-result");
@@ -49,8 +50,7 @@ async function init() {
   const user = await getSignedInUser();
   const localLogin = window.localStorage.getItem("awesome-dotnet-local-login");
   if (!user && !localLogin) {
-    authStatus.textContent = "Sign in with GitHub to submit a project.";
-    signIn.hidden = false;
+    window.location.replace("/submit/");
     return;
   }
 
@@ -68,6 +68,12 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   result.hidden = true;
 
+  const projectTitle = title.value.trim();
+  if (!projectTitle) {
+    showResult("A title or package name is required.");
+    return;
+  }
+
   const projectUrl = document.querySelector("#project-url").value.trim();
   const nugetUrl = document.querySelector("#nuget-url").value.trim();
   if (!projectUrl && !nugetUrl) {
@@ -79,6 +85,7 @@ form.addEventListener("submit", async (event) => {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      title: projectTitle,
       projectUrl: projectUrl || null,
       nugetUrl: nugetUrl || null,
       proposedCategoryId: category.value,
@@ -111,4 +118,5 @@ form.addEventListener("submit", async (event) => {
 
 init().catch((error) => {
   authStatus.textContent = error.message;
+  signIn.hidden = false;
 });

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Submit a project · Awesome .NET</title>
-  <meta name="description" content="Submit a new .NET project for the Awesome .NET catalog.">
+  <meta name="description" content="Qualifications, GitHub sign-in, and next steps for submitting a new .NET project to Awesome .NET.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/site.css">
@@ -31,44 +31,58 @@
 
   <main id="content" class="prose">
     <h1>Submit a project</h1>
-    <p>Sign in with GitHub to suggest a new project. Provide a project URL, a NuGet URL, or both. Automatic checks run after the submission is stored. A hard failure is rejected immediately. A submission that passes stays pending until review is added.</p>
     <p id="auth-status" class="meta">Checking sign-in…</p>
-    <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/submit/" hidden>Sign in with GitHub</a></p>
+    <div id="landing" hidden>
+      <p>This page is for suggesting a <strong>new</strong> project. Read the qualifications and the sign-in notes, then accept to continue or cancel to go back to the catalog.</p>
 
-    <form id="submit-form" class="stack-form" hidden>
-      <label>
-        Project URL
-        <input id="project-url" name="projectUrl" type="url" maxlength="2048" placeholder="https://github.com/owner/repo" autocomplete="off">
-      </label>
-      <label>
-        NuGet URL
-        <input id="nuget-url" name="nugetUrl" type="url" maxlength="2048" placeholder="https://www.nuget.org/packages/Package.Id" autocomplete="off">
-      </label>
-      <p class="hint">At least one URL is required. URLs must use https. GitHub-only checks run only for GitHub project URLs.</p>
-      <label>
-        Proposed category
-        <select id="category" name="proposedCategoryId" required></select>
-      </label>
-      <label>
-        Short description
-        <textarea id="description" name="description" maxlength="280" rows="3" required></textarea>
-      </label>
-      <p class="hint"><span id="description-count">0</span>/280</p>
-      <label>
-        Rationale
-        <textarea id="rationale" name="rationale" maxlength="1000" rows="5" required></textarea>
-      </label>
-      <p class="hint"><span id="rationale-count">0</span>/1000</p>
-      <button type="submit">Submit project</button>
-    </form>
+      <h2>Qualifications</h2>
+      <p>Submissions are for new projects only. A project that is already listed, or already waiting in review, cannot be submitted again. Non-GitHub projects and non-NuGet projects can be submitted.</p>
+      <p>Automatic checks look for:</p>
+      <ul>
+        <li>A working https link for the project URL, the NuGet URL, or both.</li>
+        <li>The project is not already listed, and no matching submission is already open or pending.</li>
+        <li>For a GitHub repository: it is public, not archived, has a detected license, and has a README.</li>
+      </ul>
+      <p>A listed project should also show recent activity. The catalog treats a project as active when it has had a commit or issue/pull-request activity in the last year.</p>
+      <p>The original awesome-dotnet list also asks that a project be:</p>
+      <ul>
+        <li>Generally useful to the community</li>
+        <li>Actively maintained (even if that just means acknowledging open issues when they arise)</li>
+        <li>Stable</li>
+        <li>Documented</li>
+        <li>Tests</li>
+      </ul>
+      <p>Proprietary or commercial projects also need:</p>
+      <ul>
+        <li>A publicly available community forum or other place for discussion and support</li>
+        <li>At least 1 year on the market</li>
+        <li>A free trial or preview</li>
+      </ul>
+      <p>Tag commercial projects with [$]. If a project is proprietary but free to use, use [Proprietary] and [Free]. If it has a free-for-OSS version, use [Free for OSS].</p>
 
-    <div id="form-result" class="result-box" hidden></div>
+      <h2>GitHub sign-in</h2>
+      <p>Submitting requires GitHub sign-in. This site uses the built-in Azure Static Web Apps GitHub provider. GitHub's consent screen will therefore say "Azure Static Web Apps" or "Azure-App-Service-Static-Web-Apps", not the name of this site. Only public GitHub profile data is requested.</p>
+
+      <h2>Why sign-in is required</h2>
+      <p>Sign-in ties each submission to a GitHub account. That lets the site apply spam limits and lets you see the status of your own submissions.</p>
+      <ul>
+        <li>At most 3 open submissions per GitHub account</li>
+        <li>At most 10 submissions per month per GitHub account</li>
+        <li>The GitHub account must meet a minimum age (30 days by default)</li>
+      </ul>
+      <p>After you sign in, you can open <a href="/submissions/">My submissions</a> to see only your records.</p>
+
+      <div class="action-row">
+        <a class="button-link" href="/.auth/login/github?post_login_redirect_uri=/submit/form/">Accept</a>
+        <a class="button-link button-link-secondary" href="/">Cancel</a>
+      </div>
+    </div>
   </main>
 
   <footer class="site-footer">
     <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
   </footer>
 
-  <script type="module" src="/js/submit.js"></script>
+  <script type="module" src="/js/submit-start.js"></script>
 </body>
 </html>

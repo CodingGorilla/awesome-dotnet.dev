@@ -17,7 +17,7 @@ function renderSubmission(submission) {
   article.className = "submission-card";
 
   const heading = document.createElement("h2");
-  heading.textContent = submission.projectUrl || submission.nugetUrl || submission.id;
+  heading.textContent = submission.proposedTitle || submission.projectUrl || submission.nugetUrl || submission.id;
   article.appendChild(heading);
 
   const meta = document.createElement("p");

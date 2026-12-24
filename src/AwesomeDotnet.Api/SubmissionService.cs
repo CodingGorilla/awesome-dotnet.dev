@@ -103,6 +103,7 @@ public sealed class SubmissionService
             NugetUrl = EmptyToNull(payload.NugetUrl),
             NormalizedRepo = string.IsNullOrWhiteSpace(payload.ProjectUrl) ? null : UrlNormalizer.NormalizeRepo(payload.ProjectUrl),
             NugetPackageId = string.IsNullOrWhiteSpace(payload.NugetUrl) ? null : UrlNormalizer.TryParseNugetPackageId(payload.NugetUrl),
+            ProposedTitle = payload.Title!.Trim(),
             ProposedDescription = payload.Description!.Trim(),
             ProposedCategoryId = payload.ProposedCategoryId!.Trim(),
             Rationale = payload.Rationale!.Trim(),
@@ -180,6 +181,7 @@ public sealed class SubmissionService
         fieldLimits = new
         {
             url = FieldLimits.Url,
+            title = FieldLimits.Title,
             description = FieldLimits.Description,
             rationale = FieldLimits.Rationale
         }
@@ -288,6 +290,15 @@ public sealed class SubmissionService
             {
                 reasons.Add("NuGet URL must be an https nuget.org package URL.");
             }
+        }
+
+        if (string.IsNullOrWhiteSpace(payload.Title))
+        {
+            reasons.Add("A title or package name is required.");
+        }
+        else if (payload.Title.Trim().Length > FieldLimits.Title)
+        {
+            reasons.Add($"Title must be at most {FieldLimits.Title} characters.");
         }
 
         if (string.IsNullOrWhiteSpace(payload.ProposedCategoryId) ||

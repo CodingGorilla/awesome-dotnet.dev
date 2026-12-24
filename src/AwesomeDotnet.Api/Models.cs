@@ -19,7 +19,8 @@ public static class CheckOutcomes
 public static class FieldLimits
 {
     public const int Url = 2048;
-    public const int Description = 280;
+    public const int Title = 200;
+    public const int Description = 500;
     public const int Rationale = 1000;
     public const int CategoryId = 80;
 }
@@ -34,6 +35,7 @@ public sealed class SubmissionRecord
     public string? NugetUrl { get; set; }
     public string? NormalizedRepo { get; set; }
     public string? NugetPackageId { get; set; }
+    public string? ProposedTitle { get; set; }
     public required string ProposedDescription { get; set; }
     public required string ProposedCategoryId { get; set; }
     public required string Rationale { get; set; }
@@ -56,6 +58,7 @@ public sealed class CheckResult
 
 public sealed class CreateSubmissionRequest
 {
+    public string? Title { get; set; }
     public string? ProjectUrl { get; set; }
     public string? NugetUrl { get; set; }
     public string? ProposedCategoryId { get; set; }
