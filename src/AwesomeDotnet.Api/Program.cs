@@ -21,7 +21,15 @@ var host = new HostBuilder()
             AllowAutoRedirect = false,
             AutomaticDecompression = System.Net.DecompressionMethods.All
         });
+        services.AddHttpClient("foundry", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(25);
+        });
         services.AddSingleton<DeterministicChecker>();
+        services.AddSingleton<ListingStandards>();
+        services.AddSingleton<ReviewFactsCollector>();
+        services.AddSingleton<FoundryClient>();
+        services.AddSingleton<AiReviewer>();
         services.AddSingleton<SubmissionService>();
     })
     .Build();

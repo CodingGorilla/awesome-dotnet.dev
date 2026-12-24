@@ -6,7 +6,7 @@ This repository contains:
 
 - A crawler that imports the original list, validates every entry, writes JSON catalog files, and exits. It is started by hand only. It is not scheduled.
 - A static site that reads those committed JSON files, with client-side search and filters. The site builder does not run the crawler and does not contact GitHub.
-- A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions stay pending; this phase does not review or publish them.
+- A submissions API and form. Signed-in GitHub users can propose a new project. Deterministic checks run in the API after the submission is stored. Passing submissions get a separate AI review step. Shadow mode is on by default, so a person still decides. Catalog publishing is not part of this phase.
 
 Based on [awesome-dotnet](https://github.com/quozd/awesome-dotnet) by Vitali Fokin and contributors, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This project is not affiliated with or endorsed by the original maintainers. The catalog data in `data/` is also released under CC0.
 
@@ -103,7 +103,7 @@ Azure Static Web Apps hosts the `dist/` output and the managed API. `site/static
 
 ## Submissions
 
-Phase 2 accepts **new project submissions only**. There is no update form, problem report, AI review, human review UI, or publishing step.
+The submissions flow accepts **new project submissions only**. There is no update form, problem report, human review UI, or catalog publishing step. Phase 3 adds AI review in shadow mode.
 
 Signed-out visitors who open **Submit** first see a public landing page at `/submit/`. That page lists listing qualifications, explains GitHub sign-in, and offers Accept or Cancel. Accept continues to GitHub sign-in and then to the form at `/submit/form/`. Cancel returns to the catalog. Signed-in visitors who open `/submit/` are sent on to the form. The submissions API still requires a signed-in GitHub account.
 
@@ -117,9 +117,31 @@ The form asks for:
 
 URLs must be `https`. Field limits: URL 2048 characters, title 200, description 500, rationale 1000. Non-GitHub project URLs are allowed. GitHub-only checks run only when the project URL is a GitHub repository.
 
-After the API stores a submission as `received`, a POST-triggered HTTP function runs the deterministic checks and saves the result. Each check is recorded as pass, warn, or fail with a reason. Any hard fail sets the state to `rejected_auto` and the submitter sees the reasons. Warnings are stored and do not reject. If every check finishes without a hard fail, the state becomes `pending` until a later review phase. If the checks cannot finish within the Static Web Apps API time limit, or an upstream call fails transiently, the submission stays `received` so it can be checked later.
+After the API stores a submission as `received`, a POST-triggered HTTP function runs the deterministic checks and saves the result. Each check is recorded as pass, warn, or fail with a reason. Any hard fail sets the state to `rejected_auto` and the submitter sees the reasons. Warnings are stored and do not reject. If every check finishes without a hard fail, the state becomes `pending`. If the checks cannot finish within the Static Web Apps API time limit, or an upstream call fails transiently, the submission stays `received` so it can be checked later.
+
+AI review is a **separate** POST to `/api/submissions/{id}/ai-review`. Deterministic checks already use most of the 45-second Static Web Apps API budget (`SUBMISSION_CHECK_BUDGET_SECONDS`, default 32). A Foundry call plus GitHub fact collection would not fit safely in the same request, so the form starts AI review only after checks return `pending`. The submitter never sees the AI verdict.
 
 The submitter can open **My submissions** to see only their own records.
+
+### AI review (Phase 3)
+
+The reviewer standards live in [`docs/listing-standards.md`](docs/listing-standards.md) (version `2026-12-24.1`). The prompt loads that file. Code checks facts. The model returns structured opinions for community usefulness and documentation quality, plus an overall recommendation.
+
+- Target: Microsoft Foundry, model GPT-6 Luna, Central US, Global Standard deployment. The app reads the endpoint and deployment name from settings; it does not create Azure resources.
+- One model call per submission, with at most one retry on a transient failure. README input is truncated (`AI_README_MAX_CHARS`, default 8000). The model cannot call tools.
+- Submitter text, README content, and project pages are treated as untrusted. Instructions stay in the system message. Invalid output or a failed call routes to a person.
+- If Foundry settings are missing, the submission stays in its current state and the missing configuration is recorded on the stored review. The API does not crash.
+- `AI_REVIEW_SHADOW_MODE` defaults to `true`. In shadow mode the verdict is stored and a human decides everything. Nothing is auto-accepted or published.
+- After shadow mode is turned off, a clear pass can move the submission to `accepted`. The record stays available for further review. Writing the project into `data/projects.json` is still a later publishing step; accepted records store `catalogPublishStatus: not_published`.
+- Non-GitHub submissions always go to a person. Commercial or proprietary submissions always go to manual review.
+- Tests are not a listing requirement. Missing tests do not reject a project.
+- Stability is scored in code from version, open issues, optional coverage, and whether tests are mentioned. See the standards document. Adjust `AI_STABILITY_MIN_SCORE` if needed.
+- AI opinions are stored on the submission blob and returned only from reviewer endpoints. Mark is the only reviewer for now. Set `REVIEWER_GITHUB_LOGINS` to his GitHub login. There is no review queue UI yet.
+
+Reviewer-only reads:
+
+- `GET /api/review/submissions`
+- `GET /api/review/submissions/{id}`
 
 ### Spam limits
 
@@ -131,6 +153,10 @@ These defaults apply per GitHub account. Override them with application settings
 | `SUBMISSION_MAX_PER_MONTH` | `10` | Maximum submissions created in the last 30 days |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | `30` | Minimum GitHub account age |
 | `SUBMISSION_CHECK_BUDGET_SECONDS` | `32` | Time budget for checks inside the 45-second API limit |
+| `AI_REVIEW_BUDGET_SECONDS` | `32` | Time budget for the separate AI review request |
+| `AI_REVIEW_SHADOW_MODE` | `true` | When true, AI verdicts are recorded and a person decides |
+| `AI_README_MAX_CHARS` | `8000` | Maximum README characters sent to the model |
+| `AI_STABILITY_MIN_SCORE` | `50` | Minimum stability score for a clear pass after shadow mode is off |
 
 ### Deterministic checks
 
@@ -153,8 +179,18 @@ Do not commit these values. Add them as Static Web Apps application settings:
 | `SUBMISSION_MAX_PER_MONTH` | No | Default `10`. |
 | `SUBMISSION_MIN_ACCOUNT_AGE_DAYS` | No | Default `30`. |
 | `SUBMISSION_CHECK_BUDGET_SECONDS` | No | Default `32`. |
+| `FOUNDRY_ENDPOINT` | Yes, for AI review | Foundry resource endpoint, for example `https://YOUR-RESOURCE.openai.azure.com` or `https://YOUR-RESOURCE.services.ai.azure.com`. |
+| `FOUNDRY_DEPLOYMENT_NAME` | Yes, for AI review | Deployment name for GPT-6 Luna. Default `gpt-6-luna`. Deploy it in Central US as Global Standard. |
+| `FOUNDRY_API_KEY` | Yes, unless managed identity is used | Foundry API key. Do not commit this value. |
+| `FOUNDRY_USE_MANAGED_IDENTITY` | No | Set `true` to call Foundry with the app's managed identity instead of a key. The identity needs the Cognitive Services OpenAI User role, or the equivalent Foundry inference role. |
+| `AI_REVIEW_SHADOW_MODE` | No | Default `true`. Set `false` only when ready to auto-accept clear passes. |
+| `AI_REVIEW_BUDGET_SECONDS` | No | Default `32`. |
+| `AI_README_MAX_CHARS` | No | Default `8000`. |
+| `AI_STABILITY_MIN_SCORE` | No | Default `50`. |
+| `REVIEWER_GITHUB_LOGINS` | Yes, to read verdicts | Comma-separated GitHub logins allowed to call `/api/review/*`. |
+| `LISTING_STANDARDS_PATH` | No | Override path to the listing standards document. |
 
-The storage account and private `submissions` container are assumed to exist already. This repository does not create or change Azure resources.
+The storage account and private `submissions` container are assumed to exist already. This repository does not create or change Azure resources. If Foundry settings are absent, submissions still store and run deterministic checks; AI review records the missing configuration and leaves the submission pending.
 
 ### Run submissions locally
 

@@ -9,17 +9,20 @@ public sealed class SubmissionService
     private readonly ISubmissionStore _store;
     private readonly CatalogLookup _catalog;
     private readonly DeterministicChecker _checker;
+    private readonly AiReviewer _aiReviewer;
 
     public SubmissionService(
         SubmissionSettings settings,
         ISubmissionStore store,
         CatalogLookup catalog,
-        DeterministicChecker checker)
+        DeterministicChecker checker,
+        AiReviewer aiReviewer)
     {
         _settings = settings;
         _store = store;
         _catalog = catalog;
         _checker = checker;
+        _aiReviewer = aiReviewer;
     }
 
     public async Task<(int Status, object Body)> CreateAsync(HttpRequest request, CancellationToken cancellationToken)
@@ -114,7 +117,7 @@ public sealed class SubmissionService
 
         await _store.SaveAsync(record, etag: null, cancellationToken);
         var stored = await RunChecksAndSaveAsync(record.Id, cancellationToken);
-        return (StatusCodes.Status201Created, stored ?? record);
+        return (StatusCodes.Status201Created, (stored ?? record).ToPublic());
     }
 
     public async Task<(int Status, object Body)> ListMineAsync(HttpRequest request, CancellationToken cancellationToken)
@@ -129,6 +132,7 @@ public sealed class SubmissionService
         var mine = all
             .Where(item => item.SubmitterId == principal.UserId)
             .OrderByDescending(item => item.CreatedAt)
+            .Select(item => item.ToPublic())
             .ToList();
         return (StatusCodes.Status200OK, mine);
     }
@@ -147,7 +151,7 @@ public sealed class SubmissionService
             return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
         }
 
-        return (StatusCodes.Status200OK, stored.Record);
+        return (StatusCodes.Status200OK, stored.Record.ToPublic());
     }
 
     public async Task<(int Status, object Body)> RunChecksAsync(HttpRequest request, string id, CancellationToken cancellationToken)
@@ -166,11 +170,93 @@ public sealed class SubmissionService
 
         if (stored.Record.State != SubmissionStates.Received)
         {
-            return (StatusCodes.Status200OK, stored.Record);
+            return (StatusCodes.Status200OK, stored.Record.ToPublic());
         }
 
         var updated = await RunChecksAndSaveAsync(id, cancellationToken);
-        return (StatusCodes.Status200OK, updated ?? stored.Record);
+        return (StatusCodes.Status200OK, (updated ?? stored.Record).ToPublic());
+    }
+
+    public async Task<(int Status, object Body)> RunAiReviewAsync(
+        HttpRequest request,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var principal = ClientPrincipalReader.Read(request, _settings);
+        if (principal is null)
+        {
+            return (StatusCodes.Status401Unauthorized, new ApiError { Error = "Sign in with GitHub to continue review." });
+        }
+
+        var stored = await _store.GetAsync(id, cancellationToken);
+        if (stored is null)
+        {
+            return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
+        }
+
+        var isOwner = stored.Record.SubmitterId == principal.UserId;
+        var isReviewer = _settings.IsReviewer(principal.Login);
+        if (!isOwner && !isReviewer)
+        {
+            return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
+        }
+
+        if (stored.Record.State == SubmissionStates.RejectedAuto)
+        {
+            return (StatusCodes.Status200OK, stored.Record.ToPublic());
+        }
+
+        if (stored.Record.State is not (SubmissionStates.Pending or SubmissionStates.Accepted))
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "Deterministic checks must finish before AI review can run."
+            });
+        }
+
+        if (isOwner && !isReviewer && !stored.Record.NeedsAiReviewRetry() && stored.Record.AiReview is not null)
+        {
+            return (StatusCodes.Status200OK, stored.Record.ToPublic());
+        }
+
+        var updated = await RunAiReviewAndSaveAsync(id, cancellationToken);
+        var result = updated ?? stored.Record;
+        return (StatusCodes.Status200OK, result.ToPublic());
+    }
+
+    public async Task<(int Status, object Body)> ListForReviewAsync(HttpRequest request, CancellationToken cancellationToken)
+    {
+        var principal = RequireReviewer(request);
+        if (principal.Error is not null)
+        {
+            return principal.Error.Value;
+        }
+
+        var all = await _store.ListAllAsync(cancellationToken);
+        var items = all
+            .OrderByDescending(item => item.CreatedAt)
+            .ToList();
+        return (StatusCodes.Status200OK, items);
+    }
+
+    public async Task<(int Status, object Body)> GetForReviewAsync(
+        HttpRequest request,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var principal = RequireReviewer(request);
+        if (principal.Error is not null)
+        {
+            return principal.Error.Value;
+        }
+
+        var stored = await _store.GetAsync(id, cancellationToken);
+        if (stored is null)
+        {
+            return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
+        }
+
+        return (StatusCodes.Status200OK, stored.Record);
     }
 
     public object Limits() => new
@@ -257,6 +343,70 @@ public sealed class SubmissionService
         }
 
         return record;
+    }
+
+    private async Task<SubmissionRecord?> RunAiReviewAndSaveAsync(string id, CancellationToken requestAborted)
+    {
+        var stored = await _store.GetAsync(id, requestAborted);
+        if (stored is null)
+        {
+            return null;
+        }
+
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(requestAborted);
+        budget.CancelAfter(TimeSpan.FromSeconds(_settings.AiReviewBudgetSeconds));
+
+        var record = stored.Record;
+        try
+        {
+            await _aiReviewer.ApplyAsync(record, budget.Token);
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or HttpRequestException or IOException)
+        {
+            record.UpdatedAt = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+            record.State = SubmissionStates.Pending;
+            record.AiReview = new AiReviewRecord
+            {
+                Status = AiReviewStatuses.Failed,
+                IncompleteReason = "AI review did not finish in time or an upstream call failed.",
+                ReviewedAt = record.UpdatedAt
+            };
+            record.Routing = new RoutingDecision
+            {
+                Outcome = RoutingOutcomes.HumanReview,
+                Reason = "AI review did not finish, so a person must review.",
+                ShadowMode = _settings.AiReviewShadowMode,
+                DecidedAt = record.UpdatedAt
+            };
+        }
+
+        try
+        {
+            await _store.SaveAsync(record, stored.ETag, requestAborted);
+        }
+        catch (Exception)
+        {
+            var latest = await _store.GetAsync(id, requestAborted);
+            return latest?.Record ?? record;
+        }
+
+        return record;
+    }
+
+    private (SignedInUser? User, (int Status, object Body)? Error) RequireReviewer(HttpRequest request)
+    {
+        var principal = ClientPrincipalReader.Read(request, _settings);
+        if (principal is null)
+        {
+            return (null, (StatusCodes.Status401Unauthorized, new ApiError { Error = "Sign in with GitHub to review submissions." }));
+        }
+
+        if (!_settings.IsReviewer(principal.Login))
+        {
+            return (null, (StatusCodes.Status403Forbidden, new ApiError { Error = "Reviewer access is required." }));
+        }
+
+        return (principal, null);
     }
 
     private List<string> Validate(CreateSubmissionRequest? payload)

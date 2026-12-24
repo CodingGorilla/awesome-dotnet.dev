@@ -8,6 +8,7 @@ const list = document.querySelector("#submission-list");
 function stateLabel(state) {
   if (state === "rejected_auto") return "Rejected by automatic checks";
   if (state === "pending") return "Pending review";
+  if (state === "accepted") return "Accepted, still available for review";
   if (state === "received") return "Received, checks not finished";
   return state;
 }
@@ -76,12 +77,32 @@ function renderSubmission(submission) {
       retry.disabled = true;
       const response = await apiFetch(`/api/submissions/${submission.id}/checks`, { method: "POST" });
       if (response.ok) {
+        const checked = await response.json().catch(() => ({}));
+        if (checked.state === "pending" && checked.id) {
+          await apiFetch(`/api/submissions/${checked.id}/ai-review`, { method: "POST" }).catch(() => {});
+        }
         await loadList();
       } else {
         retry.disabled = false;
       }
     });
     article.appendChild(retry);
+  }
+
+  if (submission.state === "pending" && submission.aiReviewPending) {
+    const retryReview = document.createElement("button");
+    retryReview.type = "button";
+    retryReview.textContent = "Continue review";
+    retryReview.addEventListener("click", async () => {
+      retryReview.disabled = true;
+      const response = await apiFetch(`/api/submissions/${submission.id}/ai-review`, { method: "POST" });
+      if (response.ok) {
+        await loadList();
+      } else {
+        retryReview.disabled = false;
+      }
+    });
+    article.appendChild(retryReview);
   }
 
   return article;
