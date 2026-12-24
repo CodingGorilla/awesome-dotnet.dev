@@ -127,6 +127,7 @@ public sealed class CatalogEditRecord
     public List<string>? Tags { get; set; }
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
+    public bool Delete { get; set; }
     public CatalogEditSnapshot? Previous { get; set; }
     public required string EditedBy { get; set; }
     public required string CreatedAt { get; set; }
@@ -143,6 +144,7 @@ public sealed class CatalogEditSnapshot
     public List<string> Tags { get; set; } = [];
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
+    public bool Delete { get; set; }
 }
 
 public sealed class CatalogEditAuditRecord
@@ -168,6 +170,7 @@ public sealed class SaveCatalogEditRequest
     public List<string>? Tags { get; set; }
     public string? Url { get; set; }
     public string? ListingStatus { get; set; }
+    public bool Delete { get; set; }
 }
 
 public sealed class CatalogEditDetail
@@ -185,6 +188,7 @@ public sealed class CatalogEditDetail
     public List<string> PublishedTags { get; set; } = [];
     public string? PublishedUrl { get; set; }
     public string? PublishedListingStatus { get; set; }
+    public bool Delete { get; set; }
     public CatalogEditRecord? PendingEdit { get; set; }
 }
 

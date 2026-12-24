@@ -33,7 +33,7 @@
   <main id="content" class="prose">
     <p><a href="/review/">Back to the review queue</a></p>
     <h1>Edit catalog entry</h1>
-    <p>Edits are stored as pending changes. The weekly publish job applies them to the committed catalog. Recheck status and health fields stay in place.</p>
+    <p>Edits are stored as pending changes. The weekly publish job applies them to the committed catalog. Recheck status and health fields stay in place. Marking an entry for deletion stores a pending deletion; saving again without that mark undoes it before publish.</p>
     <p id="auth-status" class="meta">Checking sign-in…</p>
     <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/review/" hidden>Sign in with GitHub</a></p>
     <p id="edit-status" role="status">Loading…</p>
@@ -60,13 +60,26 @@
       </label>
       <fieldset>
         <legend>Categories</legend>
-        <div id="category-list" class="choice-chip-list"></div>
-        <p class="hint">Choose 1 to 5 categories. After 5 are selected, the remaining chips stay disabled until one is deselected.</p>
+        <p id="selected-categories" class="hint">Selected: none</p>
+        <label>
+          Filter categories
+          <input id="category-filter" type="search" maxlength="80" autocomplete="off" placeholder="Type to narrow the category list">
+        </label>
+        <div id="category-list" class="choice-chip-list is-scrollable"></div>
+        <p class="hint">Choose 1 to 5 categories. After 5 are selected, the remaining chips stay disabled until one is deselected. Selected categories stay selected when the filter hides them.</p>
       </fieldset>
       <fieldset>
         <legend>License and commercial tags</legend>
         <div id="commercial-tags" class="choice-chip-list"></div>
         <p class="hint">Choose up to 5 tags from the catalog list. Reviewers can change tags here after a report.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Deletion</legend>
+        <label class="checkbox-row">
+          <input id="mark-delete" name="delete" type="checkbox">
+          Mark this entry for deletion
+        </label>
+        <p class="hint">A pending deletion removes the entry from the catalog on the next publish run. Uncheck this box and save to undo the deletion before then. Listing status stays listed, archived, or dead.</p>
       </fieldset>
       <div class="form-actions">
         <button id="save-button" type="submit">Save pending edit</button>

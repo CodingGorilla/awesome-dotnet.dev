@@ -468,6 +468,24 @@ main {
   padding: 0.4rem 0;
 }
 
+.choice-chip-list.is-scrollable {
+  max-height: 8.2rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.stack-form label.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.stack-form label.checkbox-row input {
+  width: auto;
+  padding: 0;
+}
+
 .choice-chip {
   width: auto;
 }
