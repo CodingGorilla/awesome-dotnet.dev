@@ -63,6 +63,8 @@ public static class FieldLimits
     public const int Description = 500;
     public const int Rationale = 1000;
     public const int CategoryId = 80;
+    public const int MaxCategories = 5;
+    public const int MaxTags = 5;
     public const int Appeal = 500;
     public const int ReviewReason = 1000;
     public const int ReportNote = 500;
@@ -81,6 +83,7 @@ public sealed class SubmissionRecord
     public string? ProposedTitle { get; set; }
     public required string ProposedDescription { get; set; }
     public required string ProposedCategoryId { get; set; }
+    public List<string> ProposedCategoryIds { get; set; } = [];
     public required string Rationale { get; set; }
     public List<string> Tags { get; set; } = [];
     public string State { get; set; } = SubmissionStates.Received;
@@ -112,6 +115,7 @@ public sealed class SubmissionRecord
         ProposedTitle = ProposedTitle,
         ProposedDescription = ProposedDescription,
         ProposedCategoryId = ProposedCategoryId,
+        ProposedCategoryIds = ResolvedCategoryIds(),
         Rationale = Rationale,
         Tags = Tags,
         State = State,
@@ -127,6 +131,21 @@ public sealed class SubmissionRecord
         AiReviewPending = NeedsAiReviewRetry(),
         CanAppeal = AllowsAppeal()
     };
+
+    public List<string> ResolvedCategoryIds()
+    {
+        var ids = (ProposedCategoryIds ?? [])
+            .Where(id => !string.IsNullOrWhiteSpace(id))
+            .Select(id => id.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+        if (ids.Count == 0 && !string.IsNullOrWhiteSpace(ProposedCategoryId))
+        {
+            ids.Add(ProposedCategoryId.Trim());
+        }
+
+        return ids;
+    }
 
     public bool NeedsAiReviewRetry() =>
         State == SubmissionStates.Pending &&
@@ -240,6 +259,7 @@ public sealed class CreateSubmissionRequest
     public string? ProjectUrl { get; set; }
     public string? NugetUrl { get; set; }
     public string? ProposedCategoryId { get; set; }
+    public List<string>? ProposedCategoryIds { get; set; }
     public string? Description { get; set; }
     public string? Rationale { get; set; }
     public List<string>? Tags { get; set; }
@@ -268,6 +288,7 @@ public sealed class ReviewQueueItem
     public string? ProjectUrl { get; set; }
     public string? NugetUrl { get; set; }
     public required string ProposedCategoryId { get; set; }
+    public List<string> ProposedCategoryIds { get; set; } = [];
     public required string State { get; set; }
     public required string CreatedAt { get; set; }
     public required string UpdatedAt { get; set; }

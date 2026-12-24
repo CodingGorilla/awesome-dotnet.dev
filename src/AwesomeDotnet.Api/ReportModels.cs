@@ -10,6 +10,7 @@ public static class ProblemReportReasons
 {
     public const string DeadLink = "dead_link";
     public const string WrongCategory = "wrong_category";
+    public const string NeedsTagChange = "needs_tag_change";
     public const string WrongOrOutdatedDescription = "wrong_or_outdated_description";
     public const string Duplicate = "duplicate";
     public const string NotDotNet = "not_dotnet";
@@ -19,6 +20,7 @@ public static class ProblemReportReasons
     [
         DeadLink,
         WrongCategory,
+        NeedsTagChange,
         WrongOrOutdatedDescription,
         Duplicate,
         NotDotNet,
@@ -29,6 +31,7 @@ public static class ProblemReportReasons
     {
         DeadLink => "Dead link",
         WrongCategory => "Wrong category",
+        NeedsTagChange => "Needs a tag change",
         WrongOrOutdatedDescription => "Wrong or outdated description",
         Duplicate => "Duplicate",
         NotDotNet => "Not a .NET project",

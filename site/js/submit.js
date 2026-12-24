@@ -1,10 +1,12 @@
 import { apiFetch, getSignedInUser } from "./auth.js";
-import { readCommercialTags, renderCommercialTagCheckboxes } from "./commercial-tags.js";
+import { CATALOG_TAGS } from "./catalog-tags.js";
+import { readChipSelector, renderChipSelector } from "./chip-select.js";
 
 const form = document.querySelector("#submit-form");
 const authStatus = document.querySelector("#auth-status");
 const signIn = document.querySelector("#sign-in");
-const category = document.querySelector("#category");
+const categoryList = document.querySelector("#category-list");
+const tagList = document.querySelector("#commercial-tags");
 const title = document.querySelector("#title");
 const description = document.querySelector("#description");
 const rationale = document.querySelector("#rationale");
@@ -14,6 +16,7 @@ const submitStatus = document.querySelector("#submit-status");
 const submitStatusText = document.querySelector("#submit-status-text");
 
 let submitting = false;
+let categories = [];
 
 function setCount(field, target) {
   target.textContent = String(field.value.length);
@@ -47,20 +50,23 @@ function setBusy(busy, message = "") {
   }
 }
 
+function categoryItems() {
+  return categories.map((item) => ({
+    value: item.id,
+    label: item.name,
+    nested: Boolean(item.parentId)
+  }));
+}
+
+function renderSelectors(selectedCategories = [], selectedTags = []) {
+  renderChipSelector(categoryList, categoryItems(), selectedCategories);
+  renderChipSelector(tagList, CATALOG_TAGS, selectedTags);
+}
+
 async function loadCategories() {
   const response = await fetch("/data/categories.json");
-  const categories = await response.json();
-  category.replaceChildren();
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Choose a category";
-  category.appendChild(placeholder);
-  for (const item of categories) {
-    const option = document.createElement("option");
-    option.value = item.id;
-    option.textContent = item.parentId ? `${item.name}` : item.name;
-    category.appendChild(option);
-  }
+  categories = await response.json();
+  renderSelectors();
 }
 
 async function init() {
@@ -75,7 +81,6 @@ async function init() {
     ? `Signed in as ${user.login}.`
     : `Local development login: ${localLogin}.`;
   form.hidden = false;
-  renderCommercialTagCheckboxes(document.querySelector("#commercial-tags"));
   await loadCategories();
 }
 
@@ -107,6 +112,13 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  const proposedCategoryIds = readChipSelector(categoryList);
+  if (!proposedCategoryIds.length) {
+    showResult("Choose at least one category from the existing catalog.");
+    setBusy(false);
+    return;
+  }
+
   setBusy(true, "Saving submission and running automatic checks…");
 
   try {
@@ -117,10 +129,11 @@ form.addEventListener("submit", async (event) => {
         title: projectTitle,
         projectUrl: projectUrl || null,
         nugetUrl: nugetUrl || null,
-        proposedCategoryId: category.value,
+        proposedCategoryId: proposedCategoryIds[0],
+        proposedCategoryIds,
         description: description.value,
         rationale: rationale.value,
-        tags: readCommercialTags(document.querySelector("#commercial-tags"))
+        tags: readChipSelector(tagList)
       })
     });
 
@@ -147,7 +160,7 @@ form.addEventListener("submit", async (event) => {
 
     showResult("The submission passed automatic checks and is pending review.");
     form.reset();
-    renderCommercialTagCheckboxes(document.querySelector("#commercial-tags"));
+    renderSelectors();
     setCount(description, document.querySelector("#description-count"));
     setCount(rationale, document.querySelector("#rationale-count"));
   } catch (error) {

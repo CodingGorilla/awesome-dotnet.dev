@@ -355,7 +355,7 @@ public static partial class PublishCatalog
             OriginalUrl = url,
             NormalizedRepo = submission.NormalizedRepo,
             Description = submission.ProposedDescription,
-            CategoryIds = [submission.ProposedCategoryId],
+            CategoryIds = submission.ResolvedCategoryIds(),
             Tags = [.. submission.Tags],
             Source = "submitted",
             SourceLine = 0,

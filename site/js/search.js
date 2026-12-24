@@ -13,7 +13,7 @@ export function documentHaystacks(doc) {
     name: String(doc.name ?? "").toLowerCase(),
     description: String(doc.description ?? "").toLowerCase(),
     categories: (doc.categories ?? []).join(" ").toLowerCase(),
-    tags: (doc.tags ?? []).join(" ").toLowerCase(),
+    tags: [...(doc.tags ?? []), ...(doc.tags ?? []).map((tag) => tag === "$" ? "Commercial" : tag)].join(" ").toLowerCase(),
     owner: String(doc.owner ?? "").toLowerCase(),
     repo: String(doc.normalizedRepo ?? "").toLowerCase()
   };
@@ -73,11 +73,20 @@ export function scoreDocument(doc, queryTokens) {
   return score;
 }
 
-export function categoryMatches(doc, selectedCategoryId, categoriesById) {
-  if (!selectedCategoryId) {
+export function categoryMatches(doc, selectedCategoryIds, categoriesById) {
+  const selected = Array.isArray(selectedCategoryIds)
+    ? selectedCategoryIds.filter(Boolean)
+    : selectedCategoryIds
+      ? [selectedCategoryIds]
+      : [];
+  if (!selected.length) {
     return true;
   }
 
+  return selected.some((selectedCategoryId) => categoryIdMatches(doc, selectedCategoryId, categoriesById));
+}
+
+function categoryIdMatches(doc, selectedCategoryId, categoriesById) {
   if ((doc.categoryIds ?? []).includes(selectedCategoryId)) {
     return true;
   }
@@ -132,6 +141,7 @@ export function filterAndSort(documents, options) {
   const {
     query = "",
     categoryId = "",
+    categoryIds = [],
     tags = [],
     hideArchived = false,
     hideDead = true,
@@ -147,7 +157,7 @@ export function filterAndSort(documents, options) {
     if (!visibilityMatch(doc, { hideArchived, hideDead })) {
       continue;
     }
-    if (!categoryMatches(doc, categoryId, categoriesById)) {
+    if (!categoryMatches(doc, categoryIds.length ? categoryIds : categoryId, categoriesById)) {
       continue;
     }
     if (!tagsMatch(doc, tags)) {

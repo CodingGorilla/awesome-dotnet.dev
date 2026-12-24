@@ -15,11 +15,11 @@ The catalog started from the public [awesome-dotnet](https://github.com/quozd/aw
 Open https://awesome-dotnet.dev to browse the catalog.
 
 - **Search** names, descriptions, categories, tags, and repository owners. Results update as you type.
-- **Categories** filter the list, including GUI subcategories. Choosing a parent category also includes its subcategories.
-- **License and commercial tags** narrow the list. Selecting more than one tag shows projects that have any of the selected tags.
+- **Categories** filter the list, including GUI subcategories. Selecting more than one category shows projects in any of the selected categories. Choosing a parent category also includes its subcategories.
+- **License and commercial tags** narrow the list. Selecting more than one tag shows projects that have any of the selected tags. The stored `$` tag is shown as **Commercial**.
 - **Sort** by name or by recently added. When you search and sort by name, matching projects are ranked by relevance.
 - **Hide archived** and **Hide dead** control whether those listings appear. Dead projects are hidden by default.
-- Each project card shows one status badge: **Dead** if the listing is dead, otherwise **Archived** if the project is archived, otherwise the maintenance label **Active**, **No longer maintained**, or **Unknown**.
+- Each project card shows one status badge: **Dead** if the listing is dead, otherwise **Archived** if the project is archived, otherwise the maintenance label **Active**, **No longer maintained**, or **Unknown**. License and commercial tags appear as badges on the right of the card.
 - **Light and dark mode** follow the system color scheme until you use the header toggle. The site remembers that choice.
 - The **Data** page lists the public catalog files, including the project JSON, categories, search index, and a generated Markdown list of the catalog.
 
@@ -38,8 +38,8 @@ The form asks for:
 
 - a title or package name
 - a project URL, a NuGet URL, or both
-- a proposed category from the existing catalog
-- optional license and commercial tags: Commercial (`$`), Proprietary, Free, Free for OSS, and Free for non-commercial
+- one to five proposed categories from the existing catalog
+- optional license and commercial tags from the catalog tag list, up to five
 - a short description of the project itself
 - a rationale for why the project should be listed
 
@@ -51,7 +51,7 @@ After you submit, open [My submissions](https://awesome-dotnet.dev/submissions/)
 
 Each catalog entry has a **Report a problem** link. Reporting also requires GitHub sign-in.
 
-Choose one reason: dead link, wrong category, wrong or outdated description, duplicate, not a .NET project, or other. An optional note is limited to 500 characters. A report does not change the listing by itself. A reviewer decides what to do.
+Choose one reason: dead link, wrong category, needs a tag change, wrong or outdated description, duplicate, not a .NET project, or other. An optional note is limited to 500 characters. A report does not change the listing by itself. A reviewer decides what to do.
 
 ## Acceptance criteria
 

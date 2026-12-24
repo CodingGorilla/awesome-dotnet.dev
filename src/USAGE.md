@@ -81,6 +81,8 @@ Then open `http://localhost:8080/`. The About page is at `/about/`, and the publ
 
 The builder reads `data/*.json` as they are.
 
+The public site version lives in `site/version.txt`. Bump that file by hand when the site has a functional change. Builds, commits, and deploys do not change it. The site builder writes that value into each page footer.
+
 Azure Static Web Apps hosts the `dist/` output and the managed API. `site/staticwebapp.config.json` is copied into that output.
 
 ## Submissions
@@ -93,8 +95,8 @@ The form asks for:
 
 - a title or package name
 - a project URL, a NuGet URL, or both
-- a proposed category from the existing catalog
-- optional license and commercial tags from checkboxes: `$`, `Proprietary`, `Free`, `Free for OSS`, and `Free for non-commercial use`
+- one to five proposed categories from the existing catalog
+- optional license and commercial tags from the catalog tag list, up to five. The allowed stored values are the distinct catalog tags after merging `Free Lite versions` into `Free Lite version` and `Free Trial available` into `Free trial available`. `$` stays the stored commercial tag and is shown as Commercial.
 - a short description of the project itself
 - a rationale
 
@@ -131,8 +133,8 @@ The detail view shows the submitter fields, each deterministic check with its re
 
 Reviewer actions:
 
-- `POST /api/review/submissions/{id}/approve` records `approved` with `catalogPublishStatus: not_published`. The review form can also send the standard commercial tags.
-- `POST /api/review/submissions/{id}/tags` saves the standard commercial tags while the submission is unpublished and waiting on a reviewer.
+- `POST /api/review/submissions/{id}/approve` records `approved` with `catalogPublishStatus: not_published`. Approval does not change the submitter's tags.
+- `POST /api/review/submissions/{id}/tags` is refused. Reviewers cannot change submission tags; those tags can be a reason for rejection.
 - `POST /api/review/submissions/{id}/reject` requires a reason and records `rejected`.
 
 There is no request-changes action. Every state change writes an audit record (who, when, from/to state, reason) on the submission and in a sibling audit blob.
@@ -150,13 +152,13 @@ Reviewer-only reads:
 
 ### Problem reports and catalog edits
 
-Each catalog entry has a **Report a problem** link. Reporting requires the same GitHub sign-in as submissions. The reporter picks one reason: dead link, wrong category, wrong or outdated description, duplicate, not a .NET project, or other. An optional note is limited to 500 characters. Reports are stored in the existing private submissions container under `reports/` and `report-audit/`. Submitting a report does not commit anything to the repository and does not change the listing.
+Each catalog entry has a **Report a problem** link. Reporting requires the same GitHub sign-in as submissions. The reporter picks one reason: dead link, wrong category, needs a tag change, wrong or outdated description, duplicate, not a .NET project, or other. An optional note is limited to 500 characters. Reports are stored in the existing private submissions container under `reports/` and `report-audit/`. Submitting a report does not commit anything to the repository and does not change the listing.
 
 Per-account report limits default to the same values as submissions: `REPORT_MAX_OPEN` (`3`) and `REPORT_MAX_PER_MONTH` (`10`). Account age and the submission deny list also apply. An account may have only one open report per project.
 
 Open reports appear on `/review/` as their own list, with the project, reason, note, and reporter. Reported text is rendered as plain text and is never sent to the AI reviewer. The reviewer can dismiss a report or edit the catalog entry. Dead-link reports have no special handling; the weekly recheck still marks a project Dead after 3 failed checks.
 
-The reviewer can edit name, description, categories, URL, listing status, and the standard commercial tags from `/review/edit/`. Checked boxes add `$`, `Proprietary`, `Free`, `Free for OSS`, or `Free for non-commercial use`. Unchecking removes only that standard tag. Other existing tags stay in place. The API stores a pending edit in the same container under `catalog-edits/` with an audit record of what changed, who changed it, and when. The publish workflow applies pending edits to `data/projects.json` together with approved submissions, including a manual run. Applying an edit updates only those listing fields and leaves recheck health fields in place. Recheck continues to update status and health fields and does not overwrite edited name, description, category, URL, or tag values.
+The reviewer can edit name, description, categories, URL, listing status, and catalog tags from `/review/edit/`. Categories and tags are chosen from chip lists, with at most five of each. Tags must come from the allowed catalog tag list. The API stores a pending edit in the same container under `catalog-edits/` with an audit record of what changed, who changed it, and when. The publish workflow applies pending edits to `data/projects.json` together with approved submissions, including a manual run. Applying an edit updates only those listing fields and leaves recheck health fields in place. Recheck continues to update status and health fields and does not overwrite edited name, description, category, URL, or tag values.
 
 ### Batch publishing
 

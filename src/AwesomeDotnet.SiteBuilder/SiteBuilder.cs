@@ -62,6 +62,7 @@ public sealed class SiteBuilder
 
         Directory.CreateDirectory(OutputDirectory);
         CopyDirectory(SiteDirectory, OutputDirectory);
+        ApplySiteVersion(OutputDirectory, SiteDirectory);
 
         var outputData = Path.Combine(OutputDirectory, "data");
         Directory.CreateDirectory(outputData);
@@ -125,6 +126,34 @@ public sealed class SiteBuilder
     {
         var json = JsonSerializer.Serialize(value, JsonOptions) + Environment.NewLine;
         File.WriteAllText(path, json);
+    }
+
+    private static void ApplySiteVersion(string outputDirectory, string siteDirectory)
+    {
+        var versionPath = Path.Combine(siteDirectory, "version.txt");
+        if (!File.Exists(versionPath))
+        {
+            throw new FileNotFoundException($"Site version file is missing: {versionPath}");
+        }
+
+        var version = File.ReadAllText(versionPath).Trim();
+        if (string.IsNullOrWhiteSpace(version))
+        {
+            throw new InvalidOperationException("site/version.txt must contain a site version.");
+        }
+
+        foreach (var file in Directory.GetFiles(outputDirectory, "*.html", SearchOption.AllDirectories))
+        {
+            var html = File.ReadAllText(file);
+            var updated = html.Replace(
+                "<span data-site-version></span>",
+                $"<span data-site-version>{version}</span>",
+                StringComparison.Ordinal);
+            if (!string.Equals(html, updated, StringComparison.Ordinal))
+            {
+                File.WriteAllText(file, updated);
+            }
+        }
     }
 
     private static void CopyDirectory(string source, string destination)

@@ -1,11 +1,13 @@
 import { apiFetch, getSignedInUser } from "./auth.js";
-import { otherTags, readCommercialTags, renderCommercialTagCheckboxes } from "./commercial-tags.js";
+import { CATALOG_TAGS, canonicalizeTag } from "./catalog-tags.js";
+import { readChipSelector, renderChipSelector } from "./chip-select.js";
 
 const authStatus = document.querySelector("#auth-status");
 const signIn = document.querySelector("#sign-in");
 const editStatus = document.querySelector("#edit-status");
 const form = document.querySelector("#edit-form");
 const categoryList = document.querySelector("#category-list");
+const tagList = document.querySelector("#commercial-tags");
 const result = document.querySelector("#form-result");
 const auditTrail = document.querySelector("#audit-trail");
 const saveButton = document.querySelector("#save-button");
@@ -36,19 +38,20 @@ function showResult(message, reasons = []) {
 }
 
 function renderCategories(categories, selected) {
-  categoryList.replaceChildren();
-  const selectedIds = new Set(selected ?? []);
-  for (const category of categories) {
-    const label = document.createElement("label");
-    const input = document.createElement("input");
-    input.type = "checkbox";
-    input.name = "categoryIds";
-    input.value = category.id;
-    input.checked = selectedIds.has(category.id);
-    label.appendChild(input);
-    addText(label, category.parentId ? ` ${category.name}` : ` ${category.name}`);
-    categoryList.appendChild(label);
-  }
+  renderChipSelector(
+    categoryList,
+    categories.map((category) => ({
+      value: category.id,
+      label: category.name,
+      nested: Boolean(category.parentId)
+    })),
+    selected ?? []
+  );
+}
+
+function renderTags(selected) {
+  const canonical = [...new Set((selected ?? []).map(canonicalizeTag))];
+  renderChipSelector(tagList, CATALOG_TAGS, canonical);
 }
 
 function renderAudit(pendingEdit) {
@@ -118,16 +121,7 @@ async function init() {
   document.querySelector("#url").value = entry.url || "";
   document.querySelector("#listing-status").value = entry.listingStatus || "listed";
   renderCategories(categories, entry.categoryIds);
-  renderCommercialTagCheckboxes(document.querySelector("#commercial-tags"), entry.tags ?? []);
-  const remaining = otherTags(entry.tags);
-  const otherTagsNote = document.querySelector("#other-tags");
-  if (remaining.length) {
-    otherTagsNote.hidden = false;
-    otherTagsNote.textContent = `Other existing tags kept as-is: ${remaining.join(", ")}`;
-  } else {
-    otherTagsNote.hidden = true;
-    otherTagsNote.textContent = "";
-  }
+  renderTags(entry.tags ?? []);
   renderAudit(entry.pendingEdit);
   editStatus.textContent = entry.pendingEdit
     ? "A pending edit is already stored. Saving updates that pending edit."
@@ -137,7 +131,12 @@ async function init() {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const categoryIds = [...form.querySelectorAll("input[name=categoryIds]:checked")].map((input) => input.value);
+  const categoryIds = readChipSelector(categoryList);
+  if (!categoryIds.length) {
+    showResult("Choose at least one category from the existing catalog.");
+    return;
+  }
+
   saveButton.disabled = true;
   const response = await apiFetch(`/api/review/catalog/${encodeURIComponent(projectId())}`, {
     method: "POST",
@@ -148,7 +147,7 @@ form.addEventListener("submit", async (event) => {
       url: document.querySelector("#url").value.trim(),
       listingStatus: document.querySelector("#listing-status").value,
       categoryIds,
-      tags: readCommercialTags(document.querySelector("#commercial-tags"))
+      tags: readChipSelector(tagList)
     })
   });
   const body = await response.json().catch(() => ({}));

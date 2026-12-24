@@ -78,6 +78,15 @@ test("parent GUI filter includes subcategory entries", () => {
   assert.deepEqual(matches.map((doc) => doc.id).sort(), ["avalonia", "gtksharp"]);
 });
 
+test("multiple category filters match any selected category", () => {
+  const matches = filterAndSort(documents, {
+    categoryIds: ["gui", "mathematics"],
+    hideDead: false,
+    categoriesById
+  });
+  assert.deepEqual(matches.map((doc) => doc.id).sort(), ["alglib", "avalonia", "gtksharp"]);
+});
+
 test("dead entries are hidden by default and archived entries stay visible", () => {
   const matches = filterAndSort(documents, { hideDead: true, hideArchived: false, categoriesById });
   assert.deepEqual(matches.map((doc) => doc.id).sort(), ["avalonia", "gtksharp"]);

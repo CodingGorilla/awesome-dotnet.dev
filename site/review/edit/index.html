@@ -60,13 +60,13 @@
       </label>
       <fieldset>
         <legend>Categories</legend>
-        <div id="category-list" class="category-edit-list"></div>
+        <div id="category-list" class="choice-chip-list"></div>
+        <p class="hint">Choose 1 to 5 categories. After 5 are selected, the remaining chips stay disabled until one is deselected.</p>
       </fieldset>
       <fieldset>
         <legend>License and commercial tags</legend>
-        <div id="commercial-tags" class="commercial-tag-list"></div>
-        <p class="hint">Checked boxes add the matching catalog tag. Unchecking removes only that standard tag. Other existing tags stay in place.</p>
-        <p id="other-tags" class="hint" hidden></p>
+        <div id="commercial-tags" class="choice-chip-list"></div>
+        <p class="hint">Choose up to 5 tags from the catalog list. Reviewers can change tags here after a report.</p>
       </fieldset>
       <div class="form-actions">
         <button id="save-button" type="submit">Save pending edit</button>
@@ -78,8 +78,10 @@
 
   <footer class="site-footer">
     <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+    <p class="site-version">Site version <span data-site-version></span></p>
   </footer>
 
   <script type="module" src="/js/review-edit.js"></script>
+  <script src="/js/site-version.js"></script>
 </body>
 </html>

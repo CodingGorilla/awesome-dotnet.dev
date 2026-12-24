@@ -7293,7 +7293,7 @@
     "tags": [
       "Proprietary",
       "$",
-      "Free Trial available"
+      "Free trial available"
     ],
     "source": "quozd-snapshot",
     "sourceLine": 1042,
@@ -8391,7 +8391,7 @@
     ],
     "tags": [
       "$",
-      "Free Lite versions"
+      "Free Lite version"
     ],
     "source": "quozd-snapshot",
     "sourceLine": 816,
@@ -10850,7 +10850,9 @@
     "categoryIds": [
       "misc"
     ],
-    "tags": [],
+    "tags": [
+      "$"
+    ],
     "source": "quozd-snapshot",
     "sourceLine": 756,
     "sourceLines": [

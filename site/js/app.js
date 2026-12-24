@@ -1,12 +1,13 @@
 import { createExternalLink, renderCatalogText } from "./safe-text.js";
 import { collectTags, filterAndSort } from "./search.js";
+import { displayTag, stripCatalogBracketTags } from "./catalog-tags.js";
 
 const state = {
   documents: [],
   categories: [],
   categoriesById: new Map(),
   query: "",
-  categoryId: "",
+  categoryIds: [],
   tags: [],
   hideArchived: false,
   hideDead: true,
@@ -32,7 +33,8 @@ const els = {
 function readStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
   state.query = params.get("q") ?? "";
-  state.categoryId = params.get("category") ?? "";
+  const categories = params.get("categories") ?? params.get("category") ?? "";
+  state.categoryIds = categories.split(",").map((id) => id.trim()).filter(Boolean);
   state.tags = (params.get("tags") ?? "").split(",").map((tag) => tag.trim()).filter(Boolean);
   state.sort = params.get("sort") === "recent" ? "recent" : "name";
   state.hideArchived = params.get("archived") === "hide";
@@ -42,7 +44,7 @@ function readStateFromUrl() {
 function writeStateToUrl() {
   const params = new URLSearchParams();
   if (state.query) params.set("q", state.query);
-  if (state.categoryId) params.set("category", state.categoryId);
+  if (state.categoryIds.length) params.set("categories", state.categoryIds.join(","));
   if (state.tags.length) params.set("tags", state.tags.join(","));
   if (state.sort !== "name") params.set("sort", state.sort);
   if (state.hideArchived) params.set("archived", "hide");
@@ -64,10 +66,11 @@ function renderCategories() {
 
   const all = document.createElement("button");
   all.type = "button";
-  all.className = "chip" + (state.categoryId ? "" : " is-selected");
+  all.className = "chip" + (state.categoryIds.length ? "" : " is-selected");
   all.textContent = "All categories";
+  all.setAttribute("aria-pressed", String(state.categoryIds.length === 0));
   all.addEventListener("click", () => {
-    state.categoryId = "";
+    state.categoryIds = [];
     render();
   });
   els.categoryList.appendChild(all);
@@ -91,10 +94,12 @@ function renderCategories() {
 }
 
 function categoryButton(category, count, nested) {
+  const selected = state.categoryIds.includes(category.id);
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "chip category-chip" + (nested ? " is-nested" : "") + (state.categoryId === category.id ? " is-selected" : "");
+  button.className = "chip category-chip" + (nested ? " is-nested" : "") + (selected ? " is-selected" : "");
   button.dataset.categoryId = category.id;
+  button.setAttribute("aria-pressed", String(selected));
 
   const name = document.createElement("span");
   name.textContent = category.name;
@@ -104,7 +109,9 @@ function categoryButton(category, count, nested) {
   button.append(name, tally);
 
   button.addEventListener("click", () => {
-    state.categoryId = state.categoryId === category.id ? "" : category.id;
+    state.categoryIds = selected
+      ? state.categoryIds.filter((id) => id !== category.id)
+      : [...state.categoryIds, category.id];
     render();
   });
   return button;
@@ -116,7 +123,8 @@ function renderTags() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "chip" + (state.tags.includes(tag) ? " is-selected" : "");
-    button.textContent = `${tag} (${count})`;
+    button.textContent = `${displayTag(tag)} (${count})`;
+    button.setAttribute("aria-pressed", String(state.tags.includes(tag)));
     button.addEventListener("click", () => {
       state.tags = state.tags.includes(tag)
         ? state.tags.filter((item) => item !== tag)
@@ -130,10 +138,10 @@ function renderTags() {
 function renderActiveFilters() {
   els.activeFilters.replaceChildren();
   const bits = [];
-  if (state.categoryId) {
-    bits.push(state.categoriesById.get(state.categoryId)?.name ?? state.categoryId);
+  for (const categoryId of state.categoryIds) {
+    bits.push(state.categoriesById.get(categoryId)?.name ?? categoryId);
   }
-  bits.push(...state.tags);
+  bits.push(...state.tags.map(displayTag));
   if (state.hideArchived) bits.push("Archived hidden");
   if (!state.hideDead) bits.push("Dead shown");
 
@@ -171,12 +179,15 @@ function renderResults(matches) {
     const badges = document.createElement("div");
     badges.className = "badges";
     badges.appendChild(catalogBadge(doc));
+    for (const tag of doc.tags ?? []) {
+      badges.appendChild(badge(displayTag(tag), "tag-badge"));
+    }
     header.appendChild(badges);
     article.appendChild(header);
 
     const description = document.createElement("p");
     description.className = "description";
-    renderCatalogText(description, doc.description);
+    renderCatalogText(description, stripCatalogBracketTags(doc.description));
     article.appendChild(description);
 
     const meta = document.createElement("p");
@@ -184,7 +195,6 @@ function renderResults(matches) {
     const metaParts = [];
     if (doc.owner) metaParts.push(doc.owner);
     if (doc.categories?.length) metaParts.push(doc.categories.join(", "));
-    if (doc.tags?.length) metaParts.push(doc.tags.join(", "));
     meta.textContent = metaParts.join(" · ");
     article.appendChild(meta);
 
@@ -228,7 +238,7 @@ function render() {
 
   const matches = filterAndSort(state.documents, {
     query: state.query,
-    categoryId: state.categoryId,
+    categoryIds: state.categoryIds,
     tags: state.tags,
     hideArchived: state.hideArchived,
     hideDead: state.hideDead,

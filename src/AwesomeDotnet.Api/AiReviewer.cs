@@ -235,7 +235,7 @@ public sealed class AiReviewer
         AppendBlock(builder, "RATIONALE", record.Rationale);
         AppendBlock(builder, "PROJECT_URL", record.ProjectUrl);
         AppendBlock(builder, "NUGET_URL", record.NugetUrl);
-        AppendBlock(builder, "CATEGORY", record.ProposedCategoryId);
+        AppendBlock(builder, "CATEGORY", string.Join(", ", record.ResolvedCategoryIds()));
         builder.AppendLine("CODE FACTS (trusted):");
         builder.AppendLine($"isGitHub={facts.IsGitHub}");
         builder.AppendLine($"commercialOrProprietary={facts.CommercialOrProprietary}");
