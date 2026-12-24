@@ -1,4 +1,5 @@
 import { apiFetch, getSignedInUser } from "./auth.js";
+import { readCommercialTags, renderCommercialTagCheckboxes } from "./commercial-tags.js";
 
 const form = document.querySelector("#submit-form");
 const authStatus = document.querySelector("#auth-status");
@@ -74,6 +75,7 @@ async function init() {
     ? `Signed in as ${user.login}.`
     : `Local development login: ${localLogin}.`;
   form.hidden = false;
+  renderCommercialTagCheckboxes(document.querySelector("#commercial-tags"));
   await loadCategories();
 }
 
@@ -117,7 +119,8 @@ form.addEventListener("submit", async (event) => {
         nugetUrl: nugetUrl || null,
         proposedCategoryId: category.value,
         description: description.value,
-        rationale: rationale.value
+        rationale: rationale.value,
+        tags: readCommercialTags(document.querySelector("#commercial-tags"))
       })
     });
 
@@ -144,6 +147,7 @@ form.addEventListener("submit", async (event) => {
 
     showResult("The submission passed automatic checks and is pending review.");
     form.reset();
+    renderCommercialTagCheckboxes(document.querySelector("#commercial-tags"));
     setCount(description, document.querySelector("#description-count"));
     setCount(rationale, document.querySelector("#rationale-count"));
   } catch (error) {

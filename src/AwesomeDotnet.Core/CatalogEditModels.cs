@@ -16,6 +16,7 @@ public sealed class CatalogEditRecord
     public required string Name { get; set; }
     public required string Description { get; set; }
     public List<string> CategoryIds { get; set; } = [];
+    public List<string>? Tags { get; set; }
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
     public CatalogEditSnapshot? Previous { get; set; }
@@ -31,6 +32,7 @@ public sealed class CatalogEditSnapshot
     public required string Name { get; set; }
     public required string Description { get; set; }
     public List<string> CategoryIds { get; set; } = [];
+    public List<string> Tags { get; set; } = [];
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
 }

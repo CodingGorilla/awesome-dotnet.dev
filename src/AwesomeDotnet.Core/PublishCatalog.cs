@@ -93,6 +93,11 @@ public static partial class PublishCatalog
         project.Name = edit.Name.Trim();
         project.Description = edit.Description.Trim();
         project.CategoryIds = [.. edit.CategoryIds];
+        if (edit.Tags is not null)
+        {
+            project.Tags = [.. edit.Tags];
+        }
+
         project.Url = edit.Url.Trim();
         project.Status = edit.ListingStatus.Trim();
         project.NormalizedRepo = UrlNormalizer.NormalizeRepo(project.Url);
@@ -209,7 +214,8 @@ public static partial class PublishCatalog
         string.Equals(project.Description, edit.Description.Trim(), StringComparison.Ordinal) &&
         string.Equals(project.Url, edit.Url.Trim(), StringComparison.Ordinal) &&
         string.Equals(project.Status, edit.ListingStatus.Trim(), StringComparison.Ordinal) &&
-        project.CategoryIds.SequenceEqual(edit.CategoryIds, StringComparer.Ordinal);
+        project.CategoryIds.SequenceEqual(edit.CategoryIds, StringComparer.Ordinal) &&
+        (edit.Tags is null || project.Tags.SequenceEqual(edit.Tags, StringComparer.Ordinal));
 
     private static async Task<List<StoredSubmission>> LoadUnpublishedAsync(
         IPublisherStore store,
@@ -350,7 +356,7 @@ public static partial class PublishCatalog
             NormalizedRepo = submission.NormalizedRepo,
             Description = submission.ProposedDescription,
             CategoryIds = [submission.ProposedCategoryId],
-            Tags = [],
+            Tags = [.. submission.Tags],
             Source = "submitted",
             SourceLine = 0,
             SourceLines = [],

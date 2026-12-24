@@ -16,6 +16,7 @@ public sealed class CatalogEditApplyTests
             NormalizedRepo = null,
             Description = "Old description",
             CategoryIds = ["api"],
+            Tags = ["Source Available", "Free"],
             Status = ListingStatus.Listed,
             Maintenance = MaintenanceStatus.Active,
             Health = new HealthEvidence
@@ -34,6 +35,7 @@ public sealed class CatalogEditApplyTests
             Name = "New name",
             Description = "New description",
             CategoryIds = ["testing"],
+            Tags = ["Source Available", "$"],
             Url = "https://github.com/owner/repo",
             ListingStatus = ListingStatus.Archived,
             EditedBy = "Mark",
@@ -44,6 +46,7 @@ public sealed class CatalogEditApplyTests
         Assert.Equal("New name", project.Name);
         Assert.Equal("New description", project.Description);
         Assert.Equal(["testing"], project.CategoryIds);
+        Assert.Equal(["Source Available", "$"], project.Tags);
         Assert.Equal("https://github.com/owner/repo", project.Url);
         Assert.Equal(ListingStatus.Archived, project.Status);
         Assert.Equal("https://example.com/old", project.OriginalUrl);

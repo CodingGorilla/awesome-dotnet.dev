@@ -13,6 +13,7 @@ public sealed class SubmissionRecord
     public required string ProposedDescription { get; set; }
     public required string ProposedCategoryId { get; set; }
     public string Rationale { get; set; } = "";
+    public List<string> Tags { get; set; } = [];
     public string State { get; set; } = "";
     public required string CreatedAt { get; set; }
     public required string UpdatedAt { get; set; }

@@ -126,6 +126,7 @@ public sealed class SubmissionService
             ProposedDescription = payload.Description!.Trim(),
             ProposedCategoryId = payload.ProposedCategoryId!.Trim(),
             Rationale = payload.Rationale!.Trim(),
+            Tags = CommercialTags.Merge([], payload.Tags),
             State = SubmissionStates.Received,
             CreatedAt = now,
             UpdatedAt = now
@@ -303,12 +304,90 @@ public sealed class SubmissionService
             return reviewer.Error.Value;
         }
 
+        var (tagsPayload, tagsError) = await ReadOptionalTagsAsync(request, cancellationToken);
+        if (tagsError is not null)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = tagsError });
+        }
+
         return await DecideAsync(
             id,
             reviewer.User!.Login,
             approve: true,
             reason: "Approved by reviewer. Catalog publishing is batched.",
+            tagsPayload?.Tags,
             cancellationToken);
+    }
+
+    public async Task<(int Status, object Body)> SaveTagsAsync(
+        HttpRequest request,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var reviewer = RequireReviewer(request);
+        if (reviewer.Error is not null)
+        {
+            return reviewer.Error.Value;
+        }
+
+        ReviewTagsRequest? payload;
+        try
+        {
+            payload = await JsonSerializer.DeserializeAsync(
+                request.Body,
+                ApiJsonContext.Default.ReviewTagsRequest,
+                cancellationToken);
+        }
+        catch (JsonException)
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = "Request body must be JSON." });
+        }
+
+        if (!CommercialTags.TryNormalize(payload?.Tags, out var selected, out var tagError))
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError { Error = tagError ?? "Tags are invalid." });
+        }
+
+        var stored = await _store.GetAsync(id, cancellationToken);
+        if (stored is null)
+        {
+            return (StatusCodes.Status404NotFound, new ApiError { Error = "Submission was not found." });
+        }
+
+        if (!CanEditSubmissionTags(stored.Record))
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "Tags can be changed only while the submission is waiting on a reviewer and unpublished."
+            });
+        }
+
+        var record = stored.Record;
+        var merged = CommercialTags.Merge(record.Tags, selected);
+        if (record.Tags.SequenceEqual(merged, StringComparer.Ordinal))
+        {
+            return (StatusCodes.Status200OK, ReviewDetailFor(record, record.State));
+        }
+
+        var now = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+        record.Tags = merged;
+        record.UpdatedAt = now;
+        ApplyCommercialTagFacts(record);
+        AuditTrail.Record(record, reviewer.User!.Login, record.State, record.State, "Reviewer updated commercial tags.", now);
+
+        try
+        {
+            await _store.SaveAsync(record, stored.ETag, cancellationToken);
+        }
+        catch (SubmissionConcurrencyException)
+        {
+            return (StatusCodes.Status409Conflict, new ApiError
+            {
+                Error = "The submission changed while the tags were being saved. Reload and try again."
+            });
+        }
+
+        return (StatusCodes.Status200OK, ReviewDetailFor(record, record.State));
     }
 
     public async Task<(int Status, object Body)> RejectAsync(
@@ -349,7 +428,7 @@ public sealed class SubmissionService
             });
         }
 
-        return await DecideAsync(id, reviewer.User!.Login, approve: false, reason, cancellationToken);
+        return await DecideAsync(id, reviewer.User!.Login, approve: false, reason, requestedTags: null, cancellationToken);
     }
 
     public async Task<(int Status, object Body)> AppealAsync(
@@ -611,6 +690,7 @@ public sealed class SubmissionService
         string reviewerLogin,
         bool approve,
         string reason,
+        List<string>? requestedTags,
         CancellationToken cancellationToken)
     {
         var stored = await _store.GetAsync(id, cancellationToken);
@@ -628,6 +708,17 @@ public sealed class SubmissionService
         }
 
         var record = stored.Record;
+        if (requestedTags is not null)
+        {
+            if (!CommercialTags.TryNormalize(requestedTags, out var selected, out var tagError))
+            {
+                return (StatusCodes.Status400BadRequest, new ApiError { Error = tagError ?? "Tags are invalid." });
+            }
+
+            record.Tags = CommercialTags.Merge(record.Tags, selected);
+            ApplyCommercialTagFacts(record);
+        }
+
         var fromState = record.State;
         var now = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
         record.UpdatedAt = now;
@@ -824,7 +915,59 @@ public sealed class SubmissionService
             reasons.Add($"Rationale must be at most {FieldLimits.Rationale} characters.");
         }
 
+        if (!CommercialTags.TryNormalize(payload.Tags, out _, out var tagError) && tagError is not null)
+        {
+            reasons.Add(tagError);
+        }
+
         return reasons;
+    }
+
+    private static bool CanEditSubmissionTags(SubmissionRecord record) =>
+        record.IsWaitingOnReviewer() &&
+        !string.Equals(record.CatalogPublishStatus, CatalogPublishStatuses.Published, StringComparison.OrdinalIgnoreCase);
+
+    private static void ApplyCommercialTagFacts(SubmissionRecord record)
+    {
+        if (!CommercialTags.IndicatesCommercial(record.Tags))
+        {
+            return;
+        }
+
+        record.ReviewFacts ??= new ReviewFacts();
+        record.ReviewFacts.CommercialOrProprietary = true;
+        record.ReviewFacts.CommercialReason ??= "The submission includes a commercial or proprietary tag.";
+    }
+
+    private static ReviewDetail ReviewDetailFor(SubmissionRecord record, string fromState) => new()
+    {
+        Submission = record,
+        Audit = record.Audit,
+        IsAppeal = record.Appeal is not null,
+        IsAutoRejection = fromState == SubmissionStates.RejectedAuto,
+        IsNonGitHub = IsNonGitHub(record),
+        IsCommercial = record.ReviewFacts?.CommercialOrProprietary == true
+    };
+
+    private static async Task<(ReviewTagsRequest? Payload, string? Error)> ReadOptionalTagsAsync(
+        HttpRequest request,
+        CancellationToken cancellationToken)
+    {
+        using var reader = new StreamReader(request.Body, leaveOpen: true);
+        var text = await reader.ReadToEndAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return (null, null);
+        }
+
+        try
+        {
+            return (JsonSerializer.Deserialize(text, ApiJsonContext.Default.ReviewTagsRequest), null);
+        }
+        catch (JsonException)
+        {
+            return (null, "Request body must be JSON.");
+        }
     }
 
     private static string? EmptyToNull(string? value) =>

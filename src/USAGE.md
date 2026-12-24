@@ -85,7 +85,7 @@ Azure Static Web Apps hosts the `dist/` output and the managed API. `site/static
 
 ## Submissions
 
-The submissions flow accepts **new project submissions**. Signed-in GitHub users can also report a problem with a listed project. Phase 3 adds AI review in shadow mode. Phase 4 adds human review, appeals, an audit trail, and batched catalog publishing.
+The submissions flow accepts **new project submissions**. There is no submitter revise form. Signed-in GitHub users can also report a problem with a listed project. Reviewers revise a published listing from `/review/edit/`. Phase 3 adds AI review in shadow mode. Phase 4 adds human review, appeals, an audit trail, and batched catalog publishing.
 
 Signed-out visitors who open **Submit** first see a public landing page at `/submit/`. That page lists listing qualifications, explains GitHub sign-in, and offers Accept or Cancel. Accept continues to GitHub sign-in and then to the form at `/submit/form/`. Cancel returns to the catalog. Signed-in visitors who open `/submit/` are sent on to the form. The submissions API still requires a signed-in GitHub account.
 
@@ -94,6 +94,7 @@ The form asks for:
 - a title or package name
 - a project URL, a NuGet URL, or both
 - a proposed category from the existing catalog
+- optional license and commercial tags from checkboxes: `$`, `Proprietary`, `Free`, `Free for OSS`, and `Free for non-commercial use`
 - a short description of the project itself
 - a rationale
 
@@ -130,7 +131,8 @@ The detail view shows the submitter fields, each deterministic check with its re
 
 Reviewer actions:
 
-- `POST /api/review/submissions/{id}/approve` records `approved` with `catalogPublishStatus: not_published`.
+- `POST /api/review/submissions/{id}/approve` records `approved` with `catalogPublishStatus: not_published`. The review form can also send the standard commercial tags.
+- `POST /api/review/submissions/{id}/tags` saves the standard commercial tags while the submission is unpublished and waiting on a reviewer.
 - `POST /api/review/submissions/{id}/reject` requires a reason and records `rejected`.
 
 There is no request-changes action. Every state change writes an audit record (who, when, from/to state, reason) on the submission and in a sibling audit blob.
@@ -154,7 +156,7 @@ Per-account report limits default to the same values as submissions: `REPORT_MAX
 
 Open reports appear on `/review/` as their own list, with the project, reason, note, and reporter. Reported text is rendered as plain text and is never sent to the AI reviewer. The reviewer can dismiss a report or edit the catalog entry. Dead-link reports have no special handling; the weekly recheck still marks a project Dead after 3 failed checks.
 
-The reviewer can edit name, description, categories, URL, and listing status from `/review/edit/`. The API stores a pending edit in the same container under `catalog-edits/` with an audit record of what changed, who changed it, and when. The publish workflow applies pending edits to `data/projects.json` together with approved submissions, including a manual run. Applying an edit updates only those listing fields and leaves recheck health fields in place. Recheck continues to update status and health fields and does not overwrite edited name, description, category, or URL values.
+The reviewer can edit name, description, categories, URL, listing status, and the standard commercial tags from `/review/edit/`. Checked boxes add `$`, `Proprietary`, `Free`, `Free for OSS`, or `Free for non-commercial use`. Unchecking removes only that standard tag. Other existing tags stay in place. The API stores a pending edit in the same container under `catalog-edits/` with an audit record of what changed, who changed it, and when. The publish workflow applies pending edits to `data/projects.json` together with approved submissions, including a manual run. Applying an edit updates only those listing fields and leaves recheck health fields in place. Recheck continues to update status and health fields and does not overwrite edited name, description, category, URL, or tag values.
 
 ### Batch publishing
 
