@@ -8,6 +8,11 @@ const title = document.querySelector("#title");
 const description = document.querySelector("#description");
 const rationale = document.querySelector("#rationale");
 const result = document.querySelector("#form-result");
+const submitButton = document.querySelector("#submit-button");
+const submitStatus = document.querySelector("#submit-status");
+const submitStatusText = document.querySelector("#submit-status-text");
+
+let submitting = false;
 
 function setCount(field, target) {
   target.textContent = String(field.value.length);
@@ -27,6 +32,17 @@ function showResult(message, reasons = []) {
       list.appendChild(item);
     }
     result.appendChild(list);
+  }
+}
+
+function setBusy(busy, message = "") {
+  submitting = busy;
+  form.setAttribute("aria-busy", busy ? "true" : "false");
+  submitButton.disabled = busy;
+  submitButton.textContent = busy ? "Submitting…" : "Submit project";
+  submitStatus.hidden = !busy;
+  if (busy) {
+    submitStatusText.textContent = message;
   }
 }
 
@@ -66,11 +82,18 @@ rationale.addEventListener("input", () => setCount(rationale, document.querySele
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (submitting) {
+    return;
+  }
+
   result.hidden = true;
+  submitting = true;
+  submitButton.disabled = true;
 
   const projectTitle = title.value.trim();
   if (!projectTitle) {
     showResult("A title or package name is required.");
+    setBusy(false);
     return;
   }
 
@@ -78,46 +101,56 @@ form.addEventListener("submit", async (event) => {
   const nugetUrl = document.querySelector("#nuget-url").value.trim();
   if (!projectUrl && !nugetUrl) {
     showResult("Provide a project URL, a NuGet URL, or both.");
+    setBusy(false);
     return;
   }
 
-  const response = await apiFetch("/api/submissions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      title: projectTitle,
-      projectUrl: projectUrl || null,
-      nugetUrl: nugetUrl || null,
-      proposedCategoryId: category.value,
-      description: description.value,
-      rationale: rationale.value
-    })
-  });
+  setBusy(true, "Saving submission and running automatic checks…");
 
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    showResult(payload.error ?? "The submission could not be stored.", payload.reasons ?? []);
-    return;
+  try {
+    const response = await apiFetch("/api/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: projectTitle,
+        projectUrl: projectUrl || null,
+        nugetUrl: nugetUrl || null,
+        proposedCategoryId: category.value,
+        description: description.value,
+        rationale: rationale.value
+      })
+    });
+
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      showResult(payload.error ?? "The submission could not be stored.", payload.reasons ?? []);
+      return;
+    }
+
+    if (payload.state === "rejected_auto") {
+      showResult("The submission was rejected by automatic checks.", payload.rejectionReasons ?? []);
+      return;
+    }
+
+    if (payload.state === "received") {
+      showResult("The submission was stored. Automatic checks did not finish yet and can be retried from My submissions.");
+      return;
+    }
+
+    if (payload.id) {
+      setBusy(true, "Running review…");
+      await apiFetch(`/api/submissions/${payload.id}/ai-review`, { method: "POST" }).catch(() => {});
+    }
+
+    showResult("The submission passed automatic checks and is pending review.");
+    form.reset();
+    setCount(description, document.querySelector("#description-count"));
+    setCount(rationale, document.querySelector("#rationale-count"));
+  } catch (error) {
+    showResult(error?.message || "The submission could not be stored.");
+  } finally {
+    setBusy(false);
   }
-
-  if (payload.state === "rejected_auto") {
-    showResult("The submission was rejected by automatic checks.", payload.rejectionReasons ?? []);
-    return;
-  }
-
-  if (payload.state === "received") {
-    showResult("The submission was stored. Automatic checks did not finish yet and can be retried from My submissions.");
-    return;
-  }
-
-  if (payload.id) {
-    await apiFetch(`/api/submissions/${payload.id}/ai-review`, { method: "POST" }).catch(() => {});
-  }
-
-  showResult("The submission passed automatic checks and is pending review.");
-  form.reset();
-  setCount(description, document.querySelector("#description-count"));
-  setCount(rationale, document.querySelector("#rationale-count"));
 });
 
 init().catch((error) => {
