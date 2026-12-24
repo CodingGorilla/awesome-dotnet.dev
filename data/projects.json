@@ -80,7 +80,7 @@
     "url": "https://github.com/ActualLab/Fusion",
     "originalUrl": "https://github.com/ActualLab/Fusion",
     "normalizedRepo": "github:actuallab/fusion",
-    "description": "Skip SignalR and gRPC. Build real-time Blazor and MAUI apps while writing just 0.1% of the usual real-time update code. Handle 10\u00d7 more API requests with the ActualLab.Rpc protocol\u2014or 1000\u00d7 more with Fusion\u2019s transparent and perfectly coherent caching. [Samples](https://github.com/ActualLab/Fusion.Samples). [Documentation](https://fusion.actuallab.net/).",
+    "description": "Skip SignalR and gRPC. Build real-time Blazor and MAUI apps while writing just 0.1% of the usual real-time update code. Handle 10\u00D7 more API requests with the ActualLab.Rpc protocol\u2014or 1000\u00D7 more with Fusion\u2019s transparent and perfectly coherent caching. [Samples](https://github.com/ActualLab/Fusion.Samples). [Documentation](https://fusion.actuallab.net/).",
     "categoryIds": [
       "application-frameworks"
     ],
@@ -224,7 +224,7 @@
     "url": "https://github.com/dotnetcore/AgileConfig",
     "originalUrl": "https://github.com/dotnetcore/AgileConfig",
     "normalizedRepo": "github:dotnetcore/agileconfig",
-    "description": "AgileConfig is a lightweight configuration center that helps you manage all your application's configurations through website. - **NOTE**: This is not affiliated with Microsoft or .NET",
+    "description": "AgileConfig is a lightweight configuration center that helps you manage all your application\u0027s configurations through website. - **NOTE**: This is not affiliated with Microsoft or .NET",
     "categoryIds": [
       "configuration"
     ],
@@ -368,7 +368,7 @@
     "url": "https://www.alglib.net/",
     "originalUrl": "https://www.alglib.net/",
     "normalizedRepo": null,
-    "description": "ALGLIB is a cross-platform numerical analysis and data processing library. It supports several programming languages (C++, C#, Delphi) and several operating systems (Windows and POSIX, including Linux) **[Proprietary]** and **[Free Edition]**",
+    "description": "ALGLIB is a cross-platform numerical analysis and data processing library. It supports several programming languages (C\u002B\u002B, C#, Delphi) and several operating systems (Windows and POSIX, including Linux) **[Proprietary]** and **[Free Edition]**",
     "categoryIds": [
       "mathematics"
     ],
@@ -396,7 +396,7 @@
       "signalDate": "2022-12-05T15:56:22Z",
       "resolvedUrl": "https://www.alglib.net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'alglib.net' publish date."
+      "notes": "Used NuGet package \u0027alglib.net\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -515,7 +515,7 @@
     "url": "https://github.com/qishibo/AnotherRedisDesktopManager",
     "originalUrl": "https://github.com/qishibo/AnotherRedisDesktopManager",
     "normalizedRepo": "github:qishibo/anotherredisdesktopmanager",
-    "description": "A faster, better and more stable redis desktop manager [GUI client], compatible with Linux, Windows, Mac. What's more, it won't crash when loading massive keys.",
+    "description": "A faster, better and more stable redis desktop manager [GUI client], compatible with Linux, Windows, Mac. What\u0027s more, it won\u0027t crash when loading massive keys.",
     "categoryIds": [
       "tools"
     ],
@@ -651,7 +651,7 @@
       "signalDate": "2017-09-26T20:03:31Z",
       "resolvedUrl": "https://www.appveyor.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Appveyor.TestLogger' publish date."
+      "notes": "Used NuGet package \u0027Appveyor.TestLogger\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -698,7 +698,7 @@
     "url": "https://github.com/fsprojects/Argu",
     "originalUrl": "https://github.com/fsprojects/Argu",
     "normalizedRepo": "github:fsprojects/argu",
-    "description": "Declarative CLI argument & XML configuration parser for F# applications.",
+    "description": "Declarative CLI argument \u0026 XML configuration parser for F# applications.",
     "categoryIds": [
       "cli"
     ],
@@ -795,7 +795,7 @@
       "signalDate": "2026-12-08T23:11:01Z",
       "resolvedUrl": "https://dotnet.microsoft.com/en-us/apps/aspnet",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Microsoft.AspNetCore.Http' publish date."
+      "notes": "Used NuGet package \u0027Microsoft.AspNetCore.Http\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -1049,7 +1049,7 @@
       "signalDate": "2026-12-09T03:49:44Z",
       "resolvedUrl": "https://products.aspose.com/drawing/net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Aspose.Drawing' publish date."
+      "notes": "Used NuGet package \u0027Aspose.Drawing\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -1060,7 +1060,7 @@
     "url": "https://bitbucket.org/Starnick/assimpnet",
     "originalUrl": "https://bitbucket.org/Starnick/assimpnet",
     "normalizedRepo": "bitbucket:starnick/assimpnet",
-    "description": "A cross-platform .NET Standard wrapper for the Open Asset Importer (\"Assimp\"). The library enables importing, processing, and exporting of 3D models for rendering in graphics/game applications. Over 40 formats are supported for importing (e.g. OBJ, FBX, GLTF, 3DS, Collada) and a subset of those formats can be exported to (e.g. OBJ, GLTF, 3DS, Collada). Mesh processing features allow for mesh data to be generated or optimized for real-time rendering.",
+    "description": "A cross-platform .NET Standard wrapper for the Open Asset Importer (\u0022Assimp\u0022). The library enables importing, processing, and exporting of 3D models for rendering in graphics/game applications. Over 40 formats are supported for importing (e.g. OBJ, FBX, GLTF, 3DS, Collada) and a subset of those formats can be exported to (e.g. OBJ, GLTF, 3DS, Collada). Mesh processing features allow for mesh data to be generated or optimized for real-time rendering.",
     "categoryIds": [
       "graphics"
     ],
@@ -1204,7 +1204,7 @@
     "url": "https://github.com/AutoFixture/AutoFixture",
     "originalUrl": "https://github.com/AutoFixture/AutoFixture",
     "normalizedRepo": "github:autofixture/autofixture",
-    "description": "AutoFixture is an open source framework for .NET designed to minimize the 'Arrange' phase of your unit tests",
+    "description": "AutoFixture is an open source framework for .NET designed to minimize the \u0027Arrange\u0027 phase of your unit tests",
     "categoryIds": [
       "testing"
     ],
@@ -1240,7 +1240,7 @@
     "url": "https://github.com/stbychkov/AutoLoggerMessage",
     "originalUrl": "https://github.com/stbychkov/AutoLoggerMessage",
     "normalizedRepo": "github:stbychkov/autologgermessage",
-    "description": "A source generator that automatically migrates all logging calls to high-performant `LoggerMessage` version.",
+    "description": "A source generator that automatically migrates all logging calls to high-performant \u0060LoggerMessage\u0060 version.",
     "categoryIds": [
       "logging"
     ],
@@ -2024,7 +2024,7 @@
       "signalDate": "2026-04-21T15:28:53Z",
       "resolvedUrl": "https://docs.bugsnag.com/platforms/dotnet/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Bugsnag' publish date."
+      "notes": "Used NuGet package \u0027Bugsnag\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -2134,7 +2134,7 @@
       "signalDate": "2026-11-05T21:48:29Z",
       "resolvedUrl": "https://bunifuframework.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Bunifu.UI.WinForms' publish date."
+      "notes": "Used NuGet package \u0027Bunifu.UI.WinForms\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -2677,7 +2677,7 @@
       "signalDate": "2017-05-22T10:13:02Z",
       "resolvedUrl": "https://catlight.io/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'CatlightApi' publish date."
+      "notes": "Used NuGet package \u0027CatlightApi\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -2724,7 +2724,7 @@
     "url": "https://github.com/chocolatey/choco",
     "originalUrl": "https://github.com/chocolatey/choco",
     "normalizedRepo": "github:chocolatey/choco",
-    "description": "like `yum` or `apt-get`, but for Windows.",
+    "description": "like \u0060yum\u0060 or \u0060apt-get\u0060, but for Windows.",
     "categoryIds": [
       "install-tools"
     ],
@@ -3377,7 +3377,7 @@
     "url": "https://github.com/hlaueriksson/CommandQuery",
     "originalUrl": "https://github.com/hlaueriksson/CommandQuery",
     "normalizedRepo": "github:hlaueriksson/commandquery",
-    "description": "Command Query Separation for \ud83c\udf10ASP.NET Core \u26a1AWS Lambda \u26a1Azure Functions \u26a1Google Cloud Functions \ud83c\udf10ASP.NET Web API 2",
+    "description": "Command Query Separation for \uD83C\uDF10ASP.NET Core \u26A1AWS Lambda \u26A1Azure Functions \u26A1Google Cloud Functions \uD83C\uDF10ASP.NET Web API 2",
     "categoryIds": [
       "api"
     ],
@@ -3413,7 +3413,7 @@
     "url": "https://github.com/CommunityToolkit",
     "originalUrl": "https://github.com/CommunityToolkit",
     "normalizedRepo": "github:communitytoolkit/communitytoolkit",
-    "description": "Collection of control & helper libraries and samples for various .NET technologies. Contains modern MVVM library, supported by Microsoft. Includes [Windows Community Toolkit](https://github.com/CommunityToolkit/WindowsCommunityToolkit), [MAUI Community Toolkit](https://github.com/CommunityToolkit/Maui), and [Dotnet Community Toolkit](https://github.com/CommunityToolkit/dotnet).",
+    "description": "Collection of control \u0026 helper libraries and samples for various .NET technologies. Contains modern MVVM library, supported by Microsoft. Includes [Windows Community Toolkit](https://github.com/CommunityToolkit/WindowsCommunityToolkit), [MAUI Community Toolkit](https://github.com/CommunityToolkit/Maui), and [Dotnet Community Toolkit](https://github.com/CommunityToolkit/dotnet).",
     "categoryIds": [
       "mvvm"
     ],
@@ -3589,11 +3589,11 @@
   },
   {
     "id": "confluent-s-net-client",
-    "name": "Confluent's .NET Client",
+    "name": "Confluent\u0027s .NET Client",
     "url": "https://github.com/confluentinc/confluent-kafka-dotnet",
     "originalUrl": "https://github.com/confluentinc/confluent-kafka-dotnet",
     "normalizedRepo": "github:confluentinc/confluent-kafka-dotnet",
-    "description": "Confluent's .NET Client for Apache Kafka.",
+    "description": "Confluent\u0027s .NET Client for Apache Kafka.",
     "categoryIds": [
       "queue"
     ],
@@ -3665,7 +3665,7 @@
     "url": "https://consulo.io",
     "originalUrl": "https://consulo.io",
     "normalizedRepo": "github:consulo/consulo-csharp",
-    "description": "A cross-platform IDE with C# & Java support, fork of IntelliJ IDEA Community Edition",
+    "description": "A cross-platform IDE with C# \u0026 Java support, fork of IntelliJ IDEA Community Edition",
     "categoryIds": [
       "ide"
     ],
@@ -3845,7 +3845,7 @@
     "url": "https://github.com/mono/CppSharp",
     "originalUrl": "https://github.com/mono/CppSharp",
     "normalizedRepo": "github:mono/cppsharp",
-    "description": "Tools to surface C++ APIs to C#",
+    "description": "Tools to surface C\u002B\u002B APIs to C#",
     "categoryIds": [
       "interoperability"
     ],
@@ -4279,7 +4279,7 @@
     "url": "https://github.com/jitbit/CsvExport",
     "originalUrl": "https://github.com/jitbit/CsvExport",
     "normalizedRepo": "github:jitbit/csvexport",
-    "description": "Very simple & lightweight CSV exporter, Excel friendly, escapes text & quotes etc.",
+    "description": "Very simple \u0026 lightweight CSV exporter, Excel friendly, escapes text \u0026 quotes etc.",
     "categoryIds": [
       "serialization"
     ],
@@ -4495,7 +4495,7 @@
     "url": "https://github.com/joaomatossilva/DateTimeExtensions",
     "originalUrl": "https://github.com/joaomatossilva/DateTimeExtensions",
     "normalizedRepo": "github:joaomatossilva/datetimeextensions",
-    "description": "Common Date Time operations on the form of extensions to `System.DateTime`, including holidays and working days calculations on several culture locales.",
+    "description": "Common Date Time operations on the form of extensions to \u0060System.DateTime\u0060, including holidays and working days calculations on several culture locales.",
     "categoryIds": [
       "datetime"
     ],
@@ -4711,7 +4711,7 @@
     "url": "https://github.com/MatthewKing/DeviceId",
     "originalUrl": "https://github.com/MatthewKing/DeviceId",
     "normalizedRepo": "github:matthewking/deviceid",
-    "description": "Generate a 'device ID' that can be used to uniquely identify a computer.",
+    "description": "Generate a \u0027device ID\u0027 that can be used to uniquely identify a computer.",
     "categoryIds": [
       "misc"
     ],
@@ -5027,7 +5027,7 @@
       "signalDate": "2026-12-09T12:08:38Z",
       "resolvedUrl": "https://bitmiracle.com/pdf-library/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'BitMiracle.Docotic.Pdf' publish date."
+      "notes": "Used NuGet package \u0027BitMiracle.Docotic.Pdf\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -5279,7 +5279,7 @@
       "signalDate": "2026-10-28T01:17:55Z",
       "resolvedUrl": "https://www.dnnsoftware.com/community/download",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'DotNetNuke.Core' publish date."
+      "notes": "Used NuGet package \u0027DotNetNuke.Core\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -5290,7 +5290,7 @@
     "url": "https://github.com/Azure/DotNetty",
     "originalUrl": "https://github.com/Azure/DotNetty",
     "normalizedRepo": "github:azure/dotnetty",
-    "description": "DotNetty is a port of Netty, asynchronous event-driven network application framework for rapid development of maintainable high performance protocol servers & clients.",
+    "description": "DotNetty is a port of Netty, asynchronous event-driven network application framework for rapid development of maintainable high performance protocol servers \u0026 clients.",
     "categoryIds": [
       "application-frameworks"
     ],
@@ -5326,7 +5326,7 @@
     "url": "https://www.jetbrains.com/decompiler/",
     "originalUrl": "https://www.jetbrains.com/decompiler/",
     "normalizedRepo": null,
-    "description": "Free-of-charge standalone tool based on ReSharper's bundled decompiler. It can reliably decompile any .NET assembly into equivalent C# or IL code. It can create Visual Studio solutions based on the original binary files in a straight-forward way. **[Proprietary]** **[Free]**",
+    "description": "Free-of-charge standalone tool based on ReSharper\u0027s bundled decompiler. It can reliably decompile any .NET assembly into equivalent C# or IL code. It can create Visual Studio solutions based on the original binary files in a straight-forward way. **[Proprietary]** **[Free]**",
     "categoryIds": [
       "decompilation"
     ],
@@ -5365,7 +5365,7 @@
     "url": "https://github.com/ikpil/DotRecast",
     "originalUrl": "https://github.com/ikpil/DotRecast",
     "normalizedRepo": "github:ikpil/dotrecast",
-    "description": "A port of Recast & Detour, navigation mesh toolset for games, Unity3D, servers, C#",
+    "description": "A port of Recast \u0026 Detour, navigation mesh toolset for games, Unity3D, servers, C#",
     "categoryIds": [
       "game"
     ],
@@ -5401,7 +5401,7 @@
     "url": "https://github.com/riganti/dotvvm",
     "originalUrl": "https://github.com/riganti/dotvvm",
     "normalizedRepo": "github:riganti/dotvvm",
-    "description": "MVVM framework for people who don't like to write JavaScript, with OWIN and ASP.NET Core support and a free extension for Visual Studio 2015 and 2017.",
+    "description": "MVVM framework for people who don\u0027t like to write JavaScript, with OWIN and ASP.NET Core support and a free extension for Visual Studio 2015 and 2017.",
     "categoryIds": [
       "web-frameworks"
     ],
@@ -5833,7 +5833,7 @@
     "url": "https://github.com/borisdj/EFCore.BulkExtensions",
     "originalUrl": "https://github.com/borisdj/EFCore.BulkExtensions",
     "normalizedRepo": "github:borisdj/efcore.bulkextensions",
-    "description": "Entity Framework Core Bulk Extensions for super fast (BulkCopy) CRUD ops + SaveChanges on multiple DBs: SQL, PG, My, Lite.",
+    "description": "Entity Framework Core Bulk Extensions for super fast (BulkCopy) CRUD ops \u002B SaveChanges on multiple DBs: SQL, PG, My, Lite.",
     "categoryIds": [
       "orm"
     ],
@@ -5941,7 +5941,7 @@
     "url": "https://github.com/elastic/elasticsearch-net",
     "originalUrl": "https://github.com/elastic/elasticsearch-net",
     "normalizedRepo": "github:elastic/elasticsearch-net",
-    "description": "Elasticsearch.Net & NEST",
+    "description": "Elasticsearch.Net \u0026 NEST",
     "categoryIds": [
       "search"
     ],
@@ -6041,7 +6041,7 @@
       "signalDate": "2026-09-02T09:35:41Z",
       "resolvedUrl": "https://elmah.io/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'elmah.io' publish date."
+      "notes": "Used NuGet package \u0027elmah.io\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -6149,7 +6149,7 @@
       "signalDate": "2026-11-27T00:00:14Z",
       "resolvedUrl": "https://www.emgu.com/wiki/index.php/Main_Page",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Emgu.CV' publish date."
+      "notes": "Used NuGet package \u0027Emgu.CV\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -6188,7 +6188,7 @@
       "signalDate": "2017-03-26T17:25:18Z",
       "resolvedUrl": "https://www.emptykeys.com/ui_library/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'EmptyKeysUI' publish date."
+      "notes": "Used NuGet package \u0027EmptyKeysUI\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -6226,7 +6226,7 @@
       "signalDate": "2026-08-17T15:34:07Z",
       "resolvedUrl": "https://www.identityserver.com/products/enforcer",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Rsk.Enforcer' publish date."
+      "notes": "Used NuGet package \u0027Rsk.Enforcer\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -6273,7 +6273,7 @@
     "url": "https://efplayground.io",
     "originalUrl": "https://efplayground.io",
     "normalizedRepo": null,
-    "description": "Examine the generated SQL for migrations and queries by writing `DbContext` and queries using it in the browser. Learn by example, compare different versions of Entity Framework and providers such as MS SQL, PostgreSql and Sqlite.",
+    "description": "Examine the generated SQL for migrations and queries by writing \u0060DbContext\u0060 and queries using it in the browser. Learn by example, compare different versions of Entity Framework and providers such as MS SQL, PostgreSql and Sqlite.",
     "categoryIds": [
       "code-snippets"
     ],
@@ -6746,7 +6746,7 @@
     "url": "https://github.com/exceptionless/Exceptionless.DateTimeExtensions",
     "originalUrl": "https://github.com/exceptionless/Exceptionless.DateTimeExtensions",
     "normalizedRepo": "github:exceptionless/exceptionless.datetimeextensions",
-    "description": "DateTimeRange, Business Day and various `DateTime`, `DateTimeOffset`, `TimeSpan` extension methods.",
+    "description": "DateTimeRange, Business Day and various \u0060DateTime\u0060, \u0060DateTimeOffset\u0060, \u0060TimeSpan\u0060 extension methods.",
     "categoryIds": [
       "datetime"
     ],
@@ -7106,7 +7106,7 @@
     "url": "https://github.com/jitbit/FastCache",
     "originalUrl": "https://github.com/jitbit/FastCache",
     "normalizedRepo": "github:jitbit/fastcache",
-    "description": "10X faster alternative to `MemoryCache` for .NET",
+    "description": "10X faster alternative to \u0060MemoryCache\u0060 for .NET",
     "categoryIds": [
       "caching"
     ],
@@ -7142,7 +7142,7 @@
     "url": "https://github.com/lofcz/FastCloner",
     "originalUrl": "https://github.com/lofcz/FastCloner",
     "normalizedRepo": "github:lofcz/fastcloner",
-    "description": "Fast deep cloning library for .NET 8+. Zero-config, works out of the box.",
+    "description": "Fast deep cloning library for .NET 8\u002B. Zero-config, works out of the box.",
     "categoryIds": [
       "tools"
     ],
@@ -8057,7 +8057,7 @@
     "url": "https://github.com/dotnetcore/FreeSql",
     "originalUrl": "https:/github.com/dotnetcore/FreeSql",
     "normalizedRepo": "github:dotnetcore/freesql",
-    "description": "a convenient ORM in dotnet, supports MySql, SqlServer, PostgreSQL, Oracle, Sqlite, Firebird, \u8fbe\u68a6, \u4eba\u5927\u91d1\u4ed3, \u795e\u821f\u901a\u7528, \u7ff0\u9ad8 and Access. - **NOTE**: This is not affiliated with Microsoft or .NET",
+    "description": "a convenient ORM in dotnet, supports MySql, SqlServer, PostgreSQL, Oracle, Sqlite, Firebird, \u8FBE\u68A6, \u4EBA\u5927\u91D1\u4ED3, \u795E\u821F\u901A\u7528, \u7FF0\u9AD8 and Access. - **NOTE**: This is not affiliated with Microsoft or .NET",
     "categoryIds": [
       "orm"
     ],
@@ -8129,7 +8129,7 @@
     "url": "https://github.com/friflo/Friflo.Json.Fliox",
     "originalUrl": "https://github.com/friflo/Friflo.Json.Fliox",
     "normalizedRepo": "github:friflo/friflo.json.fliox",
-    "description": "High performane ORM for Sqlite, MySql, SqlServer, PostgreSQL & NoSQL. Provides server with REST, GraphQL & WebSocket / PubSub API.",
+    "description": "High performane ORM for Sqlite, MySql, SqlServer, PostgreSQL \u0026 NoSQL. Provides server with REST, GraphQL \u0026 WebSocket / PubSub API.",
     "categoryIds": [
       "orm"
     ],
@@ -8413,7 +8413,7 @@
       "signalDate": "2026-12-07T05:16:19Z",
       "resolvedUrl": "https://www.gemboxsoftware.com/bundle",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'GemBox.Bundle' publish date."
+      "notes": "Used NuGet package \u0027GemBox.Bundle\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -8496,7 +8496,7 @@
     "url": "https://github.com/GeoJSON-Net/GeoJSON.Net",
     "originalUrl": "https://github.com/GeoJSON-Net/GeoJSON.Net",
     "normalizedRepo": "github:geojson-net/geojson.net",
-    "description": ".Net library for GeoJSON types & corresponding Json.Net (de)serializers",
+    "description": ".Net library for GeoJSON types \u0026 corresponding Json.Net (de)serializers",
     "categoryIds": [
       "gis"
     ],
@@ -8784,7 +8784,7 @@
     "url": "https://github.com/graphql-dotnet/graphql-dotnet",
     "originalUrl": "https://github.com/graphql-dotnet/graphql-dotnet",
     "normalizedRepo": "github:graphql-dotnet/graphql-dotnet",
-    "description": "Implementation of [Facebook's GraphQL](https://github.com/graphql/graphql-spec) in .Net",
+    "description": "Implementation of [Facebook\u0027s GraphQL](https://github.com/graphql/graphql-spec) in .Net",
     "categoryIds": [
       "graphql"
     ],
@@ -8856,7 +8856,7 @@
     "url": "https://github.com/fullstorydev/grpcui",
     "originalUrl": "https://github.com/fullstorydev/grpcui",
     "normalizedRepo": "github:fullstorydev/grpcui",
-    "description": "gRPC UI is a command-line tool that lets you interact with gRPC servers via a browser. It's sort of like Postman, but for gRPC APIs instead of REST.",
+    "description": "gRPC UI is a command-line tool that lets you interact with gRPC servers via a browser. It\u0027s sort of like Postman, but for gRPC APIs instead of REST.",
     "categoryIds": [
       "rpc"
     ],
@@ -8892,7 +8892,7 @@
     "url": "https://github.com/fullstorydev/grpcurl",
     "originalUrl": "https://github.com/fullstorydev/grpcurl",
     "normalizedRepo": "github:fullstorydev/grpcurl",
-    "description": "gRPCurl is a command-line tool that lets you interact with gRPC servers. It's basically curl for gRPC servers.",
+    "description": "gRPCurl is a command-line tool that lets you interact with gRPC servers. It\u0027s basically curl for gRPC servers.",
     "categoryIds": [
       "rpc"
     ],
@@ -8928,7 +8928,7 @@
     "url": "https://github.com/mono/gtk-sharp",
     "originalUrl": "https://github.com/mono/gtk-sharp",
     "normalizedRepo": "github:mono/gtk-sharp",
-    "description": "Gtk# is a Mono/.NET binding to the cross platform Gtk+ GUI toolkit and the foundation of most GUI apps built with Mono",
+    "description": "Gtk# is a Mono/.NET binding to the cross platform Gtk\u002B GUI toolkit and the foundation of most GUI apps built with Mono",
     "categoryIds": [
       "gui-framework"
     ],
@@ -9425,7 +9425,7 @@
       "signalDate": "2026-05-26T15:32:41Z",
       "resolvedUrl": "https://www.altimesh.com/hybridizer-essentials/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Hybridizer' publish date."
+      "notes": "Used NuGet package \u0027Hybridizer\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -9508,7 +9508,7 @@
     "url": "https://github.com/IdentityModel",
     "originalUrl": "https://github.com/IdentityModel",
     "normalizedRepo": "github:duendearchive/identitymodel",
-    "description": "Helper library for identity & access control in .NET 4.5 and MVC4/Web API.",
+    "description": "Helper library for identity \u0026 access control in .NET 4.5 and MVC4/Web API.",
     "categoryIds": [
       "authentication-and-authorization"
     ],
@@ -9749,7 +9749,7 @@
       "signalDate": "2026-12-23T10:28:26Z",
       "resolvedUrl": "https://imageresizing.net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'ImageResizer' publish date."
+      "notes": "Used NuGet package \u0027ImageResizer\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -10001,7 +10001,7 @@
       "signalDate": "2026-11-17T01:59:28Z",
       "resolvedUrl": "https://ionide.io/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Ionide.Analyzers' publish date."
+      "notes": "Used NuGet package \u0027Ionide.Analyzers\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -10076,7 +10076,7 @@
       "signalDate": "2026-11-30T10:20:45Z",
       "resolvedUrl": "https://ironpdf.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'IronPdf' publish date."
+      "notes": "Used NuGet package \u0027IronPdf\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -10306,7 +10306,7 @@
     "url": "https://elmah.io/tools/json-formatter/",
     "originalUrl": "https://elmah.io/tools/json-formatter/",
     "normalizedRepo": null,
-    "description": "A blazing fast JSON formatter and validator that won't share JSON with a server.",
+    "description": "A blazing fast JSON formatter and validator that won\u0027t share JSON with a server.",
     "categoryIds": [
       "tools"
     ],
@@ -10522,7 +10522,7 @@
     "url": "https://github.com/louthy/language-ext",
     "originalUrl": "https://github.com/louthy/language-ext",
     "normalizedRepo": "github:louthy/language-ext",
-    "description": "This library uses and abuses the features of C# 6+ to provide a functional 'Base class library', that, if you squint, can look like extensions to the language itself. It also includes an 'Erlang like' process system (actors) that can optionally persist messages and state to Redis (note you can use it without Redis for in-app messaging). The process system additionally supports Rx streams of messages and state allowing for a complete system of reactive events and message dispatch.",
+    "description": "This library uses and abuses the features of C# 6\u002B to provide a functional \u0027Base class library\u0027, that, if you squint, can look like extensions to the language itself. It also includes an \u0027Erlang like\u0027 process system (actors) that can optionally persist messages and state to Redis (note you can use it without Redis for in-app messaging). The process system additionally supports Rx streams of messages and state allowing for a complete system of reactive events and message dispatch.",
     "categoryIds": [
       "functional-programming"
     ],
@@ -10871,7 +10871,7 @@
       "signalDate": "2023-01-24T07:04:20Z",
       "resolvedUrl": "https://www.linqpad.net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'LINQPad' publish date."
+      "notes": "Used NuGet package \u0027LINQPad\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -10990,7 +10990,7 @@
     "url": "https://github.com/beto-rodriguez/LiveCharts2",
     "originalUrl": "https://github.com/beto-rodriguez/LiveCharts2",
     "normalizedRepo": "github:live-charts/livecharts2",
-    "description": "Simple, flexible, interactive & powerful charts, maps, and gauges for .Net. LiveCharts2 supports WPF, WinForms, Xamarin, Avalonia, WinUI, UWP.",
+    "description": "Simple, flexible, interactive \u0026 powerful charts, maps, and gauges for .Net. LiveCharts2 supports WPF, WinForms, Xamarin, Avalonia, WinUI, UWP.",
     "categoryIds": [
       "graphics"
     ],
@@ -11162,7 +11162,7 @@
       "signalDate": "2026-11-12T20:25:46Z",
       "resolvedUrl": "https://logging.apache.org/log4net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'log4net' publish date."
+      "notes": "Used NuGet package \u0027log4net\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -11173,7 +11173,7 @@
     "url": "https://github.com/logary/logary",
     "originalUrl": "https://github.com/logary/logary",
     "normalizedRepo": "github:causiq/logary",
-    "description": "Logary is a high performance, multi-target logging, metric, tracing and health-check library for Mono and .NET. .NET's answer to DropWizard. Supports many targets, built for micro-services.",
+    "description": "Logary is a high performance, multi-target logging, metric, tracing and health-check library for Mono and .NET. .NET\u0027s answer to DropWizard. Supports many targets, built for micro-services.",
     "categoryIds": [
       "logging"
     ],
@@ -11348,7 +11348,7 @@
       "signalDate": "2024-11-17T03:44:52Z",
       "resolvedUrl": "https://onloupe.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Loupe.Agent.Core.Extensibility' publish date."
+      "notes": "Used NuGet package \u0027Loupe.Agent.Core.Extensibility\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -11431,7 +11431,7 @@
     "url": "https://github.com/bleroy/lunr-core",
     "originalUrl": "https://github.com/bleroy/lunr-core",
     "normalizedRepo": "github:bleroy/lunr-core",
-    "description": "Lunr-core is a small, full text search library for use in small applications. It's a .NET port of LUNR.js.",
+    "description": "Lunr-core is a small, full text search library for use in small applications. It\u0027s a .NET port of LUNR.js.",
     "categoryIds": [
       "search"
     ],
@@ -11719,7 +11719,7 @@
     "url": "http://mwinapi.sourceforge.net/",
     "originalUrl": "http://mwinapi.sourceforge.net/",
     "normalizedRepo": "sourceforge:mwinapi",
-    "description": "Introspect and automate third-party Windows / VC++ applications without needing its source code.",
+    "description": "Introspect and automate third-party Windows / VC\u002B\u002B applications without needing its source code.",
     "categoryIds": [
       "ui-automation"
     ],
@@ -12043,7 +12043,7 @@
     "url": "https://github.com/IgnaceMaes/MaterialSkin",
     "originalUrl": "https://github.com/IgnaceMaes/MaterialSkin",
     "normalizedRepo": "github:ignacemaes/materialskin",
-    "description": "Theming .NET WinForms, C# or VB.Net, to Google's Material Design principles.",
+    "description": "Theming .NET WinForms, C# or VB.Net, to Google\u0027s Material Design principles.",
     "categoryIds": [
       "gui-themed-control-toolkits"
     ],
@@ -12140,7 +12140,7 @@
       "signalDate": "2025-03-02T15:35:08Z",
       "resolvedUrl": "https://www.mathdotnet.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'MathNet.Numerics' publish date."
+      "notes": "Used NuGet package \u0027MathNet.Numerics\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -12907,7 +12907,7 @@
     "url": "https://github.com/TurnerSoftware/MongoFramework",
     "originalUrl": "https://github.com/TurnerSoftware/MongoFramework",
     "normalizedRepo": "github:turnersoftware/mongoframework",
-    "description": "An \"Entity Framework\"-like interface for MongoDB",
+    "description": "An \u0022Entity Framework\u0022-like interface for MongoDB",
     "categoryIds": [
       "orm"
     ],
@@ -13440,7 +13440,7 @@
       "signalDate": "2026-11-12T04:14:20Z",
       "resolvedUrl": "https://dev.mysql.com/downloads/connector/net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'MySqlConnector' publish date."
+      "notes": "Used NuGet package \u0027MySqlConnector\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -13559,7 +13559,7 @@
     "url": "https://github.com/tompazourek/NaturalSort.Extension",
     "originalUrl": "https://github.com/tompazourek/NaturalSort.Extension",
     "normalizedRepo": "github:tompazourek/naturalsort.extension",
-    "description": "Extension method for StringComparer that adds support for natural sorting (e.g. \"abc1\", \"abc2\", \"abc10\" instead of \"abc1\", \"abc10\", \"abc2\").",
+    "description": "Extension method for StringComparer that adds support for natural sorting (e.g. \u0022abc1\u0022, \u0022abc2\u0022, \u0022abc10\u0022 instead of \u0022abc1\u0022, \u0022abc10\u0022, \u0022abc2\u0022).",
     "categoryIds": [
       "misc"
     ],
@@ -13631,7 +13631,7 @@
     "url": "https://github.com/PragmaticFlow/NBomber",
     "originalUrl": "https://github.com/PragmaticFlow/NBomber",
     "normalizedRepo": "github:pragmaticflow/nbomber",
-    "description": "Very simple load testing framework for Pull and Push scenarios. It's 100% written in F# and targeting .NET Core and full .NET Framework.",
+    "description": "Very simple load testing framework for Pull and Push scenarios. It\u0027s 100% written in F# and targeting .NET Core and full .NET Framework.",
     "categoryIds": [
       "testing"
     ],
@@ -13703,7 +13703,7 @@
     "url": "https://github.com/atifaziz/NCrontab",
     "originalUrl": "https://github.com/atifaziz/NCrontab",
     "normalizedRepo": "github:atifaziz/ncrontab",
-    "description": "Class library for parsing & formatting [crontab](http://crontab.org/) expressions as well as calculating occurrences of time based on a crontab schedule",
+    "description": "Class library for parsing \u0026 formatting [crontab](http://crontab.org/) expressions as well as calculating occurrences of time based on a crontab schedule",
     "categoryIds": [
       "scheduling"
     ],
@@ -13775,7 +13775,7 @@
     "url": "https://www.ncrunch.net/",
     "originalUrl": "https://www.ncrunch.net/",
     "normalizedRepo": null,
-    "description": "An automated continuous & concurrent testing tool for Visual Studio. **[$]**",
+    "description": "An automated continuous \u0026 concurrent testing tool for Visual Studio. **[$]**",
     "categoryIds": [
       "testing"
     ],
@@ -13802,7 +13802,7 @@
       "signalDate": "2024-11-21T00:59:13Z",
       "resolvedUrl": "https://www.ncrunch.net/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'NCrunch.Framework' publish date."
+      "notes": "Used NuGet package \u0027NCrunch.Framework\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -13840,7 +13840,7 @@
       "signalDate": "2020-06-23T08:50:18Z",
       "resolvedUrl": "https://www.ndepend.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'NDepend.Path' publish date."
+      "notes": "Used NuGet package \u0027NDepend.Path\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -13991,7 +13991,7 @@
   },
   {
     "id": "net-compiler-platform-roslyn-analyzers",
-    "name": ".NET Compiler Platform (\"Roslyn\") Analyzers",
+    "name": ".NET Compiler Platform (\u0022Roslyn\u0022) Analyzers",
     "url": "https://github.com/dotnet/roslyn-analyzers",
     "originalUrl": "https://github.com/dotnet/roslyn-analyzers",
     "normalizedRepo": "github:dotnet/roslyn-analyzers",
@@ -14103,7 +14103,7 @@
     "url": "https://github.com/chronoxor/NetCoreServer",
     "originalUrl": "https://github.com/chronoxor/NetCoreServer",
     "normalizedRepo": "github:chronoxor/netcoreserver",
-    "description": "Ultra fast and low latency asynchronous socket server & client C# .NET Core library with support TCP, SSL, UDP, HTTP, HTTPS, WebSocket protocols and 10K connections problem solution (NETStandard).",
+    "description": "Ultra fast and low latency asynchronous socket server \u0026 client C# .NET Core library with support TCP, SSL, UDP, HTTP, HTTPS, WebSocket protocols and 10K connections problem solution (NETStandard).",
     "categoryIds": [
       "networking"
     ],
@@ -14643,7 +14643,7 @@
     "url": "https://github.com/Notorious-Coding/Notorious-Client",
     "originalUrl": "https://github.com/Notorious-Coding/Notorious-Client",
     "normalizedRepo": "github:notorious-coding/notorious-client",
-    "description": "Strongly-typed, extensible HTTP client with fluent request builder, streaming & multipart. Built on .NET's HttpRequestMessage.",
+    "description": "Strongly-typed, extensible HTTP client with fluent request builder, streaming \u0026 multipart. Built on .NET\u0027s HttpRequestMessage.",
     "categoryIds": [
       "http"
     ],
@@ -14751,7 +14751,7 @@
     "url": "https://github.com/schotime/NPoco",
     "originalUrl": "https://github.com/schotime/NPoco",
     "normalizedRepo": "github:schotime/npoco",
-    "description": "Simple microORM that maps the results of a query onto a POCO object. Based on Schotime's branch of PetaPoco",
+    "description": "Simple microORM that maps the results of a query onto a POCO object. Based on Schotime\u0027s branch of PetaPoco",
     "categoryIds": [
       "orm"
     ],
@@ -14851,7 +14851,7 @@
       "signalDate": "2026-01-29T14:41:56Z",
       "resolvedUrl": "https://www.nrecosite.com/pivot_data_library_net.aspx",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'NReco.PivotData' publish date."
+      "notes": "Used NuGet package \u0027NReco.PivotData\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -15031,7 +15031,7 @@
       "signalDate": "2026-12-08T21:07:52Z",
       "resolvedUrl": "https://www.nuget.org/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'NuGet.Frameworks' publish date."
+      "notes": "Used NuGet package \u0027NuGet.Frameworks\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -15571,7 +15571,7 @@
       "signalDate": "2026-11-22T08:32:08Z",
       "resolvedUrl": "https://openfeature.dev/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'OpenFeature' publish date."
+      "notes": "Used NuGet package \u0027OpenFeature\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -15690,7 +15690,7 @@
     "url": "https://github.com/Opserver/Opserver",
     "originalUrl": "https://github.com/Opserver/Opserver",
     "normalizedRepo": "github:opserver/opserver",
-    "description": "Stack Exchange's Monitoring System",
+    "description": "Stack Exchange\u0027s Monitoring System",
     "categoryIds": [
       "tools"
     ],
@@ -15861,7 +15861,7 @@
       "signalDate": "2026-10-20T07:40:48Z",
       "resolvedUrl": "https://www.osmsharp.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'OsmSharp' publish date."
+      "notes": "Used NuGet package \u0027OsmSharp\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -16225,7 +16225,7 @@
       "signalDate": "2026-12-01T03:46:22Z",
       "resolvedUrl": "https://pdfium.patagames.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'Pdfium.Net.SDK' publish date."
+      "notes": "Used NuGet package \u0027Pdfium.Net.SDK\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -16488,7 +16488,7 @@
     "url": "https://github.com/PiranhaCMS/piranha.core",
     "originalUrl": "https://github.com/PiranhaCMS/piranha.core",
     "normalizedRepo": "github:piranhacms/piranha.core",
-    "description": "Piranha is the fun, fast and lightweight .NET framework for developing cms-based web applications with an extra bite. It's built on ASP.NET MVC and Web Pages and is fully compatible with both Visual Studio and WebMatrix. https://piranhacms.org",
+    "description": "Piranha is the fun, fast and lightweight .NET framework for developing cms-based web applications with an extra bite. It\u0027s built on ASP.NET MVC and Web Pages and is fully compatible with both Visual Studio and WebMatrix. https://piranhacms.org",
     "categoryIds": [
       "cms"
     ],
@@ -16524,7 +16524,7 @@
     "url": "https://github.com/carina-studio/PixelViewer",
     "originalUrl": "https://github.com/carina-studio/PixelViewer",
     "normalizedRepo": "github:carina-studio/pixelviewer",
-    "description": "Cross-platform (Windows/macOS/Linux) image viewer which supports reading raw Luminance/YUV/RGB/ARGB/Bayer pixels data from file and rendering it. 10/16-bit YUV and viewing image frame sequence are also supported (v1.99+).",
+    "description": "Cross-platform (Windows/macOS/Linux) image viewer which supports reading raw Luminance/YUV/RGB/ARGB/Bayer pixels data from file and rendering it. 10/16-bit YUV and viewing image frame sequence are also supported (v1.99\u002B).",
     "categoryIds": [
       "image-processing"
     ],
@@ -17574,7 +17574,7 @@
     "url": "https://github.com/toddams/RazorLight",
     "originalUrl": "https://github.com/toddams/RazorLight",
     "normalizedRepo": "github:toddams/razorlight",
-    "description": "Open source template engine based on Microsoft's Razor parsing engine supporting .NET Standard 2.0",
+    "description": "Open source template engine based on Microsoft\u0027s Razor parsing engine supporting .NET Standard 2.0",
     "categoryIds": [
       "template-engine"
     ],
@@ -17646,7 +17646,7 @@
     "url": "https://github.com/realm/realm-dotnet",
     "originalUrl": "https://github.com/realm/realm-dotnet",
     "normalizedRepo": "github:realm/realm-dotnet",
-    "description": "A fast, easy-to-use alternative to SQLite & ORMs - https://realm.io/docs/dotnet/latest/",
+    "description": "A fast, easy-to-use alternative to SQLite \u0026 ORMs - https://realm.io/docs/dotnet/latest/",
     "categoryIds": [
       "database"
     ],
@@ -17851,7 +17851,7 @@
       "signalDate": "2026-01-29T08:59:40Z",
       "resolvedUrl": "https://reportportal.io/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'ReportPortal.Shared' publish date."
+      "notes": "Used NuGet package \u0027ReportPortal.Shared\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -17889,7 +17889,7 @@
       "signalDate": "2026-12-17T15:07:08Z",
       "resolvedUrl": "https://www.jetbrains.com/resharper/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'JetBrains.ReSharper.GlobalTools' publish date."
+      "notes": "Used NuGet package \u0027JetBrains.ReSharper.GlobalTools\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -17997,7 +17997,7 @@
       "signalDate": "2026-12-17T15:12:20Z",
       "resolvedUrl": "https://www.jetbrains.com/rider/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'JetBrains.Rider.SDK' publish date."
+      "notes": "Used NuGet package \u0027JetBrains.Rider.SDK\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -18008,7 +18008,7 @@
     "url": "https://github.com/curiosity-ai/rocksdb-sharp",
     "originalUrl": "https://github.com/curiosity-ai/rocksdb-sharp",
     "normalizedRepo": "github:curiosity-ai/rocksdb-sharp",
-    "description": "C# binding for Facebook's RocksDB Key-Value store + native builds for Windows, macOS and Linux",
+    "description": "C# binding for Facebook\u0027s RocksDB Key-Value store \u002B native builds for Windows, macOS and Linux",
     "categoryIds": [
       "database"
     ],
@@ -18044,7 +18044,7 @@
     "url": "https://github.com/rollbar/Rollbar.NET",
     "originalUrl": "https://github.com/rollbar/Rollbar.NET",
     "normalizedRepo": "github:rollbar/rollbar.net",
-    "description": "Simplifies real-time remote error monitoring while using Rollbar.com. Open-source Rollbar Notifier SDK for any .NET-based technology stack. The SDK that can be used in any application built on the following .NET versions: .NET Core 2.0+, .NET Standard 2.0+, .NET Full Framework 4.5.1+, Mono, Xamarin, and, in general, any implementation of the .NET Standard 2.0+. It simplifies building data payloads based on exception data, tracing data, informational messages, and telemetry data and sends the payloads to the Rollbar API for remote monitoring and analysis of the hosting application's behavior. **[Connects to Proprietary Service]** **[Free Tier]**",
+    "description": "Simplifies real-time remote error monitoring while using Rollbar.com. Open-source Rollbar Notifier SDK for any .NET-based technology stack. The SDK that can be used in any application built on the following .NET versions: .NET Core 2.0\u002B, .NET Standard 2.0\u002B, .NET Full Framework 4.5.1\u002B, Mono, Xamarin, and, in general, any implementation of the .NET Standard 2.0\u002B. It simplifies building data payloads based on exception data, tracing data, informational messages, and telemetry data and sends the payloads to the Rollbar API for remote monitoring and analysis of the hosting application\u0027s behavior. **[Connects to Proprietary Service]** **[Free Tier]**",
     "categoryIds": [
       "logging"
     ],
@@ -18083,7 +18083,7 @@
     "url": "https://github.com/dotnet/roslyn",
     "originalUrl": "https://github.com/dotnet/roslyn",
     "normalizedRepo": "github:dotnet/roslyn",
-    "description": "The .NET Compiler Platform (\"Roslyn\") provides open-source C# and Visual Basic compilers with rich code analysis APIs. It enables building code analysis tools with the same APIs that are used by Visual Studio.",
+    "description": "The .NET Compiler Platform (\u0022Roslyn\u0022) provides open-source C# and Visual Basic compilers with rich code analysis APIs. It enables building code analysis tools with the same APIs that are used by Visual Studio.",
     "categoryIds": [
       "compilers-transpilers-and-languages"
     ],
@@ -18119,7 +18119,7 @@
     "url": "https://github.com/JosefPihrt/Roslynator",
     "originalUrl": "https://github.com/JosefPihrt/Roslynator",
     "normalizedRepo": "github:dotnet/roslynator",
-    "description": "A collection of 500+ analyzers, refactorings and fixes for C#, powered by Roslyn",
+    "description": "A collection of 500\u002B analyzers, refactorings and fixes for C#, powered by Roslyn",
     "categoryIds": [
       "visual-studio-plugins"
     ],
@@ -18227,7 +18227,7 @@
     "url": "https://github.com/dotnet/runtime",
     "originalUrl": "https://github.com/dotnet/runtime",
     "normalizedRepo": "github:dotnet/runtime",
-    "description": "The runtime repo contains the library implementation (formerly called \"CoreFX\") for .NET (5+). It includes System.Collections, System.IO, System.Xml and many other components.",
+    "description": "The runtime repo contains the library implementation (formerly called \u0022CoreFX\u0022) for .NET (5\u002B). It includes System.Collections, System.IO, System.Xml and many other components.",
     "categoryIds": [
       "application-frameworks",
       "clr"
@@ -18521,7 +18521,7 @@
     "url": "https://github.com/ramon-mendes/SciterSharp",
     "originalUrl": "https://github.com/ramon-mendes/SciterSharp",
     "normalizedRepo": "github:ramon-mendes/scitersharp",
-    "description": "Create .NET cross-platform desktop apps using not just HTML, but all features of Sciter engine: CSS3, SVG, scripting, AJAX, &lt;video&gt;... Sciter is free for commercial use",
+    "description": "Create .NET cross-platform desktop apps using not just HTML, but all features of Sciter engine: CSS3, SVG, scripting, AJAX, \u0026lt;video\u0026gt;... Sciter is free for commercial use",
     "categoryIds": [
       "gui-framework"
     ],
@@ -18776,7 +18776,7 @@
     "url": "https://github.com/nietras/Sep",
     "originalUrl": "https://github.com/nietras/Sep",
     "normalizedRepo": "github:nietras/sep",
-    "description": "World's Fastest .NET CSV Parser. Modern, minimal, fast, zero allocation, reading and writing of separated values (`csv`, `tsv` etc.). Cross-platform, trimmable and AOT/NativeAOT compatible.",
+    "description": "World\u0027s Fastest .NET CSV Parser. Modern, minimal, fast, zero allocation, reading and writing of separated values (\u0060csv\u0060, \u0060tsv\u0060 etc.). Cross-platform, trimmable and AOT/NativeAOT compatible.",
     "categoryIds": [
       "misc"
     ],
@@ -18959,7 +18959,7 @@
     "url": "https://github.com/ServiceStack/ServiceStack",
     "originalUrl": "https://github.com/ServiceStack/ServiceStack",
     "normalizedRepo": "github:servicestack/servicestack",
-    "description": ".NET's leading C# Redis client",
+    "description": ".NET\u0027s leading C# Redis client",
     "categoryIds": [
       "database-drivers"
     ],
@@ -19247,7 +19247,7 @@
     "url": "https://sharplab.io/",
     "originalUrl": "https://sharplab.io/",
     "normalizedRepo": "github:ashmind/sharplab",
-    "description": "Run C# code using different branches and versions of Roslyn, see the IL that was produced and examine the JIT's output.",
+    "description": "Run C# code using different branches and versions of Roslyn, see the IL that was produced and examine the JIT\u0027s output.",
     "categoryIds": [
       "code-snippets"
     ],
@@ -19715,7 +19715,7 @@
     "url": "https://github.com/simpleinjector/SimpleInjector",
     "originalUrl": "https://github.com/simpleinjector/SimpleInjector",
     "normalizedRepo": "github:simpleinjector/simpleinjector",
-    "description": "Simple Injector is an easy-to-use Dependency Injection (DI) library for .NET 4+ that supports Silverlight 4+, Windows Phone 8, Windows 8 including Universal apps and Mono.",
+    "description": "Simple Injector is an easy-to-use Dependency Injection (DI) library for .NET 4\u002B that supports Silverlight 4\u002B, Windows Phone 8, Windows 8 including Universal apps and Mono.",
     "categoryIds": [
       "ioc"
     ],
@@ -19751,7 +19751,7 @@
     "url": "https://simpleitk.org/",
     "originalUrl": "https://simpleitk.org/",
     "normalizedRepo": "github:simpleitk/simpleitk",
-    "description": "A simplified path to Insight. Open-source multi-dimensional image analysis in Python, R, Java, C#, Lua, Ruby, TCL and C++. Developed by the Insight Toolkit community for the biomedical sciences and beyond.",
+    "description": "A simplified path to Insight. Open-source multi-dimensional image analysis in Python, R, Java, C#, Lua, Ruby, TCL and C\u002B\u002B. Developed by the Insight Toolkit community for the biomedical sciences and beyond.",
     "categoryIds": [
       "image-processing"
     ],
@@ -19852,6 +19852,40 @@
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
+  },
+  {
+    "id": "skanr",
+    "name": "Skanr",
+    "url": "https://github.com/CodingGorilla/Skanr",
+    "originalUrl": "https://github.com/CodingGorilla/Skanr",
+    "normalizedRepo": "github:codinggorilla/skanr",
+    "description": "Skanr generates .NET dependency injection (DI) registrations at compile time. Unlike runtime scanners, it adds no reflection-based assembly scanning at startup, and its generated type references support trimming and Native AOT.",
+    "categoryIds": [
+      "ioc"
+    ],
+    "tags": [],
+    "source": "submitted",
+    "sourceLine": 0,
+    "sourceLines": [],
+    "status": "listed",
+    "maintenance": "active",
+    "health": {
+      "lastCheckedAt": "2026-12-24T16:51:45Z",
+      "httpStatus": null,
+      "repoArchived": false,
+      "lastCommitAt": "2026-12-23T17:19:01Z",
+      "lastIssueOrPrActivityAt": "2026-12-23T17:19:01Z",
+      "lastReleaseAt": null,
+      "license": null,
+      "consecutiveFailures": 0,
+      "signalUsed": "submitted",
+      "signalDate": "2026-12-23T17:19:01Z",
+      "resolvedUrl": "https://github.com/CodingGorilla/Skanr",
+      "resolvedRepo": "github:codinggorilla/skanr",
+      "notes": "Added from an approved catalog submission."
+    },
+    "addedAt": "2026-12-24T16:51:45Z",
+    "listedBy": "CodingGorilla"
   },
   {
     "id": "sleet",
@@ -20075,7 +20109,7 @@
     "url": "https://github.com/SonarSource/sonarlint-visualstudio",
     "originalUrl": "https://github.com/SonarSource/sonarlint-visualstudio",
     "normalizedRepo": "github:sonarsource/sonarlint-visualstudio",
-    "description": "SonarLint is a free, open source Visual Studio 2017, 2019 and 2022 extension that provides on-the-fly feedback to developers on new bugs and quality issues in C#, VB.NET, C/C++, TypeScript and JavaScript.",
+    "description": "SonarLint is a free, open source Visual Studio 2017, 2019 and 2022 extension that provides on-the-fly feedback to developers on new bugs and quality issues in C#, VB.NET, C/C\u002B\u002B, TypeScript and JavaScript.",
     "categoryIds": [
       "visual-studio-plugins"
     ],
@@ -20282,7 +20316,7 @@
       "signalDate": "2025-02-01T08:21:29Z",
       "resolvedUrl": "https://sqlkata.com/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'SqlKata' publish date."
+      "notes": "Used NuGet package \u0027SqlKata\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -20329,7 +20363,7 @@
     "url": "https://github.com/Squidex/squidex",
     "originalUrl": "https://github.com/Squidex/squidex",
     "normalizedRepo": "github:squidex/squidex",
-    "description": "![GitHub stars](https://img.shields.io/github/stars/Squidex/squidex?style=flat-square&cacheSeconds=604800) ![GitHub stars](https://img.shields.io/github/last-commit/Squidex/squidex?style=flat-square&cacheSeconds=86400) - Open source headless CMS and content management hub. https://squidex.io",
+    "description": "![GitHub stars](https://img.shields.io/github/stars/Squidex/squidex?style=flat-square\u0026cacheSeconds=604800) ![GitHub stars](https://img.shields.io/github/last-commit/Squidex/squidex?style=flat-square\u0026cacheSeconds=86400) - Open source headless CMS and content management hub. https://squidex.io",
     "categoryIds": [
       "cms"
     ],
@@ -20869,7 +20903,7 @@
     "url": "https://github.com/Jericho/StrongGrid",
     "originalUrl": "https://github.com/Jericho/StrongGrid",
     "normalizedRepo": "github:jericho/stronggrid",
-    "description": "Client for SendGrid's v3 API. Not only allows you to send emails, but also allows you to bulk import contacts, manage lists and segments, create custom fields for your lists, etc. Also includes a parser for SendGrid Webhooks.",
+    "description": "Client for SendGrid\u0027s v3 API. Not only allows you to send emails, but also allows you to bulk import contacts, manage lists and segments, create custom fields for your lists, etc. Also includes a parser for SendGrid Webhooks.",
     "categoryIds": [
       "mail"
     ],
@@ -21013,7 +21047,7 @@
     "url": "https://suave.io/",
     "originalUrl": "https://suave.io/",
     "normalizedRepo": "github:suaveio/suave",
-    "description": "Framework/library/web server that makes you cry tears of joy after finishing your project ahead-of-time when you look at the beautiful code you've written in F#.",
+    "description": "Framework/library/web server that makes you cry tears of joy after finishing your project ahead-of-time when you look at the beautiful code you\u0027ve written in F#.",
     "categoryIds": [
       "web-frameworks"
     ],
@@ -21558,7 +21592,7 @@
       "signalDate": "2023-10-06T09:35:29Z",
       "resolvedUrl": "https://www.jetbrains.com/teamcity/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'TeamCity.ServiceMessages' publish date."
+      "notes": "Used NuGet package \u0027TeamCity.ServiceMessages\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -22640,7 +22674,7 @@
       "signalDate": "2014-03-27T16:26:45Z",
       "resolvedUrl": "https://vvvv.org/",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'VVVV.FreeImage' publish date."
+      "notes": "Used NuGet package \u0027VVVV.FreeImage\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -22751,7 +22785,7 @@
       "signalDate": "2021-09-28T11:01:33Z",
       "resolvedUrl": "https://xoilac-11.net/Engine",
       "resolvedRepo": null,
-      "notes": "Used NuGet package 'WaveEngine.Common' publish date."
+      "notes": "Used NuGet package \u0027WaveEngine.Common\u0027 publish date."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
@@ -23664,7 +23698,7 @@
     "url": "https://github.com/byme8/ZeroQL",
     "originalUrl": "https://github.com/byme8/ZeroQL",
     "normalizedRepo": "github:byme8/zeroql",
-    "description": "high-performance C#-friendly GraphQL client. It supports Linq-like syntax. It doesn't require Reflection.Emit or expressions. As a result, the runtime provides performance very close to a raw HTTP call.",
+    "description": "high-performance C#-friendly GraphQL client. It supports Linq-like syntax. It doesn\u0027t require Reflection.Emit or expressions. As a result, the runtime provides performance very close to a raw HTTP call.",
     "categoryIds": [
       "graphql"
     ],
