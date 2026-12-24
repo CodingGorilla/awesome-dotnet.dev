@@ -96,6 +96,28 @@ public class SiteBuilderTests
             Assert.True(File.Exists(Path.Combine(output, "README.md")));
             Assert.True(File.Exists(Path.Combine(output, "data", "projects.json")));
             Assert.True(File.Exists(Path.Combine(output, "data", "awesome-dotnet.md")));
+            Assert.True(File.Exists(Path.Combine(output, "sitemap.xml")));
+            Assert.True(File.Exists(Path.Combine(output, "robots.txt")));
+
+            var sitemap = File.ReadAllText(Path.Combine(output, "sitemap.xml"));
+            Assert.Contains("https://awesome-dotnet.dev/", sitemap);
+            Assert.Contains("https://awesome-dotnet.dev/about/", sitemap);
+            Assert.Contains("https://awesome-dotnet.dev/submit/", sitemap);
+            Assert.Contains("https://awesome-dotnet.dev/files/", sitemap);
+            Assert.DoesNotContain("/review/", sitemap);
+            Assert.DoesNotContain("/submissions/", sitemap);
+            Assert.DoesNotContain("/report/", sitemap);
+
+            var robots = File.ReadAllText(Path.Combine(output, "robots.txt"));
+            Assert.Contains("Allow: /", robots);
+            Assert.Contains("Sitemap: https://awesome-dotnet.dev/sitemap.xml", robots);
+            Assert.Contains("Disallow: /review/", robots);
+
+            var catalogHtml = File.ReadAllText(Path.Combine(output, "index.html"));
+            Assert.Contains("<title>Awesome .NET — Searchable catalog of .NET libraries, tools, and frameworks</title>", catalogHtml);
+            Assert.Contains("Search Awesome .NET, a catalog of .NET libraries, tools, and frameworks.", catalogHtml);
+            Assert.Contains("""<link rel="canonical" href="https://awesome-dotnet.dev/">""", catalogHtml);
+            Assert.DoesNotContain("based on the awesome-dotnet list", catalogHtml);
 
             var index = JsonSerializer.Deserialize<SearchIndex>(
                 File.ReadAllText(Path.Combine(output, "data", "search-index.json")),

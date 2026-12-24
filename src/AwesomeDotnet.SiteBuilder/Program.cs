@@ -24,7 +24,8 @@ for (var i = 0; i < args.Length; i++)
                   --help           Show this help
 
                 The builder reads the existing JSON files. It does not run the crawler
-                and does not contact GitHub or other external sites.
+                and does not contact GitHub or other external sites. It writes sitemap.xml,
+                robots.txt, and public page titles, descriptions, and canonical URLs.
                 """);
             return 0;
         case "--data" when i + 1 < args.Length:
