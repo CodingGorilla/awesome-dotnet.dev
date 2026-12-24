@@ -28,6 +28,7 @@ public sealed class RecheckRunner
         }
 
         var originalIds = projects.Select(project => project.Id).ToList();
+        var listingById = projects.ToDictionary(project => project.Id, ListingFields.From, StringComparer.OrdinalIgnoreCase);
         var history = store.LoadHistory();
         var previousById = projects.ToDictionary(project => project.Id, ProjectSnapshot.From, StringComparer.OrdinalIgnoreCase);
 
@@ -57,9 +58,11 @@ public sealed class RecheckRunner
             var previous = previousById[project.Id];
             await validator.ValidateAsync(project, report, cancellationToken);
             DeadLinkPolicy.Apply(project, previous, DeadLinkPolicy.Classify(project));
+            listingById[project.Id].Restore(project);
         }
 
         EnsureCatalogUnchanged(originalIds, projects);
+        MergeLatestListingFields(store, projects);
 
         var finished = DateTimeOffset.UtcNow;
         AppendHistory(history, previousById, projects, runId, finished);
@@ -152,6 +155,24 @@ public sealed class RecheckRunner
             To = to,
             Reason = reason
         });
+    }
+
+    internal static void MergeLatestListingFields(CatalogStore store, List<ProjectRecord> projects)
+    {
+        var latest = store.LoadProjects();
+        var latestById = latest.ToDictionary(project => project.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (var project in projects)
+        {
+            if (latestById.TryGetValue(project.Id, out var current))
+            {
+                var urlBeforeMerge = project.Url;
+                ListingFields.From(current).Restore(project);
+                if (!string.Equals(urlBeforeMerge, project.Url, StringComparison.Ordinal))
+                {
+                    project.NormalizedRepo = UrlNormalizer.NormalizeRepo(project.Url);
+                }
+            }
+        }
     }
 
     private static void EnsureCatalogUnchanged(List<string> originalIds, List<ProjectRecord> projects)

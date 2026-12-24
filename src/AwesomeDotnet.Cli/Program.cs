@@ -18,8 +18,8 @@ return command switch
 static void PrintUsage()
 {
     Console.WriteLine("Usage: awesome-dotnet apply|mark-published|recheck");
-    Console.WriteLine("  apply           Add approved, unpublished submissions to data/projects.json.");
-    Console.WriteLine("  mark-published  Mark those submissions published after the catalog commit.");
+    Console.WriteLine("  apply           Add approved submissions and apply pending catalog edits to data/projects.json.");
+    Console.WriteLine("  mark-published  Mark those submissions published and catalog edits applied after the catalog commit.");
     Console.WriteLine("  recheck         Recheck every existing project in data/projects.json in place.");
 }
 
@@ -27,16 +27,18 @@ static async Task<int> ApplyAsync()
 {
     var settings = PublisherSettings.FromEnvironment();
     var store = SubmissionBlobStore.Create(settings);
+    var editStore = CatalogEditBlobStore.Create(settings);
     var catalogPath = settings.ResolveProjectsPath();
-    return await PublishCatalog.ApplyAsync(store, catalogPath, CancellationToken.None);
+    return await PublishCatalog.ApplyAsync(store, editStore, catalogPath, CancellationToken.None);
 }
 
 static async Task<int> MarkPublishedAsync()
 {
     var settings = PublisherSettings.FromEnvironment();
     var store = SubmissionBlobStore.Create(settings);
+    var editStore = CatalogEditBlobStore.Create(settings);
     var catalogPath = settings.ResolveProjectsPath();
-    return await PublishCatalog.MarkPublishedAsync(store, catalogPath, CancellationToken.None);
+    return await PublishCatalog.MarkPublishedAsync(store, editStore, catalogPath, CancellationToken.None);
 }
 
 static async Task<int> RecheckAsync(string[] recheckArgs)

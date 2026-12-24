@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Report a problem · Awesome .NET</title>
+  <meta name="description" content="Report a problem with a listed Awesome .NET catalog project.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <strong>Awesome .NET</strong>
+      <span>Searchable catalog of libraries, tools, and frameworks</span>
+    </a>
+    <div class="header-actions">
+      <nav class="site-nav" aria-label="Primary">
+        <a href="/">Catalog</a>
+        <a href="/submit/">Submit</a>
+        <a href="/submissions/">My submissions</a>
+        <a href="/about/">About</a>
+        <a href="/files/">Data</a>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false">Dark</button>
+    </div>
+  </header>
+
+  <main id="content" class="prose">
+    <p><a href="/">Back to the catalog</a></p>
+    <h1>Report a problem</h1>
+    <p>Signed-in GitHub users can report a problem with a listed project. A report does not change the catalog by itself. A reviewer decides what to do.</p>
+    <p id="auth-status" class="meta">Checking sign-in…</p>
+    <p><a id="sign-in" href="/.auth/login/github?post_login_redirect_uri=/report/" hidden>Sign in with GitHub</a></p>
+    <p id="project-status" class="meta">Loading the project…</p>
+    <div id="project-summary"></div>
+
+    <form id="report-form" class="stack-form" hidden>
+      <fieldset>
+        <legend>Reason</legend>
+        <label><input type="radio" name="reason" value="dead_link" required> Dead link</label>
+        <label><input type="radio" name="reason" value="wrong_category"> Wrong category</label>
+        <label><input type="radio" name="reason" value="wrong_or_outdated_description"> Wrong or outdated description</label>
+        <label><input type="radio" name="reason" value="duplicate"> Duplicate</label>
+        <label><input type="radio" name="reason" value="not_dotnet"> Not a .NET project</label>
+        <label><input type="radio" name="reason" value="other"> Other</label>
+      </fieldset>
+      <label>
+        Optional note
+        <textarea id="note" name="note" maxlength="500" rows="5"></textarea>
+      </label>
+      <p class="hint">Notes are optional and limited to 500 characters. <span id="note-count">0</span>/500</p>
+      <div class="form-actions">
+        <button id="report-button" type="submit">Submit report</button>
+      </div>
+    </form>
+
+    <div id="form-result" class="result-box" role="status" hidden></div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Based on <a href="https://github.com/quozd/awesome-dotnet">awesome-dotnet</a> by Vitali Fokin and contributors, released under CC0 1.0. This site is not affiliated with or endorsed by the original maintainers. Catalog data is CC0.</p>
+  </footer>
+
+  <script type="module" src="/js/report.js"></script>
+</body>
+</html>

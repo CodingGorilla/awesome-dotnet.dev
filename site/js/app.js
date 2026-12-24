@@ -194,6 +194,14 @@ function renderResults(matches) {
     meta.textContent = metaParts.join(" · ");
     article.appendChild(meta);
 
+    const report = document.createElement("p");
+    report.className = "entry-report";
+    const reportLink = document.createElement("a");
+    reportLink.href = `/report/?id=${encodeURIComponent(doc.id)}`;
+    reportLink.textContent = "Report a problem";
+    report.appendChild(reportLink);
+    article.appendChild(report);
+
     els.results.appendChild(article);
   }
 }

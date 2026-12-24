@@ -1,0 +1,88 @@
+using AwesomeDotnet.Core;
+
+namespace AwesomeDotnet.Core.Tests;
+
+public sealed class CatalogEditApplyTests
+{
+    [Fact]
+    public void ApplyListingEdit_UpdatesListingFieldsAndKeepsHealth()
+    {
+        var project = new ProjectRecord
+        {
+            Id = "sample",
+            Name = "Old name",
+            Url = "https://example.com/old",
+            OriginalUrl = "https://example.com/old",
+            NormalizedRepo = null,
+            Description = "Old description",
+            CategoryIds = ["api"],
+            Status = ListingStatus.Listed,
+            Maintenance = MaintenanceStatus.Active,
+            Health = new HealthEvidence
+            {
+                ConsecutiveFailures = 2,
+                LastCheckedAt = "2026-12-01T00:00:00Z",
+                HttpStatus = 200,
+                Notes = "keep me"
+            }
+        };
+
+        PublishCatalog.ApplyListingEdit(project, new CatalogEditRecord
+        {
+            Id = "edit1",
+            ProjectId = "sample",
+            Name = "New name",
+            Description = "New description",
+            CategoryIds = ["testing"],
+            Url = "https://github.com/owner/repo",
+            ListingStatus = ListingStatus.Archived,
+            EditedBy = "Mark",
+            CreatedAt = "2026-12-24T00:00:00Z",
+            UpdatedAt = "2026-12-24T00:00:00Z"
+        });
+
+        Assert.Equal("New name", project.Name);
+        Assert.Equal("New description", project.Description);
+        Assert.Equal(["testing"], project.CategoryIds);
+        Assert.Equal("https://github.com/owner/repo", project.Url);
+        Assert.Equal(ListingStatus.Archived, project.Status);
+        Assert.Equal("https://example.com/old", project.OriginalUrl);
+        Assert.Equal("github:owner/repo", project.NormalizedRepo);
+        Assert.Equal(MaintenanceStatus.Active, project.Maintenance);
+        Assert.Equal(2, project.Health.ConsecutiveFailures);
+        Assert.Equal("2026-12-01T00:00:00Z", project.Health.LastCheckedAt);
+        Assert.Equal(200, project.Health.HttpStatus);
+        Assert.Equal("keep me", project.Health.Notes);
+    }
+
+    [Fact]
+    public void ListingFields_Restore_KeepsEditedListingValues()
+    {
+        var project = new ProjectRecord
+        {
+            Id = "sample",
+            Name = "Edited name",
+            Url = "https://example.com/edited",
+            OriginalUrl = "https://example.com/original",
+            Description = "Edited description",
+            CategoryIds = ["testing"],
+            Status = ListingStatus.Dead,
+            Maintenance = MaintenanceStatus.Unknown,
+            Health = new HealthEvidence { ConsecutiveFailures = 3 }
+        };
+
+        var listing = ListingFields.From(project);
+        project.Name = "Recheck overwrite";
+        project.Description = "Recheck overwrite";
+        project.CategoryIds = ["api"];
+        project.Url = "https://example.com/recheck";
+        listing.Restore(project);
+
+        Assert.Equal("Edited name", project.Name);
+        Assert.Equal("Edited description", project.Description);
+        Assert.Equal(["testing"], project.CategoryIds);
+        Assert.Equal("https://example.com/edited", project.Url);
+        Assert.Equal(ListingStatus.Dead, project.Status);
+        Assert.Equal(3, project.Health.ConsecutiveFailures);
+    }
+}

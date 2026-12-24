@@ -1,4 +1,4 @@
-name: Publish approved submissions
+name: Publish approved submissions and catalog edits
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Add approved submissions to the catalog
+      - name: Add approved submissions and apply catalog edits
         env:
           SUBMISSIONS_STORAGE_CONNECTION_STRING: ${{ secrets.SUBMISSIONS_STORAGE_CONNECTION_STRING }}
           SUBMISSIONS_CONTAINER_NAME: ${{ vars.SUBMISSIONS_CONTAINER_NAME }}
@@ -39,7 +39,7 @@ jobs:
             echo "No catalog changes to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            git commit -m "Publish approved catalog submissions"
+            git commit -m "Publish approved catalog submissions and edits"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run site.yml --ref main
 
-      - name: Mark published submissions
+      - name: Mark published submissions and applied edits
         if: success() && steps.commit.outcome == 'success'
         env:
           SUBMISSIONS_STORAGE_CONNECTION_STRING: ${{ secrets.SUBMISSIONS_STORAGE_CONNECTION_STRING }}

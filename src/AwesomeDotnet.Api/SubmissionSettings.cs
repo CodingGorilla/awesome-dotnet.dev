@@ -4,6 +4,8 @@ public sealed class SubmissionSettings
 {
     public const int DefaultMaxOpen = 3;
     public const int DefaultMaxPerMonth = 10;
+    public const int DefaultReportMaxOpen = 3;
+    public const int DefaultReportMaxPerMonth = 10;
     public const int DefaultMinAccountAgeDays = 30;
     public const int DefaultCheckBudgetSeconds = 32;
     public const int DefaultAiReviewBudgetSeconds = 32;
@@ -18,6 +20,8 @@ public sealed class SubmissionSettings
     public string? GitHubToken { get; init; }
     public int MaxOpen { get; init; } = DefaultMaxOpen;
     public int MaxPerMonth { get; init; } = DefaultMaxPerMonth;
+    public int ReportMaxOpen { get; init; } = DefaultReportMaxOpen;
+    public int ReportMaxPerMonth { get; init; } = DefaultReportMaxPerMonth;
     public int MinAccountAgeDays { get; init; } = DefaultMinAccountAgeDays;
     public int CheckBudgetSeconds { get; init; } = DefaultCheckBudgetSeconds;
     public int AiReviewBudgetSeconds { get; init; } = DefaultAiReviewBudgetSeconds;
@@ -90,6 +94,8 @@ public sealed class SubmissionSettings
             GitHubToken = Environment.GetEnvironmentVariable("GITHUB_TOKEN"),
             MaxOpen = ReadPositiveInt("SUBMISSION_MAX_OPEN", DefaultMaxOpen),
             MaxPerMonth = ReadPositiveInt("SUBMISSION_MAX_PER_MONTH", DefaultMaxPerMonth),
+            ReportMaxOpen = ReadPositiveInt("REPORT_MAX_OPEN", DefaultReportMaxOpen),
+            ReportMaxPerMonth = ReadPositiveInt("REPORT_MAX_PER_MONTH", DefaultReportMaxPerMonth),
             MinAccountAgeDays = ReadNonNegativeInt("SUBMISSION_MIN_ACCOUNT_AGE_DAYS", DefaultMinAccountAgeDays),
             CheckBudgetSeconds = ReadPositiveInt("SUBMISSION_CHECK_BUDGET_SECONDS", DefaultCheckBudgetSeconds),
             AiReviewBudgetSeconds = ReadPositiveInt("AI_REVIEW_BUDGET_SECONDS", DefaultAiReviewBudgetSeconds),

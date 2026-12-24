@@ -11,6 +11,8 @@ var host = new HostBuilder()
         services.AddSingleton<CatalogLookup>();
         services.AddSingleton<ISubmissionStore>(sp =>
             SubmissionStoreFactory.Create(sp.GetRequiredService<SubmissionSettings>()));
+        services.AddSingleton(sp => ProblemReportStoreFactory.Create(sp.GetRequiredService<SubmissionSettings>()).Reports);
+        services.AddSingleton(sp => ProblemReportStoreFactory.Create(sp.GetRequiredService<SubmissionSettings>()).Edits);
         services.AddHttpClient("outbound", client =>
         {
             client.Timeout = TimeSpan.FromSeconds(12);
@@ -31,6 +33,7 @@ var host = new HostBuilder()
         services.AddSingleton<FoundryClient>();
         services.AddSingleton<AiReviewer>();
         services.AddSingleton<SubmissionService>();
+        services.AddSingleton<ProblemReportService>();
     })
     .Build();
 
