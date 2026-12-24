@@ -39,6 +39,7 @@ The form asks for:
 - a title or package name
 - a project URL, a NuGet URL, or both
 - a proposed category from the existing catalog
+- optional license and commercial tags: Commercial (`$`), Proprietary, Free, Free for OSS, and Free for non-commercial
 - a short description of the project itself
 - a rationale for why the project should be listed
 

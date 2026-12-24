@@ -461,7 +461,8 @@ main {
   }
 }
 
-.category-edit-list {
+.category-edit-list,
+.commercial-tag-list {
   display: grid;
   gap: 0.35rem;
   max-height: 16rem;

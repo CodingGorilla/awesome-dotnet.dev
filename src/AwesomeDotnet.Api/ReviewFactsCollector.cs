@@ -129,6 +129,12 @@ public sealed class ReviewFactsCollector
             facts.CommercialReason = "README or submitter text includes a commercial or proprietary marker.";
         }
 
+        if (!facts.CommercialOrProprietary && CommercialTags.IndicatesCommercial(submission.Tags))
+        {
+            facts.CommercialOrProprietary = true;
+            facts.CommercialReason = "The submission includes a commercial or proprietary tag.";
+        }
+
         var scored = StabilityScorer.Score(facts.LatestVersion, facts.OpenIssues, readme, repoInspection);
         facts.StabilityScore = scored.Score;
         facts.StabilityNotes = scored.Notes;

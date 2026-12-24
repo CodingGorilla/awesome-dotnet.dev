@@ -82,6 +82,7 @@ public sealed class SubmissionRecord
     public required string ProposedDescription { get; set; }
     public required string ProposedCategoryId { get; set; }
     public required string Rationale { get; set; }
+    public List<string> Tags { get; set; } = [];
     public string State { get; set; } = SubmissionStates.Received;
     public List<string> RejectionReasons { get; set; } = [];
     public List<CheckResult> Checks { get; set; } = [];
@@ -112,6 +113,7 @@ public sealed class SubmissionRecord
         ProposedDescription = ProposedDescription,
         ProposedCategoryId = ProposedCategoryId,
         Rationale = Rationale,
+        Tags = Tags,
         State = State,
         RejectionReasons = RejectionReasons,
         Checks = Checks,
@@ -240,11 +242,17 @@ public sealed class CreateSubmissionRequest
     public string? ProposedCategoryId { get; set; }
     public string? Description { get; set; }
     public string? Rationale { get; set; }
+    public List<string>? Tags { get; set; }
 }
 
 public sealed class ReviewDecisionRequest
 {
     public string? Reason { get; set; }
+}
+
+public sealed class ReviewTagsRequest
+{
+    public List<string>? Tags { get; set; }
 }
 
 public sealed class AppealRequest
@@ -295,6 +303,7 @@ public sealed class CatalogProject
     public string? NormalizedRepo { get; set; }
     public string? Description { get; set; }
     public List<string> CategoryIds { get; set; } = [];
+    public List<string> Tags { get; set; } = [];
     public string? Status { get; set; }
     public CatalogHealth? Health { get; set; }
 }
@@ -340,6 +349,7 @@ public sealed class SubmissionConcurrencyException : Exception
 [JsonSerializable(typeof(SubmissionRecord))]
 [JsonSerializable(typeof(CreateSubmissionRequest))]
 [JsonSerializable(typeof(ReviewDecisionRequest))]
+[JsonSerializable(typeof(ReviewTagsRequest))]
 [JsonSerializable(typeof(AppealRequest))]
 [JsonSerializable(typeof(ApiError))]
 [JsonSerializable(typeof(List<SubmissionRecord>))]

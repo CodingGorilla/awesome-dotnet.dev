@@ -316,14 +316,24 @@ public sealed class ProblemReportService
         var published = SnapshotFromProject(project);
         var stored = await _edits.GetByProjectIdAsync(project.Id, cancellationToken);
         var current = stored?.Record is { Status: CatalogEditStatuses.Pending }
-            ? SnapshotFromEdit(stored.Record)
+            ? SnapshotFromEdit(stored.Record, published.Tags)
             : published;
+
+        if (!CommercialTags.TryNormalize(payload!.Tags, out var selectedTags, out var tagError))
+        {
+            return (StatusCodes.Status400BadRequest, new ApiError
+            {
+                Error = "Catalog edit is invalid.",
+                Reasons = [tagError ?? "Tags are invalid."]
+            });
+        }
 
         var next = new CatalogEditSnapshot
         {
-            Name = payload!.Name!.Trim(),
+            Name = payload.Name!.Trim(),
             Description = payload.Description!.Trim(),
             CategoryIds = payload.CategoryIds!.Select(id => id.Trim()).Where(id => id.Length > 0).Distinct(StringComparer.Ordinal).ToList(),
+            Tags = payload.Tags is null ? [.. current.Tags] : CommercialTags.Merge(current.Tags, selectedTags),
             Url = payload.Url!.Trim(),
             ListingStatus = payload.ListingStatus!.Trim()
         };
@@ -344,6 +354,7 @@ public sealed class ProblemReportService
             record.Name = next.Name;
             record.Description = next.Description;
             record.CategoryIds = next.CategoryIds;
+            record.Tags = next.Tags;
             record.Url = next.Url;
             record.ListingStatus = next.ListingStatus;
             record.EditedBy = reviewer.User!.Login;
@@ -359,6 +370,7 @@ public sealed class ProblemReportService
                 Name = next.Name,
                 Description = next.Description,
                 CategoryIds = next.CategoryIds,
+                Tags = next.Tags,
                 Url = next.Url,
                 ListingStatus = next.ListingStatus,
                 Previous = published,
@@ -417,18 +429,20 @@ public sealed class ProblemReportService
         var published = SnapshotFromProject(project);
         var stored = await _edits.GetByProjectIdAsync(project.Id, cancellationToken);
         var pending = stored?.Record is { Status: CatalogEditStatuses.Pending } ? stored.Record : null;
-        var current = pending is null ? published : SnapshotFromEdit(pending);
+        var current = pending is null ? published : SnapshotFromEdit(pending, published.Tags);
         return new CatalogEditDetail
         {
             ProjectId = project.Id,
             Name = current.Name,
             Description = current.Description,
             CategoryIds = current.CategoryIds,
+            Tags = current.Tags,
             Url = current.Url,
             ListingStatus = current.ListingStatus,
             PublishedName = published.Name,
             PublishedDescription = published.Description,
             PublishedCategoryIds = published.CategoryIds,
+            PublishedTags = published.Tags,
             PublishedUrl = published.Url,
             PublishedListingStatus = published.ListingStatus,
             PendingEdit = pending
@@ -537,15 +551,17 @@ public sealed class ProblemReportService
         Name = project.Name ?? "",
         Description = project.Description ?? "",
         CategoryIds = [.. project.CategoryIds],
+        Tags = [.. project.Tags],
         Url = project.Url ?? "",
         ListingStatus = string.IsNullOrWhiteSpace(project.Status) ? ListingStatuses.Listed : project.Status
     };
 
-    private static CatalogEditSnapshot SnapshotFromEdit(CatalogEditRecord edit) => new()
+    private static CatalogEditSnapshot SnapshotFromEdit(CatalogEditRecord edit, IReadOnlyList<string> publishedTags) => new()
     {
         Name = edit.Name,
         Description = edit.Description,
         CategoryIds = [.. edit.CategoryIds],
+        Tags = edit.Tags is null ? [.. publishedTags] : [.. edit.Tags],
         Url = edit.Url,
         ListingStatus = edit.ListingStatus
     };
@@ -560,6 +576,7 @@ public sealed class ProblemReportService
         var fromCategories = string.Join(",", from.CategoryIds);
         var toCategories = string.Join(",", to.CategoryIds);
         AddChange(changes, "categoryIds", fromCategories, toCategories);
+        AddChange(changes, "tags", string.Join(",", from.Tags), string.Join(",", to.Tags));
         return changes;
     }
 

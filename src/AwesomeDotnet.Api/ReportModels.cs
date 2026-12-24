@@ -121,6 +121,7 @@ public sealed class CatalogEditRecord
     public required string Name { get; set; }
     public required string Description { get; set; }
     public List<string> CategoryIds { get; set; } = [];
+    public List<string>? Tags { get; set; }
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
     public CatalogEditSnapshot? Previous { get; set; }
@@ -136,6 +137,7 @@ public sealed class CatalogEditSnapshot
     public required string Name { get; set; }
     public required string Description { get; set; }
     public List<string> CategoryIds { get; set; } = [];
+    public List<string> Tags { get; set; } = [];
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
 }
@@ -160,6 +162,7 @@ public sealed class SaveCatalogEditRequest
     public string? Name { get; set; }
     public string? Description { get; set; }
     public List<string>? CategoryIds { get; set; }
+    public List<string>? Tags { get; set; }
     public string? Url { get; set; }
     public string? ListingStatus { get; set; }
 }
@@ -170,11 +173,13 @@ public sealed class CatalogEditDetail
     public required string Name { get; set; }
     public required string Description { get; set; }
     public List<string> CategoryIds { get; set; } = [];
+    public List<string> Tags { get; set; } = [];
     public required string Url { get; set; }
     public required string ListingStatus { get; set; }
     public string? PublishedName { get; set; }
     public string? PublishedDescription { get; set; }
     public List<string> PublishedCategoryIds { get; set; } = [];
+    public List<string> PublishedTags { get; set; } = [];
     public string? PublishedUrl { get; set; }
     public string? PublishedListingStatus { get; set; }
     public CatalogEditRecord? PendingEdit { get; set; }

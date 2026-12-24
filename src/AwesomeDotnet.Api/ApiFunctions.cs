@@ -99,6 +99,16 @@ public sealed class ApiFunctions
         return new ObjectResult(body) { StatusCode = status };
     }
 
+    [Function("SaveReviewSubmissionTags")]
+    public async Task<IActionResult> SaveReviewTags(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "review/submissions/{id}/tags")] HttpRequest req,
+        string id,
+        CancellationToken cancellationToken)
+    {
+        var (status, body) = await _submissions.SaveTagsAsync(req, id, cancellationToken);
+        return new ObjectResult(body) { StatusCode = status };
+    }
+
     [Function("RejectReviewSubmission")]
     public async Task<IActionResult> RejectReview(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "review/submissions/{id}/reject")] HttpRequest req,

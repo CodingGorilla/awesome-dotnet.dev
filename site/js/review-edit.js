@@ -1,4 +1,5 @@
 import { apiFetch, getSignedInUser } from "./auth.js";
+import { otherTags, readCommercialTags, renderCommercialTagCheckboxes } from "./commercial-tags.js";
 
 const authStatus = document.querySelector("#auth-status");
 const signIn = document.querySelector("#sign-in");
@@ -117,6 +118,16 @@ async function init() {
   document.querySelector("#url").value = entry.url || "";
   document.querySelector("#listing-status").value = entry.listingStatus || "listed";
   renderCategories(categories, entry.categoryIds);
+  renderCommercialTagCheckboxes(document.querySelector("#commercial-tags"), entry.tags ?? []);
+  const remaining = otherTags(entry.tags);
+  const otherTagsNote = document.querySelector("#other-tags");
+  if (remaining.length) {
+    otherTagsNote.hidden = false;
+    otherTagsNote.textContent = `Other existing tags kept as-is: ${remaining.join(", ")}`;
+  } else {
+    otherTagsNote.hidden = true;
+    otherTagsNote.textContent = "";
+  }
   renderAudit(entry.pendingEdit);
   editStatus.textContent = entry.pendingEdit
     ? "A pending edit is already stored. Saving updates that pending edit."
@@ -136,7 +147,8 @@ form.addEventListener("submit", async (event) => {
       description: document.querySelector("#description").value.trim(),
       url: document.querySelector("#url").value.trim(),
       listingStatus: document.querySelector("#listing-status").value,
-      categoryIds
+      categoryIds,
+      tags: readCommercialTags(document.querySelector("#commercial-tags"))
     })
   });
   const body = await response.json().catch(() => ({}));
