@@ -765,78 +765,6 @@
     "listedBy": "quozd/awesome-dotnet"
   },
   {
-    "id": "asp-net-core",
-    "name": "ASP.NET [Core]",
-    "url": "https://dotnet.microsoft.com/apps/aspnet",
-    "originalUrl": "https://dotnet.microsoft.com/apps/aspnet",
-    "normalizedRepo": null,
-    "description": "ASP.NET is a free web framework for building great web sites and applications",
-    "categoryIds": [
-      "web-frameworks"
-    ],
-    "tags": [],
-    "source": "quozd-snapshot",
-    "sourceLine": 1092,
-    "sourceLines": [
-      1092
-    ],
-    "status": "listed",
-    "maintenance": "active",
-    "health": {
-      "lastCheckedAt": "2026-12-24T18:18:36Z",
-      "httpStatus": 200,
-      "repoArchived": null,
-      "lastCommitAt": null,
-      "lastIssueOrPrActivityAt": null,
-      "lastReleaseAt": "2026-12-08T23:11:01Z",
-      "license": null,
-      "consecutiveFailures": 0,
-      "signalUsed": "nuget-publish",
-      "signalDate": "2026-12-08T23:11:01Z",
-      "resolvedUrl": "https://dotnet.microsoft.com/en-us/apps/aspnet",
-      "resolvedRepo": null,
-      "notes": "Used NuGet package \u0027Microsoft.AspNetCore.Http\u0027 publish date."
-    },
-    "addedAt": "2026-12-23T19:17:18Z",
-    "listedBy": "quozd/awesome-dotnet"
-  },
-  {
-    "id": "asp-net-core-identity",
-    "name": "ASP.NET Core Identity",
-    "url": "https://github.com/dotnet/aspnetcore/",
-    "originalUrl": "https://github.com/dotnet/aspnetcore/",
-    "normalizedRepo": "github:dotnet/aspnetcore",
-    "description": "New membership system for ASP.NET applications",
-    "categoryIds": [
-      "authentication-and-authorization"
-    ],
-    "tags": [],
-    "source": "quozd-snapshot",
-    "sourceLine": 205,
-    "sourceLines": [
-      205
-    ],
-    "status": "listed",
-    "maintenance": "active",
-    "health": {
-      "lastCheckedAt": "2026-12-24T18:18:36Z",
-      "httpStatus": null,
-      "repoArchived": false,
-      "lastCommitAt": "2026-12-23T23:40:52Z",
-      "lastIssueOrPrActivityAt": "2026-12-24T14:36:08Z",
-      "lastReleaseAt": null,
-      "license": "MIT",
-      "consecutiveFailures": 0,
-      "signalUsed": "github-repo",
-      "signalDate": "2026-12-24T14:36:08Z",
-      "resolvedUrl": "https://github.com/dotnet/aspnetcore",
-      "resolvedRepo": "github:dotnet/aspnetcore",
-      "notes": null
-    },
-    "addedAt": "2026-12-23T19:17:18Z",
-    "listedBy": "quozd/awesome-dotnet"
-  },
-  {
     "id": "asp-net-core-starter-kit",
     "name": "ASP.NET Core Starter Kit",
     "url": "https://github.com/kriasoft/aspnet-starter-kit",
@@ -904,42 +832,6 @@
       "resolvedUrl": "https://github.com/jitbit/AspNetSaml",
       "resolvedRepo": "github:jitbit/aspnetsaml",
       "notes": null
-    },
-    "addedAt": "2026-12-23T19:17:18Z",
-    "listedBy": "quozd/awesome-dotnet"
-  },
-  {
-    "id": "asp-net-web-api",
-    "name": "ASP.NET Web API",
-    "url": "https://dotnet.microsoft.com/apps/aspnet/apis",
-    "originalUrl": "https://dotnet.microsoft.com/apps/aspnet/apis",
-    "normalizedRepo": null,
-    "description": "Framework that makes it easy to build HTTP services that reach a broad range of clients, including browsers and mobile devices",
-    "categoryIds": [
-      "api"
-    ],
-    "tags": [],
-    "source": "quozd-snapshot",
-    "sourceLine": 150,
-    "sourceLines": [
-      150
-    ],
-    "status": "listed",
-    "maintenance": "unknown",
-    "health": {
-      "lastCheckedAt": "2026-12-24T18:18:36Z",
-      "httpStatus": 200,
-      "repoArchived": null,
-      "lastCommitAt": null,
-      "lastIssueOrPrActivityAt": null,
-      "lastReleaseAt": null,
-      "license": null,
-      "consecutiveFailures": 0,
-      "signalUsed": "website",
-      "signalDate": null,
-      "resolvedUrl": "https://dotnet.microsoft.com/en-us/apps/aspnet/apis",
-      "resolvedRepo": null,
-      "notes": "Link works, but no GitHub repo, NuGet publish date, or changelog date was found."
     },
     "addedAt": "2026-12-23T19:17:18Z",
     "listedBy": "quozd/awesome-dotnet"
