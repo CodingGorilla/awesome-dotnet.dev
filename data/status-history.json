@@ -178,5 +178,23 @@
     "from": null,
     "to": "false",
     "reason": "Archived flag changed between recheck runs."
+  },
+  {
+    "projectId": "docnet",
+    "runId": "20261228T193927Z",
+    "changedAt": "2026-12-28T19:46:08Z",
+    "field": "maintenance",
+    "from": "no-longer-maintained",
+    "to": "active",
+    "reason": "Maintenance status changed between recheck runs."
+  },
+  {
+    "projectId": "qml-net",
+    "runId": "20261228T193927Z",
+    "changedAt": "2026-12-28T19:46:08Z",
+    "field": "maintenance",
+    "from": "active",
+    "to": "no-longer-maintained",
+    "reason": "Maintenance status changed between recheck runs."
   }
 ]
